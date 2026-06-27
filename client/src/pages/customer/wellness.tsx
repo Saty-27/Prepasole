@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 import CustomerLayout from "@/components/layout/customer-layout";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 
 export default function WellnessCommunity() {
   const [activeTab, setActiveTab] = useState("wellness");
@@ -87,7 +87,7 @@ export default function WellnessCommunity() {
       id: 1,
       author: "Priya Sharma",
       avatar: "https://images.unsplash.com/photo-1494790108755-2616b612b05b?w=50&h=50&fit=crop&crop=face",
-      content: "My kids absolutely love the taste of Divine Naturals milk! It's creamy and fresh. Thank you for such quality products! 🥛❤️",
+      content: "My kids absolutely love the taste of Gauranitai milk! It's creamy and fresh. Thank you for such quality products! 🥛❤️",
       likes: 24,
       time: "2 hours ago",
       image: null
@@ -125,7 +125,7 @@ export default function WellnessCommunity() {
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2 flex-shrink-0">
               <img 
                 src={logoImage} 
-                alt="Divine Naturals Tree Logo" 
+                alt="Gauranitai Tree Logo" 
                 className="w-full h-full object-contain"
               />
             </div>
@@ -417,7 +417,7 @@ export default function WellnessCommunity() {
                   />
                   <div className="flex-1">
                     <Button variant="outline" className="w-full justify-start text-[hsl(var(--eco-text-muted))]">
-                      Share your Divine Naturals experience...
+                      Share your Gauranitai experience...
                     </Button>
                   </div>
                 </div>

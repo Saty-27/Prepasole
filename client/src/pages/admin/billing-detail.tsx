@@ -124,7 +124,7 @@ export default function AdminBillingDetailPage() {
             ← Back to Bills
           </button>
           <a href={`/api/bills/${billId}/pdf`} download={`invoice_${bill.user?.firstName || "user"}_${bill.month}_${bill.year}.pdf`}
-            style={{ background: "#16a34a", color: "white", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", textDecoration: "none", fontSize: "14px", fontWeight: "600", display: "inline-flex", alignItems: "center", gap: "8px" }}>
+            style={{ background: "#0d3e83", color: "white", padding: "8px 16px", borderRadius: "8px", cursor: "pointer", textDecoration: "none", fontSize: "14px", fontWeight: "600", display: "inline-flex", alignItems: "center", gap: "8px" }}>
             📥 Download Invoice PDF
           </a>
         </div>
@@ -207,7 +207,7 @@ export default function AdminBillingDetailPage() {
           {bill.billPdfUrl && (
             <div style={{ background: "#f0fdf4", padding: "10px 14px", borderRadius: "8px", marginBottom: "1rem", display: "flex", alignItems: "center", gap: "10px" }}>
               <span style={{ fontSize: "13px", fontWeight: "600", color: "#166534" }}>📄 Bill already uploaded</span>
-              <a href={bill.billPdfUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#16a34a", fontSize: "13px", fontWeight: "600" }}>View ↗</a>
+              <a href={bill.billPdfUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#0d3e83", fontSize: "13px", fontWeight: "600" }}>View ↗</a>
             </div>
           )}
 
@@ -217,7 +217,7 @@ export default function AdminBillingDetailPage() {
               📁 {billFile ? billFile.name : "Select PDF / Image"}
             </button>
             {billFile && (
-              <button onClick={handleUploadBill} disabled={isUploadingBill} style={{ ...btnStyle("#16a34a"), opacity: isUploadingBill ? 0.6 : 1 }}>
+              <button onClick={handleUploadBill} disabled={isUploadingBill} style={{ ...btnStyle("#0d3e83"), opacity: isUploadingBill ? 0.6 : 1 }}>
                 {isUploadingBill ? "Uploading..." : "📤 Upload"}
               </button>
             )}

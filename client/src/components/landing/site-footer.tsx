@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Phone, Mail, MapPin, Facebook, Instagram, Twitter, MessageCircle, Globe } from "lucide-react";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 const defaultFooterLinks = [
@@ -24,13 +24,13 @@ const defaultFooterLinks = [
 ];
 
 const defaultSettings = {
-  companyName: "Divine Naturals Dairy Pvt Ltd",
+  companyName: "Gauranitai Dairy Pvt Ltd",
   tagline: "Pure. Fresh. Daily.",
   description: "Dedicated to bringing the authentic taste and nutrition of the farm to the modern table through sustainable and ethical practices.",
   phone: "+91 91234 56789",
-  email: "hello@divinenaturals.com",
+  email: "hello@gauranitai.com",
   address: "Sector 44, Gurgaon, Haryana 122003",
-  copyrightText: "© 2025 Divine Naturals. All rights reserved.",
+  copyrightText: "© 2025 Gauranitai. All rights reserved.",
   socialLinks: [
     { platform: "facebook", url: "#" },
     { platform: "instagram", url: "#" },
@@ -96,8 +96,8 @@ export default function SiteFooter() {
                 />
               </div>
               <div>
-                <span className="text-xl font-bold text-white tracking-tight">{brandName}</span>
-                <p className="text-xs text-green-500 font-medium tracking-wide uppercase">{settings.tagline}</p>
+                <span className="text-xl font-semibold text-white tracking-widest" style={{ fontFamily: "'Cinzel', serif" }}>{brandName}</span>
+                <p className="text-xs text-orange-500 font-medium tracking-wider uppercase -mt-0.5">{settings.tagline}</p>
               </div>
             </Link>
             

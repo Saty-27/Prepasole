@@ -32,7 +32,7 @@ export function generateInvoicePDF(data: InvoiceData, res: Response) {
   doc.pipe(res);
 
   // Brand Header
-  doc.fillColor("#16a34a").font("Helvetica-Bold").fontSize(24).text("DIVINE NATURALS", 50, 50);
+  doc.fillColor("#0d3e83").font("Helvetica-Bold").fontSize(24).text("DIVINE NATURALS", 50, 50);
   doc.fillColor("#6b7280").font("Helvetica-Oblique").fontSize(9).text("Pure. Fresh. Daily.", 50, 78);
 
   // Invoice Metadata (Top Right)
@@ -55,7 +55,7 @@ export function generateInvoicePDF(data: InvoiceData, res: Response) {
   
   // Status Badge
   const statusUpper = data.status.toUpperCase();
-  const statusColor = statusUpper === "PAID" ? "#16a34a" : statusUpper === "OVERDUE" ? "#ef4444" : "#ca8a04";
+  const statusColor = statusUpper === "PAID" ? "#0d3e83" : statusUpper === "OVERDUE" ? "#ef4444" : "#ca8a04";
   doc.fillColor(statusColor).font("Helvetica-Bold").fontSize(11).text(statusUpper, 320, y);
 
   y += 16;
@@ -70,9 +70,9 @@ export function generateInvoicePDF(data: InvoiceData, res: Response) {
   const cardGap = 16;
 
   // Card 1: Subscriptions
-  doc.roundedRect(50, y, cardWidth, cardHeight, 6).fillOpacity(0.04).fill("#16a34a");
+  doc.roundedRect(50, y, cardWidth, cardHeight, 6).fillOpacity(0.04).fill("#0d3e83");
   doc.fillOpacity(1);
-  doc.fillColor("#16a34a").font("Helvetica-Bold").fontSize(7.5).text("SUBSCRIPTIONS", 62, y + 10);
+  doc.fillColor("#0d3e83").font("Helvetica-Bold").fontSize(7.5).text("SUBSCRIPTIONS", 62, y + 10);
   doc.fillColor("#111827").font("Helvetica-Bold").fontSize(13).text(`Rs. ${data.subscriptionTotal.toLocaleString()}`, 62, y + 22);
 
   // Card 2: Orders
@@ -197,7 +197,7 @@ export function generateInvoicePDF(data: InvoiceData, res: Response) {
   // Footer Message
   doc.fillColor("#9ca3af").font("Helvetica").fontSize(7.5);
   doc.text("This is an automatically generated electronic invoice. No signature is required.", 50, 735, { align: "center", width: 512 });
-  doc.text("Thank you for choosing Divine Naturals! For support, contact support@divinenaturals.com", 50, 746, { align: "center", width: 512 });
+  doc.text("Thank you for choosing Gauranitai! For support, contact support@gauranitai.com", 50, 746, { align: "center", width: 512 });
 
   doc.end();
 }

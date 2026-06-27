@@ -94,6 +94,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
             customer = await db.query.users.findFirst({
               where: eq(users.id, order.userId),
             });
+          } else {
+            const addr = order.deliveryAddress || "";
+            if (addr.startsWith("Guest:")) {
+              const parts = addr.split(" | ");
+              const namePart = parts.find((p: string) => p.startsWith("Guest:"))?.replace("Guest:", "").trim() || "";
+              const phonePart = parts.find((p: string) => p.startsWith("Phone:"))?.replace("Phone:", "").trim() || "";
+              const emailPart = parts.find((p: string) => p.startsWith("Email:"))?.replace("Email:", "").trim() || "";
+              const addressPart = parts.find((p: string) => p.startsWith("Address:"))?.replace("Address:", "").trim() || addr;
+              
+              const [firstName = "Guest", lastName = "User"] = namePart.split(" ");
+              customer = {
+                firstName,
+                lastName,
+                phone: phonePart,
+                email: emailPart === "N/A" ? "" : emailPart,
+                address: addressPart,
+              };
+            }
           }
           const items = itemsMap.get(order.id) || [];
           return { ...order, customer, items };

@@ -9,7 +9,7 @@ import MainPageLayout from "@/components/layout/main-page-layout";
 import { ShoppingCart, ShoppingBag, Package, Calendar, Phone, Star, CreditCard, Loader2 } from "lucide-react";
 
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 
 interface User {
   id?: string;
@@ -24,9 +24,12 @@ interface User {
   profileImageUrl?: string;
 }
 
+import { addToGuestCart } from "@/lib/cart";
+
 function FeaturedProductsGrid() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
 
   const { data: products = [] } = useQuery({
     queryKey: ["products"],
@@ -38,6 +41,12 @@ function FeaturedProductsGrid() {
 
   const handleAddToCart = async (product: any) => {
     try {
+      if (!isAuthenticated) {
+        addToGuestCart(product, 1);
+        toast({ title: "Added to cart", description: `${product.name} added successfully!` });
+        queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated] });
+        return;
+      }
       const res = await fetch("/api/cart/items", {
         method: "POST",
         credentials: "include",
@@ -46,6 +55,9 @@ function FeaturedProductsGrid() {
       });
       if (res.ok) {
         toast({ title: "Added to cart", description: `${product.name} added successfully!` });
+        queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated] });
+      } else {
+        throw new Error();
       }
     } catch {
       toast({ title: "Error", description: "Failed to add to cart", variant: "destructive" });

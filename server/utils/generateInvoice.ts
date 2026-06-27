@@ -49,7 +49,7 @@ export function createInvoiceHTML(data: InvoiceData): string {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Divine Naturals Invoice</title>
+    <title>Gauranitai Invoice</title>
     <style>
         * {
             margin: 0;
@@ -326,7 +326,7 @@ export function createInvoiceHTML(data: InvoiceData): string {
         <!-- Footer -->
         <div class="footer">
             <p>This is an automatically generated invoice. Please retain for your records.</p>
-            <p>For queries, contact Divine Naturals customer support.</p>
+            <p>For queries, contact Gauranitai customer support.</p>
         </div>
     </div>
 </body>

@@ -1,8 +1,7 @@
 import { Router } from "express";
 import { db } from "../db";
 import { orders, orderItems, products, cartItems, cart as cartTable } from "@shared/schema";
-import { isAuthenticated } from "../replitAuth";
-import { eq, and } from "drizzle-orm";
+import { eq, and, isNull, inArray } from "drizzle-orm";
 import { z } from "zod";
 
 const router = Router();
@@ -21,101 +20,133 @@ const createOrderSchema = z.object({
   }).optional(),
 });
 
-// Create order from cart
+// Create order
 router.post("/", async (req: any, res) => {
   try {
     const userId = req.session?.userId || req.user?.claims?.sub;
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
-    }
-
     const payload = createOrderSchema.parse(req.body);
 
-    // Older sessions can leave duplicate cart rows behind, so collect every cart for this user.
-    const userCarts = await db.select().from(cartTable).where(eq(cartTable.userId, userId));
-
-    if (userCarts.length === 0) {
-      return res.status(400).json({ message: "Cart is empty" });
-    }
-
-    const cartItemsList = (
-      await Promise.all(
-        userCarts.map((userCart) =>
-          db.query.cartItems.findMany({
-            where: eq(cartItems.cartId, userCart.id),
-          })
-        )
-      )
-    ).flat();
-
-    if (cartItemsList.length === 0) {
-      return res.status(400).json({ message: "Cart is empty" });
-    }
-
-    // Calculate total
+    let cartItemsList: Array<{ productId: number; quantity: number; price: string }> = [];
     let totalAmount = 0;
-    for (const item of cartItemsList) {
-      totalAmount += Number(item.price || 0) * Number(item.quantity || 0);
+    let deliveryAddress = payload.userInfo?.address || "Delivery Address";
+
+    if (userId) {
+      const userCarts = await db.select().from(cartTable).where(eq(cartTable.userId, userId));
+      if (userCarts.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      const dbCartItems = (
+        await Promise.all(
+          userCarts.map((userCart) =>
+            db.query.cartItems.findMany({
+              where: eq(cartItems.cartId, userCart.id),
+            })
+          )
+        )
+      ).flat();
+
+      if (dbCartItems.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      for (const item of dbCartItems) {
+        if (!item.productId) continue;
+        const product = await db.query.products.findFirst({
+          where: eq(products.id, item.productId),
+        });
+        const price = product ? product.price || "0" : "0";
+        cartItemsList.push({
+          productId: item.productId,
+          quantity: Number(item.quantity || 0),
+          price: price.toString(),
+        });
+        totalAmount += Number(price) * Number(item.quantity || 0);
+      }
+
+      await Promise.all(userCarts.map((userCart) => db.delete(cartItems).where(eq(cartItems.cartId, userCart.id))));
+    } else {
+      if (!payload.items || payload.items.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      for (const item of payload.items) {
+        const prodId = Number(item.productId);
+        const qty = Number(item.quantity || 0);
+        if (isNaN(prodId) || qty <= 0) continue;
+
+        const product = await db.query.products.findFirst({
+          where: eq(products.id, prodId),
+        });
+        if (!product) continue;
+
+        const price = product.price || "0";
+        cartItemsList.push({
+          productId: prodId,
+          quantity: qty,
+          price: price.toString(),
+        });
+        totalAmount += Number(price) * qty;
+      }
+
+      if (cartItemsList.length === 0) {
+        return res.status(400).json({ message: "Cart is empty or invalid" });
+      }
+
+      const info = payload.userInfo;
+      const firstName = info?.firstName || "Guest";
+      const lastName = info?.lastName || "User";
+      const phone = info?.phone || "N/A";
+      const email = info?.email || "N/A";
+      const rawAddress = info?.address || "Delivery Address";
+      deliveryAddress = `Guest: ${firstName} ${lastName} | Phone: ${phone} | Email: ${email} | Address: ${rawAddress}`;
     }
 
-    // Get today's date
     const today = new Date();
     today.setHours(0, 0, 0, 0);
     const todayDate = today.toISOString().split("T")[0];
 
-    // Normalize payment method
     let paymentMethod = payload.paymentMethod;
     if (paymentMethod === "cash") paymentMethod = "cod";
 
-    // Get delivery address from userInfo or userCart
-    const deliveryAddress = payload.userInfo?.address || "Delivery Address";
-
-    // Create order
     const [newOrder] = await db
       .insert(orders)
       .values({
-        userId,
-        totalAmount: totalAmount.toString(),
+        userId: userId || null,
+        totalAmount: totalAmount.toFixed(2),
         deliveryAddress,
         paymentMethod,
         paymentStatus: payload.paymentStatus,
         status: "PLACED",
         deliveryDate: todayDate,
-        liters: cartItemsList.reduce((sum, item) => sum + Number(item.quantity || 0), 0),
+        liters: cartItemsList.reduce((sum, item) => sum + item.quantity, 0),
       })
       .returning();
 
-    // Create order items and reduce stock
     for (const item of cartItemsList) {
       await db.insert(orderItems).values({
         orderId: newOrder.id,
         productId: item.productId,
-        quantity: Number(item.quantity || 0),
-        price: item.price || "0",
-        totalPrice: (Number(item.price || 0) * Number(item.quantity || 0)).toString(),
+        quantity: item.quantity,
+        price: item.price,
+        totalPrice: (Number(item.price) * item.quantity).toFixed(2),
       });
 
-      // Get current product stock and reduce it
-      const product = item.productId
-        ? await db.query.products.findFirst({
-            where: eq(products.id, item.productId),
-          })
-        : null;
+      const product = await db.query.products.findFirst({
+        where: eq(products.id, item.productId),
+      });
       
       if (product) {
-        const newStock = Math.max(0, Number(product.stock || 0) - Number(item.quantity || 0));
+        const newStock = Math.max(0, Number(product.stock || 0) - item.quantity);
         await db
           .update(products)
           .set({ stock: newStock })
-          .where(eq(products.id, item.productId!));
+          .where(eq(products.id, item.productId));
       }
     }
 
-    // Clear every cart row for the user before responding so every follow-up cart read is empty.
-    await Promise.all(userCarts.map((userCart) => db.delete(cartItems).where(eq(cartItems.cartId, userCart.id))));
-
     res.set("Cache-Control", "no-store");
-    res.status(201).json({ ...newOrder, cartCleared: true, clearedCartIds: userCarts.map((cart) => cart.id) });
+    res.status(201).json({ ...newOrder, cartCleared: true });
   } catch (error: any) {
     console.error("Error creating order:", error);
     if (error.name === "ZodError") {
@@ -129,15 +160,25 @@ router.post("/", async (req: any, res) => {
 router.get("/", async (req: any, res) => {
   try {
     const userId = req.session?.userId || req.user?.claims?.sub;
+    const idsQuery = req.query.ids as string;
 
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
+    let userOrders: any[] = [];
+    if (userId) {
+      userOrders = await db
+        .select()
+        .from(orders)
+        .where(eq(orders.userId, userId));
+    } else if (idsQuery) {
+      const ids = idsQuery.split(",").map(id => parseInt(id)).filter(id => !isNaN(id));
+      if (ids.length > 0) {
+        userOrders = await db
+          .select()
+          .from(orders)
+          .where(and(inArray(orders.id, ids), isNull(orders.userId)));
+      }
+    } else {
+      return res.json([]);
     }
-
-    const userOrders = await db
-      .select()
-      .from(orders)
-      .where(eq(orders.userId, userId));
 
     // Fetch items for each order
     const ordersWithItems = await Promise.all(
@@ -176,16 +217,22 @@ router.get("/:id", async (req: any, res) => {
     const userId = req.session?.userId || req.user?.claims?.sub;
     const orderId = parseInt(req.params.id);
 
-    if (!userId) {
-      return res.status(401).json({ message: "Unauthorized" });
+    let orderRecord = null;
+    if (userId) {
+      const [order] = await db
+        .select()
+        .from(orders)
+        .where(and(eq(orders.id, orderId), eq(orders.userId, userId)));
+      orderRecord = order;
+    } else {
+      const [order] = await db
+        .select()
+        .from(orders)
+        .where(and(eq(orders.id, orderId), isNull(orders.userId)));
+      orderRecord = order;
     }
 
-    const [order] = await db
-      .select()
-      .from(orders)
-      .where(and(eq(orders.id, orderId), eq(orders.userId, userId)));
-
-    if (!order) {
+    if (!orderRecord) {
       return res.status(404).json({ message: "Order not found" });
     }
 
@@ -206,7 +253,7 @@ router.get("/:id", async (req: any, res) => {
     );
 
     res.set("Cache-Control", "no-store");
-    res.json({ ...order, items: itemsWithProducts });
+    res.json({ ...orderRecord, items: itemsWithProducts });
   } catch (error) {
     console.error("Error fetching order:", error);
     res.status(500).json({ message: "Failed to fetch order" });

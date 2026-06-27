@@ -3,7 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Milk, Package, Users, BarChart3, TrendingUp, DollarSign } from "lucide-react";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 
 export default function SubVendorDashboard() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -19,13 +19,13 @@ export default function SubVendorDashboard() {
               <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-3xl flex items-center justify-center shadow-2xl relative overflow-hidden flex-shrink-0 p-3">
                 <img 
                   src={logoImage} 
-                  alt="Divine Naturals Tree Logo" 
+                  alt="Gauranitai Tree Logo" 
                   className="w-full h-full object-contain"
                 />
               </div>
               <div className="min-w-0 flex-1">
                 <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[hsl(var(--eco-secondary))] mb-1 truncate">
-                  Divine Naturals
+                  Gauranitai
                 </h1>
                 <p className="text-[hsl(var(--eco-text-muted))] text-base sm:text-lg font-semibold">
                   Sub-Vendor Dashboard • Branch Operations

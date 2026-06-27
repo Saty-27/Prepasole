@@ -21,10 +21,10 @@ export function useSiteSettings() {
       } catch (err) {
         console.error("Site settings fetch error:", err);
         return { 
-          brandName: "Divine Naturals", 
+          brandName: "Gauranitai", 
           logoUrl: null,
           faviconUrl: null,
-          primaryColor: "#16A34A",
+          primaryColor: "#0D3E83",
           secondaryColor: "#FFF9F2"
         };
       }
@@ -34,10 +34,10 @@ export function useSiteSettings() {
 
   return {
     settings: settings || { 
-      brandName: "Divine Naturals", 
+      brandName: "Gauranitai", 
       logoUrl: null,
       faviconUrl: null,
-      primaryColor: "#16A34A",
+      primaryColor: "#0D3E83",
       secondaryColor: "#FFF9F2"
     },
     isLoading,

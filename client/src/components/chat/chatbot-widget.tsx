@@ -325,10 +325,10 @@ export default function ChatbotWidget() {
           <div className="bg-green-600 px-4 py-4 flex items-center justify-between text-white">
             <div className="flex items-center gap-2.5">
               <div className="w-9 h-9 bg-white/10 rounded-full flex items-center justify-center font-bold text-sm">
-                DN
+                GN
               </div>
               <div>
-                <h3 className="font-semibold text-sm">Divine Support</h3>
+                <h3 className="font-semibold text-sm">Gauranitai Support</h3>
                 <span className="text-[10px] text-green-100 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 bg-green-300 rounded-full animate-pulse"></span>
                   We reply instantly

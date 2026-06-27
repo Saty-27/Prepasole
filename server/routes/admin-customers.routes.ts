@@ -450,7 +450,7 @@ const getActivity = async (customerId: CustomerId) => {
     events.push({
       type: "Account Created",
       title: "Customer account created",
-      description: `${makeName(customer)} joined Divine Naturals.`,
+      description: `${makeName(customer)} joined Gauranitai.`,
       createdAt: customer.createdAt,
     });
   }

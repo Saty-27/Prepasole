@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
+
+import { getGuestCart } from "@/lib/cart";
 
 export default function SiteHeader() {
   const [location, setLocation] = useLocation();
@@ -24,14 +26,23 @@ export default function SiteHeader() {
   };
 
   const { data: cartItems = [] } = useQuery({
-    queryKey: ["cart"],
+    queryKey: ["cart", isAuthenticated],
     queryFn: async () => {
-      const res = await fetch("/api/cart", { credentials: "include", cache: "no-store" });
-      if (!res.ok) return [];
-      const data = await res.json();
-      return Array.isArray(data) ? data : data.items || [];
+      if (!isAuthenticated) {
+        return getGuestCart();
+      }
+      try {
+        const res = await fetch("/api/cart", { credentials: "include", cache: "no-store" });
+        if (res.status === 401) {
+          return getGuestCart();
+        }
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data) ? data : data.items || [];
+      } catch (error) {
+        return getGuestCart();
+      }
     },
-    enabled: isAuthenticated,
   });
 
   const cartCount = cartItems.reduce((acc: number, item: any) => acc + Number(item.quantity || 0), 0);
@@ -58,8 +69,8 @@ export default function SiteHeader() {
               />
             </div>
             <div>
-              <h1 className="text-xs sm:text-sm lg:text-base xl:text-lg font-bold text-gray-900 leading-tight tracking-tight">{settings.brandName}</h1>
-              <p className="text-[8px] sm:text-[9px] lg:text-[10px] xl:text-[11px] text-green-600 font-medium -mt-0.5">Pure. Fresh. Daily.</p>
+              <h1 className="text-xs sm:text-sm lg:text-base xl:text-lg font-semibold text-gray-950 leading-tight tracking-widest" style={{ fontFamily: "'Cinzel', serif" }}>{settings.brandName}</h1>
+              <p className="text-[8px] sm:text-[9px] lg:text-[10px] xl:text-[11px] text-orange-500 font-medium tracking-wide -mt-0.5">PURE. FRESH. DAILY.</p>
             </div>
           </Link>
 

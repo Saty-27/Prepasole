@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 
 export default function AdminLoginPage() {
   const [, setLocation] = useLocation();
@@ -135,10 +135,10 @@ export default function AdminLoginPage() {
               <strong>Demo Credentials:</strong>
             </p>
             <p className="text-xs text-gray-700 font-mono mb-1">
-              Username: DivineNaturalsMDKauldeepRao
+              Username: GauranitaiMDSummitShah
             </p>
             <p className="text-xs text-gray-700 font-mono">
-              Password: DivineNaturals@2025
+              Password: Gauranitai@2026
             </p>
           </div>
         </div>

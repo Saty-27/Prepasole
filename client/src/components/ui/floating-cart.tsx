@@ -3,15 +3,29 @@ import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 
+import { useAuth } from "@/hooks/useAuth";
+import { getGuestCart } from "@/lib/cart";
+
 export default function FloatingCart() {
   const [location, setLocation] = useLocation();
+  const { isAuthenticated } = useAuth();
   const { data: cartItems = [] } = useQuery({
-    queryKey: ["cart"],
+    queryKey: ["cart", isAuthenticated],
     queryFn: async () => {
-      const res = await fetch("/api/cart", { credentials: "include", cache: "no-store" });
-      if (!res.ok) return [];
-      const data = await res.json();
-      return Array.isArray(data) ? data : data.items || [];
+      if (!isAuthenticated) {
+        return getGuestCart();
+      }
+      try {
+        const res = await fetch("/api/cart", { credentials: "include", cache: "no-store" });
+        if (res.status === 401) {
+          return getGuestCart();
+        }
+        if (!res.ok) return [];
+        const data = await res.json();
+        return Array.isArray(data) ? data : data.items || [];
+      } catch (error) {
+        return getGuestCart();
+      }
     },
   });
 

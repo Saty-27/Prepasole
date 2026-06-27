@@ -6,6 +6,9 @@ import { useState } from "react";
 import MainPageLayout from "@/components/layout/main-page-layout";
 import { ShoppingCart, AlertCircle, Loader2, ArrowLeft, Trash2, Plus, Minus } from "lucide-react";
 
+import { useAuth } from "@/hooks/useAuth";
+import { getGuestCart, updateGuestCartQuantity, removeFromGuestCart } from "@/lib/cart";
+
 interface CartItem {
   id: number;
   productId: number;
@@ -20,25 +23,36 @@ interface CartItem {
 export default function CartPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
   // Fetch cart items
   const { data: cartItems = [], isLoading, error } = useQuery({
-    queryKey: ["cart"],
+    queryKey: ["cart", isAuthenticated],
     queryFn: async () => {
+      if (!isAuthenticated) {
+        return getGuestCart();
+      }
       try {
         const res = await fetch("/api/cart", { credentials: "include", cache: "no-store" });
+        if (res.status === 401) {
+          return getGuestCart();
+        }
         if (!res.ok) throw new Error("Failed to fetch cart");
         const data = await res.json();
         return Array.isArray(data) ? data : (data.items || []);
       } catch (err: any) {
-        throw err;
+        return getGuestCart();
       }
     },
   });
 
   const updateQuantityMutation = useMutation({
     mutationFn: async ({ itemId, quantity }: { itemId: number, quantity: number }) => {
+      if (!isAuthenticated) {
+        updateGuestCartQuantity(itemId, quantity);
+        return { success: true };
+      }
       const res = await fetch(`/api/cart/items/${itemId}`, { 
         method: "PATCH", 
         credentials: "include",
@@ -49,10 +63,10 @@ export default function CartPage() {
       return res.json();
     },
     onMutate: async ({ itemId, quantity }) => {
-      await queryClient.cancelQueries({ queryKey: ["cart"] });
-      const previousCart = queryClient.getQueryData(["cart"]);
+      await queryClient.cancelQueries({ queryKey: ["cart", isAuthenticated] });
+      const previousCart = queryClient.getQueryData(["cart", isAuthenticated]);
 
-      queryClient.setQueryData(["cart"], (old: any) => {
+      queryClient.setQueryData(["cart", isAuthenticated], (old: any) => {
         return old.map((item: any) => 
           item.id === itemId ? { ...item, quantity } : item
         );
@@ -62,26 +76,30 @@ export default function CartPage() {
     },
     onError: (err, __, context) => {
       if (context?.previousCart) {
-        queryClient.setQueryData(["cart"], context.previousCart);
+        queryClient.setQueryData(["cart", isAuthenticated], context.previousCart);
       }
       toast({ title: "Error", description: "Failed to update quantity", variant: "destructive" });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated] });
     }
   });
 
   const removeItemMutation = useMutation({
     mutationFn: async (itemId: number) => {
+      if (!isAuthenticated) {
+        removeFromGuestCart(itemId);
+        return { success: true };
+      }
       const res = await fetch(`/api/cart/items/${itemId}`, { method: "DELETE", credentials: "include" });
       if (!res.ok) throw new Error("Failed to remove item");
       return res.json();
     },
     onMutate: async (itemId) => {
-      await queryClient.cancelQueries({ queryKey: ["cart"] });
-      const previousCart = queryClient.getQueryData(["cart"]);
+      await queryClient.cancelQueries({ queryKey: ["cart", isAuthenticated] });
+      const previousCart = queryClient.getQueryData(["cart", isAuthenticated]);
 
-      queryClient.setQueryData(["cart"], (old: any) => {
+      queryClient.setQueryData(["cart", isAuthenticated], (old: any) => {
         return old.filter((item: any) => item.id !== itemId);
       });
 
@@ -90,12 +108,12 @@ export default function CartPage() {
     },
     onError: (err, __, context) => {
       if (context?.previousCart) {
-        queryClient.setQueryData(["cart"], context.previousCart);
+        queryClient.setQueryData(["cart", isAuthenticated], context.previousCart);
       }
       toast({ title: "Error", description: "Failed to remove item", variant: "destructive" });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated] });
     }
   });
 

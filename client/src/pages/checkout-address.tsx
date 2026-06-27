@@ -5,9 +5,12 @@ import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import MainPageLayout from "@/components/layout/main-page-layout";
 import { Banknote, Mail, Phone, MapPin } from "lucide-react";
+import { useAuth } from "@/hooks/useAuth";
+import { getGuestCart, clearGuestCart } from "@/lib/cart";
 
 interface CartItem {
   id: number;
+  productId: number;
   quantity: number;
   product?: {
     name: string;
@@ -27,6 +30,7 @@ interface User {
 export default function CheckoutAddressPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
   const [paymentMethod, setPaymentMethod] = useState("cash");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -43,9 +47,9 @@ export default function CheckoutAddressPage() {
   };
 
   const resetCartState = async () => {
-    await queryClient.cancelQueries({ queryKey: ["cart"] });
+    await queryClient.cancelQueries({ queryKey: ["cart", isAuthenticated] });
     await queryClient.cancelQueries({ queryKey: ["cart-summary"] });
-    queryClient.setQueryData(["cart"], []);
+    queryClient.setQueryData(["cart", isAuthenticated], []);
     queryClient.setQueryData(["cart-summary"], emptyCartSummary);
   };
 
@@ -71,15 +75,19 @@ export default function CheckoutAddressPage() {
 
   // Fetch cart items
   const { data: cartItems = [] } = useQuery({
-    queryKey: ["cart"],
+    queryKey: ["cart", isAuthenticated],
     queryFn: async () => {
+      if (!isAuthenticated) {
+        return getGuestCart();
+      }
       try {
         const res = await fetch("/api/cart", { credentials: "include", cache: "no-store" });
+        if (res.status === 401) return getGuestCart();
         if (!res.ok) return [];
         const data = await res.json();
         return Array.isArray(data) ? data : (data.items || []);
       } catch {
-        return [];
+        return getGuestCart();
       }
     },
   });
@@ -92,9 +100,12 @@ export default function CheckoutAddressPage() {
         if (res.ok) {
           const data = await res.json();
           setUserInfo(data);
+        } else {
+          setEditMode(true);
         }
       } catch (err) {
         console.error("Error fetching user:", err);
+        setEditMode(true);
       } finally {
         setIsLoading(false);
       }
@@ -136,7 +147,7 @@ export default function CheckoutAddressPage() {
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
         body: JSON.stringify({
-          items: cartItems,
+          items: cartItems.map((item: any) => ({ productId: item.productId, quantity: item.quantity })),
           total: total,
           paymentMethod: paymentMethod,
           paymentStatus: "pending",
@@ -146,27 +157,45 @@ export default function CheckoutAddressPage() {
 
       if (res.ok) {
         const order = await res.json();
+        
+        if (!isAuthenticated) {
+          const guestOrderIds = JSON.parse(localStorage.getItem("gauranitai_guest_order_ids") || "[]");
+          guestOrderIds.push(order.id);
+          localStorage.setItem("gauranitai_guest_order_ids", JSON.stringify(guestOrderIds));
+          clearGuestCart();
+        }
+
         await resetCartState();
         toast({
           title: "✅ Order Placed Successfully!",
           description: `Order ID: ${order.id}`,
         });
         
-        const serverCartCleared = await clearServerCart();
-        await resetCartState();
+        if (isAuthenticated) {
+          const serverCartCleared = await clearServerCart();
+          await resetCartState();
 
-        if (serverCartCleared) {
-          await Promise.all([
-            queryClient.invalidateQueries({ queryKey: ["cart"], refetchType: "all" }),
-            queryClient.invalidateQueries({ queryKey: ["cart-summary"], refetchType: "all" }),
-            queryClient.invalidateQueries({ queryKey: ["user-orders"], refetchType: "all" }),
-            queryClient.invalidateQueries({ queryKey: ["/api/orders"], refetchType: "all" }),
-          ]);
+          if (serverCartCleared) {
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated], refetchType: "all" }),
+              queryClient.invalidateQueries({ queryKey: ["cart-summary"], refetchType: "all" }),
+              queryClient.invalidateQueries({ queryKey: ["user-orders"], refetchType: "all" }),
+              queryClient.invalidateQueries({ queryKey: ["/api/orders"], refetchType: "all" }),
+            ]);
+          } else {
+            queryClient.removeQueries({ queryKey: ["cart", isAuthenticated] });
+            queryClient.setQueryData(["cart", isAuthenticated], []);
+            queryClient.setQueryData(["cart-summary"], emptyCartSummary);
+            await Promise.all([
+              queryClient.invalidateQueries({ queryKey: ["user-orders"], refetchType: "all" }),
+              queryClient.invalidateQueries({ queryKey: ["/api/orders"], refetchType: "all" }),
+            ]);
+          }
         } else {
-          queryClient.removeQueries({ queryKey: ["cart"] });
-          queryClient.setQueryData(["cart"], []);
+          queryClient.setQueryData(["cart", isAuthenticated], []);
           queryClient.setQueryData(["cart-summary"], emptyCartSummary);
           await Promise.all([
+            queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated], refetchType: "all" }),
             queryClient.invalidateQueries({ queryKey: ["user-orders"], refetchType: "all" }),
             queryClient.invalidateQueries({ queryKey: ["/api/orders"], refetchType: "all" }),
           ]);
@@ -262,12 +291,18 @@ export default function CheckoutAddressPage() {
                       </div>
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Email</label>
+                      <label className="block text-xs font-bold text-gray-500 mb-2 uppercase tracking-wider">Email (Optional)</label>
                       <input
                         type="email"
                         value={userInfo.email || ""}
-                        disabled
-                        className="w-full px-4 py-2 border border-gray-100 rounded-xl bg-gray-50 cursor-not-allowed text-gray-400"
+                        disabled={!!userInfo.id}
+                        onChange={(e) => setUserInfo({ ...userInfo, email: e.target.value })}
+                        className={`w-full px-4 py-2 border rounded-xl outline-none transition-all ${
+                          userInfo.id 
+                            ? "border-gray-100 bg-gray-50 cursor-not-allowed text-gray-400" 
+                            : "border-gray-200 focus:border-green-600"
+                        }`}
+                        placeholder="Enter email address"
                       />
                     </div>
                     <div>
@@ -297,7 +332,7 @@ export default function CheckoutAddressPage() {
                     <div className="space-y-3">
                       <div className="flex items-center gap-3 text-gray-600">
                         <Mail className="w-4 h-4 text-green-600" />
-                        <span>{userInfo.email}</span>
+                        <span>{userInfo.email || "No email added"}</span>
                       </div>
                       <div className="flex items-center gap-3 text-gray-600">
                         <Phone className="w-4 h-4 text-green-600" />

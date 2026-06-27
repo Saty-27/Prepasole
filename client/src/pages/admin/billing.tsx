@@ -188,7 +188,7 @@ export default function AdminBillingPage() {
 
   const tabStyle = (t: string) => ({
     padding: "10px 20px", borderRadius: "8px", border: "none", fontWeight: "600", fontSize: "14px", cursor: "pointer",
-    background: activeTab === t ? "#16a34a" : "white", color: activeTab === t ? "white" : "#6b7280",
+    background: activeTab === t ? "#0d3e83" : "white", color: activeTab === t ? "white" : "#6b7280",
     boxShadow: activeTab === t ? "0 2px 4px rgba(22,163,74,0.3)" : "0 1px 2px rgba(0,0,0,0.1)",
     transition: "all 0.2s",
   } as React.CSSProperties);
@@ -305,7 +305,7 @@ export default function AdminBillingPage() {
                           </td>
                           <td style={{ padding: "12px 16px", display: "flex", gap: "6px", alignItems: "center", flexWrap: "nowrap" }}>
                             <button onClick={() => setLocation(`/admin/billing/${bill.id}`)} style={S.btn("#3b82f6")}>View</button>
-                            <a href={`/api/bills/${bill.id}/pdf`} download style={{ ...S.btn("#16a34a"), textDecoration: "none" }}>PDF</a>
+                            <a href={`/api/bills/${bill.id}/pdf`} download style={{ ...S.btn("#0d3e83"), textDecoration: "none" }}>PDF</a>
                           </td>
                         </tr>
                       ))}
@@ -443,7 +443,7 @@ export default function AdminBillingPage() {
                   </div>
                   <label style={{ position: "relative", display: "inline-block", width: "52px", height: "28px", cursor: "pointer" }}>
                     <input type="checkbox" checked={settingsForm.isOnlinePaymentEnabled} onChange={(e) => setSettingsForm((f) => ({ ...f, isOnlinePaymentEnabled: e.target.checked }))} style={{ opacity: 0, width: 0, height: 0 }} />
-                    <span style={{ position: "absolute", inset: 0, borderRadius: "28px", background: settingsForm.isOnlinePaymentEnabled ? "#16a34a" : "#d1d5db", transition: "0.3s" }}>
+                    <span style={{ position: "absolute", inset: 0, borderRadius: "28px", background: settingsForm.isOnlinePaymentEnabled ? "#0d3e83" : "#d1d5db", transition: "0.3s" }}>
                       <span style={{ position: "absolute", top: "3px", left: settingsForm.isOnlinePaymentEnabled ? "26px" : "3px", width: "22px", height: "22px", background: "white", borderRadius: "50%", transition: "0.3s" }} />
                     </span>
                   </label>
@@ -453,7 +453,7 @@ export default function AdminBillingPage() {
                 <div>
                   <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#374151", marginBottom: "6px" }}>UPI ID</label>
                   <input value={settingsForm.upiId} onChange={(e) => setSettingsForm((f) => ({ ...f, upiId: e.target.value }))}
-                    placeholder="e.g. divinenatural@upi"
+                    placeholder="e.g. gauranitai@upi"
                     style={{ width: "100%", padding: "10px 12px", border: "1px solid #e5e7eb", borderRadius: "8px", fontSize: "14px", boxSizing: "border-box" }}
                   />
                 </div>
@@ -518,7 +518,7 @@ export default function AdminBillingPage() {
                 <button
                   onClick={handleSaveSettings}
                   disabled={savingSettings}
-                  style={{ ...S.btn("#16a34a"), justifyContent: "center", padding: "12px 24px", fontSize: "15px", opacity: savingSettings ? 0.6 : 1 }}
+                  style={{ ...S.btn("#0d3e83"), justifyContent: "center", padding: "12px 24px", fontSize: "15px", opacity: savingSettings ? 0.6 : 1 }}
                 >
                   {savingSettings ? "Saving..." : "💾 Save Payment Settings"}
                 </button>
@@ -559,7 +559,7 @@ export default function AdminBillingPage() {
               <button
                 onClick={() => handleUploadBillPdf(uploadingBillId!)}
                 disabled={!uploadingFile || isUploading}
-                style={{ ...S.btn("#16a34a"), flex: 1, justifyContent: "center", padding: "10px", opacity: !uploadingFile || isUploading ? 0.5 : 1 }}
+                style={{ ...S.btn("#0d3e83"), flex: 1, justifyContent: "center", padding: "10px", opacity: !uploadingFile || isUploading ? 0.5 : 1 }}
               >
                 {isUploading ? "Uploading..." : "📤 Upload Bill"}
               </button>

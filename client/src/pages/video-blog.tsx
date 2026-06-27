@@ -63,7 +63,7 @@ function VideoBlogListView({
   searchVal: string;
 }) {
   useEffect(() => {
-    document.title = "Video Blogs | Divine Naturals";
+    document.title = "Video Blogs | Gauranitai";
   }, []);
 
   const { data: blogs = [], isLoading } = useQuery<VideoBlog[]>({
@@ -187,7 +187,7 @@ function VideoBlogDetailView({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (detailData?.blog) {
-      document.title = `${detailData.blog.metaTitle || detailData.blog.title} | Divine Naturals`;
+      document.title = `${detailData.blog.metaTitle || detailData.blog.title} | Gauranitai`;
     }
   }, [detailData]);
 

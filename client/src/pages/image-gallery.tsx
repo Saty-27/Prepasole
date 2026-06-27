@@ -35,7 +35,7 @@ export default function ImageGalleryPage() {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    document.title = "Image Gallery | Divine Naturals";
+    document.title = "Image Gallery | Gauranitai";
   }, []);
 
   // Fetch gallery items

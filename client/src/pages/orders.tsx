@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { ArrowLeft, PackageX } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import MainPageLayout from "@/components/layout/main-page-layout";
+import { useAuth } from "@/hooks/useAuth";
 
 interface OrderItem {
   id: number;
@@ -26,12 +27,21 @@ interface Order {
 
 export default function OrdersPage() {
   const [, setLocation] = useLocation();
+  const { isAuthenticated } = useAuth();
 
   const { data: orders = [], isLoading } = useQuery({
-    queryKey: ["user-orders"],
+    queryKey: ["user-orders", isAuthenticated],
     queryFn: async () => {
       try {
-        const res = await fetch("/api/orders", { credentials: "include" });
+        let url = "/api/orders";
+        if (!isAuthenticated) {
+          const guestOrderIds = JSON.parse(localStorage.getItem("gauranitai_guest_order_ids") || "[]");
+          if (guestOrderIds.length === 0) {
+            return [];
+          }
+          url += `?ids=${guestOrderIds.join(",")}`;
+        }
+        const res = await fetch(url, { credentials: "include" });
         if (!res.ok) return [];
         const data = await res.json();
         console.log("Orders fetched:", data);
@@ -64,8 +74,8 @@ export default function OrdersPage() {
     return { bg: "#fee2e2", text: "#991b1b" };
   };
 
-  const totalSpent = orders.reduce((sum, o) => sum + parseFloat(o.totalAmount || "0"), 0);
-  const delivered = orders.filter((o) => o.status === "DELIVERED").length;
+  const totalSpent = orders.reduce((sum: number, o: any) => sum + parseFloat(o.totalAmount || "0"), 0);
+  const delivered = orders.filter((o: any) => o.status === "DELIVERED").length;
 
   if (isLoading) {
     return (
@@ -85,7 +95,7 @@ export default function OrdersPage() {
           {/* Header */}
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-8 text-center sm:text-left">
             <button
-              onClick={() => setLocation("/home")}
+              onClick={() => setLocation(isAuthenticated ? "/home" : "/shop")}
               className="bg-white border-none rounded-lg p-2 cursor-pointer shadow-sm hover:shadow-md transition-shadow shrink-0"
             >
               <ArrowLeft size={20} />
@@ -133,7 +143,7 @@ export default function OrdersPage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6">
-            {orders.map((order, idx) => {
+            {orders.map((order: any, idx: number) => {
               const statusColor = getStatusColor(order.status);
               const paymentColor = getPaymentColor(order.paymentStatus);
 
@@ -191,7 +201,7 @@ export default function OrdersPage() {
                     <div className="bg-gray-50 rounded-xl p-4">
                       <p className="text-[10px] text-gray-400 uppercase tracking-widest font-black mb-3">Items ({order.items.length})</p>
                       <div className="space-y-2">
-                        {order.items.map((item, itemIdx) => (
+                        {order.items.map((item: any, itemIdx: number) => (
                           <div key={itemIdx} className="flex justify-between items-center text-sm">
                             <span className="text-gray-700 font-medium">
                               {item.product?.name || `Product ${item.productId}`} × {item.quantity}

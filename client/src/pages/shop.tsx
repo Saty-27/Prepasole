@@ -8,7 +8,10 @@ import SiteFooter from "@/components/landing/site-footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Filter, Grid, List, X } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
+
+import { useAuth } from "@/hooks/useAuth";
+import { addToGuestCart } from "@/lib/cart";
 
 interface Category {
   id: number;
@@ -33,6 +36,7 @@ export default function ShopPage() {
   const searchString = useSearch();
   const { settings } = useSiteSettings();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [showFilters, setShowFilters] = useState(false);
@@ -90,6 +94,12 @@ export default function ShopPage() {
   const queryClient = useQueryClient();
   const addToCartMutation = useMutation({
     mutationFn: async (productId: number) => {
+      if (!isAuthenticated) {
+        const product = products.find((p: Product) => p.id === productId);
+        if (!product) throw new Error("Product not found");
+        addToGuestCart(product, 1);
+        return { success: true };
+      }
       const res = await fetch("/api/cart/items", {
         method: "POST",
         credentials: "include",
@@ -103,16 +113,16 @@ export default function ShopPage() {
       return res.json();
     },
     onMutate: async (productId) => {
-      await queryClient.cancelQueries({ queryKey: ["cart"] });
-      const previousCart = queryClient.getQueryData(["cart"]);
+      await queryClient.cancelQueries({ queryKey: ["cart", isAuthenticated] });
+      const previousCart = queryClient.getQueryData(["cart", isAuthenticated]);
       const product = products.find((p: Product) => p.id === productId);
 
-      queryClient.setQueryData(["cart"], (old: any) => {
+      queryClient.setQueryData(["cart", isAuthenticated], (old: any) => {
         const newItem = { 
-          id: Math.random(), 
+          id: productId, 
           productId, 
           quantity: 1, 
-          product: product ? { name: product.name, price: product.price, description: product.description } : undefined 
+          product: product ? { id: product.id, name: product.name, price: product.price, description: product.description } : undefined 
         };
         return Array.isArray(old) ? [...old, newItem] : [newItem];
       });
@@ -126,7 +136,7 @@ export default function ShopPage() {
     },
     onError: (err: any, _, context: any) => {
       if (context?.previousCart) {
-        queryClient.setQueryData(["cart"], context.previousCart);
+        queryClient.setQueryData(["cart", isAuthenticated], context.previousCart);
       }
       toast({
         title: "Error",
@@ -135,7 +145,7 @@ export default function ShopPage() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated] });
     },
   });
 

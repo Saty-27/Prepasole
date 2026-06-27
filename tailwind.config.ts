@@ -11,6 +11,30 @@ export default {
         sm: "calc(var(--radius) - 4px)",
       },
       colors: {
+        green: {
+          50: "#f0f6ff",
+          100: "#e0edff",
+          200: "#c7deff",
+          300: "#a3caff",
+          400: "#76adff",
+          500: "#0D3E83", // Royal Blue
+          600: "#0B3C80", // Dark Royal Blue
+          700: "#072b5c",
+          800: "#041b3a",
+          900: "#020f21",
+        },
+        orange: {
+          50: "#fffbeb",
+          100: "#fef3c7",
+          200: "#fde68a",
+          300: "#fcd34d",
+          400: "#fbbf24",
+          500: "#F49D1A", // Gold/Orange
+          600: "#d98410",
+          700: "#b5670b",
+          800: "#924f0c",
+          900: "#783f04",
+        },
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         card: {

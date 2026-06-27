@@ -177,7 +177,7 @@ export default function CategoriesAdmin() {
             onClick={() => { resetForm(); setShowForm(true); }}
             style={{
               padding: "0.5rem 1rem",
-              background: "#16a34a",
+              background: "#0d3e83",
               color: "white",
               border: "none",
               borderRadius: "0.5rem",
@@ -194,7 +194,7 @@ export default function CategoriesAdmin() {
 
         {/* Form */}
         {showForm && (
-          <div style={{ background: "white", border: "2px solid #16a34a", borderRadius: "0.5rem", padding: "1.5rem", marginBottom: "1.5rem" }}>
+          <div style={{ background: "white", border: "2px solid #0d3e83", borderRadius: "0.5rem", padding: "1.5rem", marginBottom: "1.5rem" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
               <h3 style={{ fontSize: "1.1rem", fontWeight: "bold", color: "#111827", margin: 0 }}>
                 {editingId ? "✏️ Edit" : "➕ Add Category"}
@@ -304,7 +304,7 @@ export default function CategoriesAdmin() {
                   disabled={isProcessing}
                   style={{
                     padding: "0.5rem 1.5rem",
-                    background: isProcessing ? "#9ca3af" : "#16a34a",
+                    background: isProcessing ? "#9ca3af" : "#0d3e83",
                     color: "white",
                     border: "none",
                     borderRadius: "0.5rem",

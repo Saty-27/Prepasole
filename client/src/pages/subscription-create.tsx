@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 import { Calendar, Sparkles, Check, Loader2, ArrowLeft, Clock, ShoppingBag, CreditCard, User, Phone, Mail, MapPin } from "lucide-react";
 import MainPageLayout from "@/components/layout/main-page-layout";
 

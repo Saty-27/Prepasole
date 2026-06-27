@@ -491,7 +491,7 @@ export default function SubscriptionsAdmin() {
               }}
               style={{
                 padding: "0.5rem 1rem",
-                background: "#16a34a",
+                background: "#0d3e83",
                 color: "white",
                 border: "none",
                 borderRadius: "0.5rem",
@@ -510,7 +510,7 @@ export default function SubscriptionsAdmin() {
                 onClick={() => setStatusFilter("")}
                 style={{
                   padding: "0.5rem 1rem",
-                  background: !statusFilter ? "#16a34a" : "#e5e7eb",
+                  background: !statusFilter ? "#0d3e83" : "#e5e7eb",
                   color: !statusFilter ? "white" : "#374151",
                   border: "none",
                   borderRadius: "0.5rem",
@@ -826,7 +826,7 @@ export default function SubscriptionsAdmin() {
             <Button 
               onClick={() => saveSubscriptionMutation.mutate(formData)}
               disabled={saveSubscriptionMutation.isPending || !formData.customerId || !formData.productId || !formData.quantity}
-              style={{ background: "#16a34a", color: "white", padding: "0.625rem 1.25rem" }}
+              style={{ background: "#0d3e83", color: "white", padding: "0.625rem 1.25rem" }}
             >
               {saveSubscriptionMutation.isPending ? "Saving..." : editingId ? "✅ Update Subscription" : "✅ Add Subscription"}
             </Button>
@@ -1166,7 +1166,7 @@ export default function SubscriptionsAdmin() {
                 id="isFeaturedPlan"
                 checked={customPlanFormData.isFeatured}
                 onChange={(e) => setCustomPlanFormData({ ...customPlanFormData, isFeatured: e.target.checked })}
-                style={{ width: "1.25rem", height: "1.25rem", accentColor: "#16a34a", cursor: "pointer" }}
+                style={{ width: "1.25rem", height: "1.25rem", accentColor: "#0d3e83", cursor: "pointer" }}
               />
               <label htmlFor="isFeaturedPlan" style={{ fontSize: "0.875rem", fontWeight: "600", color: "#374151", cursor: "pointer" }}>
                 ⭐ Featured Plan (Prioritize on front-end)
@@ -1221,7 +1221,7 @@ export default function SubscriptionsAdmin() {
                 <Button
                   type="button"
                   onClick={() => { if (benefitInput.trim()) { setBenefitsList([...benefitsList, benefitInput.trim()]); setBenefitInput(""); } }}
-                  style={{ background: "#16a34a", color: "white" }}
+                  style={{ background: "#0d3e83", color: "white" }}
                 >
                   <Plus className="w-4 h-4" />
                 </Button>
@@ -1255,7 +1255,7 @@ export default function SubscriptionsAdmin() {
                 <Button
                   type="button"
                   onClick={() => { if (durationInput.trim()) { setDurationOptionsList([...durationOptionsList, durationInput.trim()]); setDurationInput(""); } }}
-                  style={{ background: "#16a34a", color: "white" }}
+                  style={{ background: "#0d3e83", color: "white" }}
                 >
                   <Plus className="w-4 h-4" />
                 </Button>
@@ -1282,7 +1282,7 @@ export default function SubscriptionsAdmin() {
                 durationOptions: durationOptionsList,
               })}
               disabled={savePlanMutation.isPending || !customPlanFormData.title || !customPlanFormData.quantity || !customPlanFormData.price}
-              style={{ background: "#16a34a", color: "white", padding: "0.625rem 1.25rem", fontWeight: "700" }}
+              style={{ background: "#0d3e83", color: "white", padding: "0.625rem 1.25rem", fontWeight: "700" }}
             >
               {savePlanMutation.isPending ? "Saving..." : editingPlanId ? "💾 Save Plan Details" : "✨ Publish Custom Plan"}
             </Button>
@@ -1366,7 +1366,7 @@ export default function SubscriptionsAdmin() {
 
                     {/* Price */}
                     <td style={{ padding: "0.75rem", fontSize: "0.875rem" }}>
-                      <span style={{ fontWeight: "700", color: "#16a34a" }}>₹{plan.price}</span>
+                      <span style={{ fontWeight: "700", color: "#0d3e83" }}>₹{plan.price}</span>
                       {plan.originalPrice && (
                         <span style={{ textDecoration: "line-through", color: "#9ca3af", fontSize: "0.75rem", marginLeft: "0.5rem" }}>
                           ₹{plan.originalPrice}
@@ -1503,7 +1503,7 @@ export default function SubscriptionsAdmin() {
                     </td>
 
                     {/* Total price */}
-                    <td style={{ padding: "0.75rem", fontSize: "0.875rem", fontWeight: "700", color: "#16a34a" }}>
+                    <td style={{ padding: "0.75rem", fontSize: "0.875rem", fontWeight: "700", color: "#0d3e83" }}>
                       ₹{enrollment.totalAmount}
                     </td>
 

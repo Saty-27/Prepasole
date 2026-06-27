@@ -135,7 +135,7 @@ export default function CustomersManagement() {
                       {customer.subscriptionCount}
                     </span>
                   </td>
-                  <td style={{ padding: "1rem", color: "#16a34a", fontWeight: "600" }}>
+                  <td style={{ padding: "1rem", color: "#0d3e83", fontWeight: "600" }}>
                     ₹{customer.totalSpending}
                   </td>
                   <td style={{ padding: "1rem", color: "#6b7280", fontSize: "0.75rem" }}>

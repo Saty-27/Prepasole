@@ -62,7 +62,7 @@ import {
 import AdminLayout from "@/components/layout/admin-layout";
 import { useLocation, Link } from "wouter";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 import { CalendarWidget } from "@/components/ui/calendar-widget";
 import { RevenueChart, OrdersChart, ProductDistributionChart, DeliveryPerformanceChart } from "@/components/charts/sales-charts";
 import { DataTable } from "@/components/ui/data-table";

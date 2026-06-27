@@ -1,5 +1,15 @@
 {
-  "include": ["client/src/**/*", "shared/**/*", "server/**/*"],
+  "include": [
+    "client/src/main.tsx",
+    "client/src/App.tsx",
+    "server/index.ts",
+    "server/vite.ts",
+    "server/gauranitaiRoutes.ts",
+    "server/gauranitaiStore.ts",
+    "server/gauranitaiSeed.ts",
+    "shared/gauranitai.ts",
+    "vite.config.ts"
+  ],
   "exclude": ["node_modules", "build", "dist", "**/*.test.ts"],
   "compilerOptions": {
     "incremental": true,

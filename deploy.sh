@@ -45,8 +45,8 @@ if [ ! -f ".env" ]; then
 DATABASE_URL=postgresql://divine_admin:Divine@2025@localhost:5432/divine_naturals
 PORT=5000
 NODE_ENV=production
-ADMIN_USERNAME=DivineNaturalsMDKauldeepRao
-ADMIN_PASSWORD=DivineNaturals@2025
+ADMIN_USERNAME=GauranitaiMDSummitShah
+ADMIN_PASSWORD=Gauranitai@2026
 EOT
 fi
 

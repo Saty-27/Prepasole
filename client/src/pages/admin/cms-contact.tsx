@@ -126,7 +126,7 @@ export default function CMSContactPage() {
                     <Input
                       value={contact.email || ""}
                       onChange={(e) => setContact({ ...contact, email: e.target.value })}
-                      placeholder="contact@divinenaturals.com"
+                      placeholder="contact@gauranitai.com"
                       type="email"
                     />
                   </div>

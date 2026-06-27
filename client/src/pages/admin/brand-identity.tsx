@@ -28,7 +28,7 @@ export default function BrandIdentityManager() {
       const json = await res.json();
       if (json) {
         setData({
-          brandName: json.brandName || "Divine Naturals",
+          brandName: json.brandName || "Gauranitai",
           slogan: json.slogan || "Pure. Fresh. Daily.",
           logoUrl: json.logoUrl || "",
           faviconUrl: json.faviconUrl || ""
@@ -97,7 +97,7 @@ export default function BrandIdentityManager() {
                     value={data.brandName} 
                     onChange={(e) => setData({...data, brandName: e.target.value})}
                     className="h-14 px-6 rounded-xl font-bold text-lg"
-                    placeholder="Ex: Divine Naturals"
+                    placeholder="Ex: Gauranitai"
                   />
                 </div>
                 <div className="space-y-3">

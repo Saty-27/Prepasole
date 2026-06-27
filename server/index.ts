@@ -1,112 +1,131 @@
 import "dotenv/config";
-import express, { type Request, Response, NextFunction } from "express";
-import fileUpload from "express-fileupload";
-import cron from "node-cron";
+import express, { type Request, type Response, type NextFunction } from "express";
+import session from "express-session";
+import { createServer } from "http";
 import path from "path";
-import { registerRoutes } from "./routes";
+import { Server as SocketIOServer } from "socket.io";
+import gauranitaiRoutes from "./gauranitaiRoutes";
+import { registerGauranitaiSocket } from "./gauranitaiSocket";
+import { gauranitaiStore } from "./gauranitaiStore";
+import { buildRobotsTxt, buildSitemapXml, publicBaseUrlFromRequest } from "./seoSitemap";
 import { setupVite, serveStatic, log } from "./vite";
-import { seedDatabase } from "./seed";
-import { generateMonthlyBills, updateOverdueBills } from "./jobs/generateMonthlyBills";
-import deliveryRoutes from "./routes/delivery.routes";
-import adminDeliveryRoutes from "./routes/admin-delivery.routes";
 
 const app = express();
-// Increase body size limit to 50MB to handle large image uploads as base64
-app.use(express.json({ limit: '50mb' }));
-app.use(express.urlencoded({ extended: false, limit: '50mb' }));
-app.use(fileUpload());
+const isProduction = process.env.NODE_ENV === "production";
 
-// Serve static files from public folder
-app.use('/banners', express.static(path.join(process.cwd(), 'public', 'banners')));
-app.use('/products', express.static(path.join(process.cwd(), 'public', 'products')));
-app.use('/icons', express.static(path.join(process.cwd(), 'public', 'icons')));
-app.use('/uploads', express.static(path.join(process.cwd(), 'public', 'uploads')));
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
 
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
+  res.setHeader(
+    "Content-Security-Policy",
+    [
+      "default-src 'self'",
+      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:",
+      "style-src 'self' 'unsafe-inline' https:",
+      "img-src 'self' data: blob: https:",
+      "font-src 'self' data: https:",
+      "connect-src 'self' ws: wss: https:",
+      "frame-ancestors 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
+    ].join("; "),
+  );
+  if (req.path.startsWith("/api")) {
+    res.setHeader("Cache-Control", "no-store");
+  }
+  next();
+});
+
+const sessionMiddleware = session({
+  secret: process.env.SESSION_SECRET || "gauranitai-local-session-secret",
+  resave: false,
+  saveUninitialized: false,
+  name: "gauranitai.sid",
+  cookie: {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: isProduction,
+    maxAge: 1000 * 60 * 60 * 8,
+  },
+});
+
+app.use(express.json({ limit: "10mb" }));
+app.use(express.urlencoded({ extended: false, limit: "10mb" }));
+app.use(sessionMiddleware);
+app.use("/assets", express.static(path.join(process.cwd(), "attached_assets"), {
+  maxAge: isProduction ? "30d" : "1h",
+  immutable: isProduction,
+}));
+
+app.get("/robots.txt", async (req, res, next) => {
+  try {
+    const data = await gauranitaiStore.read();
+    res.type("text/plain").send(buildRobotsTxt(data, publicBaseUrlFromRequest(req)));
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.get("/sitemap.xml", async (req, res, next) => {
+  try {
+    const data = await gauranitaiStore.read();
+    res.type("application/xml").send(buildSitemapXml(data, publicBaseUrlFromRequest(req)));
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.use((req, res, next) => {
   const start = Date.now();
-  const path = req.path;
-  let capturedJsonResponse: Record<string, any> | undefined = undefined;
+  const originalJson = res.json;
+  let captured: unknown;
 
-  const originalResJson = res.json;
-  res.json = function (bodyJson, ...args) {
-    capturedJsonResponse = bodyJson;
-    return originalResJson.apply(res, [bodyJson, ...args]);
+  res.json = function json(body: any) {
+    captured = body;
+    return originalJson.call(this, body);
   };
 
   res.on("finish", () => {
+    if (!req.path.startsWith("/api")) return;
     const duration = Date.now() - start;
-    if (path.startsWith("/api")) {
-      let logLine = `${req.method} ${path} ${res.statusCode} in ${duration}ms`;
-      if (capturedJsonResponse) {
-        logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
-      }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
-      log(logLine);
-    }
+    const suffix = captured ? ` :: ${JSON.stringify(captured).slice(0, 120)}` : "";
+    log(`${req.method} ${req.path} ${res.statusCode} in ${duration}ms${suffix}`);
   });
 
   next();
 });
 
+app.use("/api", gauranitaiRoutes);
+
+app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
+  console.error(err);
+  res.status(err.status || 500).json({
+    message: err.message || "Internal Server Error",
+  });
+});
+
 (async () => {
-  // Seed database with mock data on first run
-  try {
-    await seedDatabase();
-  } catch (error) {
-    log("Error seeding database, continuing anyway...");
-  }
-
-  const server = await registerRoutes(app);
-
-  // Register delivery partner routes
-  app.use("/api/delivery", deliveryRoutes);
-  app.use("/api/admin/delivery-partners", adminDeliveryRoutes);
-
-  // Schedule monthly bill generation - runs at 00:00 on 1st of every month
-  cron.schedule("0 0 1 * *", async () => {
-    log("🕐 Cron job triggered: Generating monthly bills...");
-    await generateMonthlyBills();
+  const server = createServer(app);
+  const io = new SocketIOServer(server, {
+    path: "/socket.io",
+    cors: { origin: true, credentials: true },
   });
+  io.engine.use(sessionMiddleware);
+  registerGauranitaiSocket(io);
 
-  // Schedule overdue bill check - runs daily at 06:00 AM
-  cron.schedule("0 6 * * *", async () => {
-    log("🕐 Cron job triggered: Checking for overdue bills...");
-    await updateOverdueBills();
-  });
-
-  log("✅ Cron jobs scheduled: Monthly bills (1st of month) & Overdue check (daily 6 AM)");
-
-  app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
-    const status = err.status || err.statusCode || 500;
-    const message = err.message || "Internal Server Error";
-
-    res.status(status).json({ message });
-    throw err;
-  });
-
-  // importantly only setup vite in development and after
-  // setting up all the other routes so the catch-all route
-  // doesn't interfere with the other routes
   if (app.get("env") === "development") {
     await setupVite(app, server);
   } else {
     serveStatic(app);
   }
 
-  // ALWAYS serve the app on the port specified in the environment variable PORT
-  // Other ports are firewalled. Default to 5000 if not specified.
-  // this serves both the API and the client.
-  // It is the only port that is not firewalled.
-  const port = parseInt(process.env.PORT || '5000', 10);
-  server.listen({
-    port,
-    host: "0.0.0.0",
-  }, () => {
-    log(`serving on port ${port}`);
+  const port = Number(process.env.PORT || 5000);
+  server.listen({ port, host: "0.0.0.0" }, () => {
+    log(`Gauranitai full-stack app serving on port ${port}`);
   });
 })();

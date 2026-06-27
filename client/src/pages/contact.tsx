@@ -144,7 +144,7 @@ export default function ContactPage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Email Us</p>
                         <a href={`mailto:${contact.email}`} className="text-lg font-semibold text-gray-900 hover:text-blue-600 transition-colors block truncate">
-                          {contact.email || "hello@divinenaturals.com"}
+                          {contact.email || "hello@gauranitai.com"}
                         </a>
                       </div>
                     </div>
@@ -156,7 +156,7 @@ export default function ContactPage() {
                       <div className="min-w-0 flex-1">
                         <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Our Location</p>
                         <p className="text-base font-semibold text-gray-700 leading-relaxed">
-                          {contact.address || "Divine Naturals Hub, Sector 44, Gurgaon, Haryana 122003"}
+                          {contact.address || "Gauranitai Hub, Sector 44, Gurgaon, Haryana 122003"}
                         </p>
                       </div>
                     </div>

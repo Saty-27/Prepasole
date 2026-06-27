@@ -5,8 +5,8 @@ import bcrypt from "bcryptjs";
 import { eq } from "drizzle-orm";
 
 async function resetPasswords() {
-  console.log("Resetting all passwords to DivineNaturals@2025 using bcryptjs...");
-  const hashedPassword = await bcrypt.hash("DivineNaturals@2025", 10);
+  console.log("Resetting all passwords to Gauranitai@2026 using bcryptjs...");
+  const hashedPassword = await bcrypt.hash("Gauranitai@2026", 10);
   
   const allUsers = await db.select().from(users);
   for (const user of allUsers) {

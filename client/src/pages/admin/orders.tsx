@@ -109,7 +109,7 @@ export default function OrdersAdmin() {
                 onClick={() => setStatusFilter("")}
                 style={{
                   padding: "0.5rem 1rem",
-                  background: !statusFilter ? "#16a34a" : "#e5e7eb",
+                  background: !statusFilter ? "#0d3e83" : "#e5e7eb",
                   color: !statusFilter ? "white" : "#374151",
                   border: "none",
                   borderRadius: "0.5rem",
@@ -235,19 +235,33 @@ export default function OrdersAdmin() {
                     </td>
                     <td style={{ padding: "0.75rem", fontSize: "0.875rem", color: "#374151" }}>
                       {order.customer ? (
-                        <Link href={`/admin/customers/${order.userId}`}>
-                          <div style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline", fontWeight: "600" }}>
-                            {`${order.customer.firstName || ""} ${order.customer.lastName || ""}`.trim() || "No Name"}
-                          </div>
-                          {order.customer.phone && (
-                            <div style={{ fontSize: "0.75rem", color: "#6b7280", marginTop: "0.25rem" }}>
-                              📞 {order.customer.phone}
+                        order.userId ? (
+                          <Link href={`/admin/customers/${order.userId}`}>
+                            <div style={{ color: "#3b82f6", cursor: "pointer", textDecoration: "underline", fontWeight: "600" }}>
+                              {`${order.customer.firstName || ""} ${order.customer.lastName || ""}`.trim() || "No Name"}
                             </div>
-                          )}
-                        </Link>
+                            {order.customer.phone && (
+                              <div style={{ fontSize: "0.75rem", color: "#6b7280", marginTop: "0.25rem" }}>
+                                📞 {order.customer.phone}
+                              </div>
+                            )}
+                          </Link>
+                        ) : (
+                          <div>
+                            <div style={{ fontWeight: "600", color: "#1f2937" }}>
+                              {`${order.customer.firstName || ""} ${order.customer.lastName || ""}`.trim() || "Guest Customer"}
+                              <span style={{ fontSize: "0.7rem", backgroundColor: "#dbeafe", color: "#1e40af", padding: "0.1rem 0.3rem", borderRadius: "0.25rem", marginLeft: "0.5rem", fontWeight: "bold" }}>Guest</span>
+                            </div>
+                            {order.customer.phone && (
+                              <div style={{ fontSize: "0.75rem", color: "#6b7280", marginTop: "0.25rem" }}>
+                                📞 {order.customer.phone}
+                              </div>
+                            )}
+                          </div>
+                        )
                       ) : (
                         <span style={{ color: "#9ca3af" }}>
-                          {order.userId?.substring(0, 8)}... (Unknown)
+                          Guest User
                         </span>
                       )}
                     </td>

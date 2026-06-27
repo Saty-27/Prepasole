@@ -4,9 +4,13 @@ import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { ShoppingCart, ArrowRight } from "lucide-react";
 
+import { useAuth } from "@/hooks/useAuth";
+import { addToGuestCart } from "@/lib/cart";
+
 export default function DealsSection() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
   const { data: products = [] } = useQuery({
@@ -19,6 +23,10 @@ export default function DealsSection() {
 
   const addToCartMutation = useMutation({
     mutationFn: async (product: any) => {
+      if (!isAuthenticated) {
+        addToGuestCart(product, 1);
+        return { success: true };
+      }
       const res = await fetch("/api/cart/items", {
         method: "POST",
         credentials: "include",
@@ -30,12 +38,12 @@ export default function DealsSection() {
     },
     onMutate: async (product) => {
       // Optimistic update: show item in cart immediately
-      await queryClient.cancelQueries({ queryKey: ["cart"] });
-      const previousCart = queryClient.getQueryData(["cart"]);
+      await queryClient.cancelQueries({ queryKey: ["cart", isAuthenticated] });
+      const previousCart = queryClient.getQueryData(["cart", isAuthenticated]);
       
       // Optimistically add to cart
-      queryClient.setQueryData(["cart"], (old: any) => {
-        const newItem = { id: Math.random(), cartId: 1, productId: product.id, quantity: 1, price: product.price || "0", addedAt: new Date().toISOString() };
+      queryClient.setQueryData(["cart", isAuthenticated], (old: any) => {
+        const newItem = { id: product.id, cartId: 1, productId: product.id, quantity: 1, price: product.price || "0", addedAt: new Date().toISOString() };
         return old ? [...old, newItem] : [newItem];
       });
       
@@ -47,13 +55,13 @@ export default function DealsSection() {
     onError: (_, __, context: any) => {
       // Restore on error
       if (context?.previousCart) {
-        queryClient.setQueryData(["cart"], context.previousCart);
+        queryClient.setQueryData(["cart", isAuthenticated], context.previousCart);
       }
-      toast({ title: "Error", description: "Please login to add items to cart", variant: "destructive" });
+      toast({ title: "Error", description: "Failed to add item to cart", variant: "destructive" });
     },
     onSuccess: () => {
       // Sync with server after
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated] });
     },
   });
 
@@ -64,7 +72,7 @@ export default function DealsSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between mb-10 sm:mb-12 gap-4">
           <div>
-            <span className="text-green-600 text-sm font-semibold tracking-wider uppercase">Fresh Products</span>
+            <span className="text-orange-500 text-sm font-semibold tracking-widest uppercase">Fresh Products</span>
             <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mt-2">
               Shop Our Best Sellers
             </h2>

@@ -1,4 +1,4 @@
-// TypeScript interfaces for Divine Naturals Platform
+// TypeScript interfaces for Gauranitai Platform
 
 export type UserRole = 'customer' | 'vendor' | 'delivery' | 'admin';
 

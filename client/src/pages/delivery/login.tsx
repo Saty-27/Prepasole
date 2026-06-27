@@ -146,7 +146,7 @@ export default function DeliveryLogin() {
         {/* Footer */}
         <div className="bg-gray-50 px-6 py-4 border-t border-gray-100 text-center">
           <p className="text-xs text-gray-600">
-            Divine Naturals • <span className="font-semibold text-emerald-600">Pure. Fresh. Daily.</span>
+            Gauranitai • <span className="font-semibold text-emerald-600">Pure. Fresh. Daily.</span>
           </p>
         </div>
       </Card>

@@ -20,7 +20,7 @@ import {
 import { Link } from "wouter";
 import CustomerLayout from "@/components/layout/customer-layout";
 import { useToast } from "@/hooks/use-toast";
-import logoImage from "@assets/WhatsApp Image 2025-08-07 at 16.06.46_1755865958874.jpg";
+import logoImage from "@assets/gauranitai_logo.png";
 
 export default function OffersAndLoyalty() {
   const { toast } = useToast();
@@ -31,7 +31,7 @@ export default function OffersAndLoyalty() {
     {
       id: 1,
       title: "First Order Special",
-      description: "Get 25% off on your first order with Divine Naturals",
+      description: "Get 25% off on your first order with Gauranitai",
       code: "FIRST25",
       discount: "25% OFF",
       validTill: "2025-12-31",
@@ -145,7 +145,7 @@ export default function OffersAndLoyalty() {
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2 flex-shrink-0">
               <img 
                 src={logoImage} 
-                alt="Divine Naturals Tree Logo" 
+                alt="Gauranitai Tree Logo" 
                 className="w-full h-full object-contain"
               />
             </div>
@@ -359,11 +359,11 @@ export default function OffersAndLoyalty() {
                 <div className="bg-white/20 rounded-lg p-3 mb-4">
                   <p className="text-sm mb-1">Your Referral Code</p>
                   <div className="flex items-center justify-center space-x-2">
-                    <span className="font-bold text-lg">DIVINE123</span>
+                    <span className="font-bold text-lg">GAURA123</span>
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => copyCode("DIVINE123")}
+                      onClick={() => copyCode("GAURA123")}
                       className="text-white hover:bg-white/20"
                     >
                       <Copy className="w-4 h-4" />

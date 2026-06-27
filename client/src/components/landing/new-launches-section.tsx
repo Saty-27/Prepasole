@@ -4,9 +4,13 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 
+import { useAuth } from "@/hooks/useAuth";
+import { addToGuestCart } from "@/lib/cart";
+
 export default function NewLaunchesSection() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
   const queryClient = useQueryClient();
 
   const { data: products = [] } = useQuery({
@@ -22,6 +26,10 @@ export default function NewLaunchesSection() {
   // Optimized add to cart with instant feedback
   const addToCartMutation = useMutation({
     mutationFn: async (product: any) => {
+      if (!isAuthenticated) {
+        addToGuestCart(product, 1);
+        return { success: true };
+      }
       const res = await fetch("/api/cart/items", {
         method: "POST",
         credentials: "include",
@@ -33,11 +41,11 @@ export default function NewLaunchesSection() {
     },
     onMutate: async (product) => {
       // Optimistic update
-      await queryClient.cancelQueries({ queryKey: ["cart"] });
-      const previousCart = queryClient.getQueryData(["cart"]);
+      await queryClient.cancelQueries({ queryKey: ["cart", isAuthenticated] });
+      const previousCart = queryClient.getQueryData(["cart", isAuthenticated]);
       
-      queryClient.setQueryData(["cart"], (old: any) => {
-        const newItem = { id: Math.random(), cartId: 1, productId: product.id, quantity: 1, price: product.price || "0", addedAt: new Date().toISOString() };
+      queryClient.setQueryData(["cart", isAuthenticated], (old: any) => {
+        const newItem = { id: product.id, cartId: 1, productId: product.id, quantity: 1, price: product.price || "0", addedAt: new Date().toISOString() };
         return old ? [...old, newItem] : [newItem];
       });
       
@@ -48,12 +56,12 @@ export default function NewLaunchesSection() {
     },
     onError: (_, __, context: any) => {
       if (context?.previousCart) {
-        queryClient.setQueryData(["cart"], context.previousCart);
+        queryClient.setQueryData(["cart", isAuthenticated], context.previousCart);
       }
       toast({ title: "Error", description: "Failed to add item to cart", variant: "destructive" });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["cart"] });
+      queryClient.invalidateQueries({ queryKey: ["cart", isAuthenticated] });
     },
   });
 
@@ -67,7 +75,7 @@ export default function NewLaunchesSection() {
         <div className="text-center mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">Newly Launched</h2>
           <p className="text-green-100 max-w-2xl mx-auto">
-            Discover our latest additions to the Divine Naturals family
+            Discover our latest additions to the Gauranitai family
           </p>
         </div>
 

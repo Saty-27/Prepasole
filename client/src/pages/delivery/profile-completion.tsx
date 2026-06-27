@@ -559,7 +559,7 @@ export default function ProfileCompletion() {
                       className="w-5 h-5 mt-0.5 rounded"
                     />
                     <label className="text-sm text-gray-700">
-                      I agree to Divine Naturals terms and privacy policies.
+                      I agree to Gauranitai terms and privacy policies.
                     </label>
                   </div>
                 </div>

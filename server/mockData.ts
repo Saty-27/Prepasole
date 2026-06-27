@@ -106,7 +106,7 @@ export const mockProducts = [
     inStock: true,
     stockQuantity: 2500,
     unit: "L",
-    brand: "Divine Naturals",
+    brand: "Gauranitai",
     supplier: "Nandini Dairy"
   },
   {
@@ -120,7 +120,7 @@ export const mockProducts = [
     inStock: true,
     stockQuantity: 1800,
     unit: "L",
-    brand: "Divine Naturals",
+    brand: "Gauranitai",
     supplier: "Nandini Dairy"
   },
   {
@@ -134,7 +134,7 @@ export const mockProducts = [
     inStock: true,
     stockQuantity: 1200,
     unit: "L",
-    brand: "Divine Naturals",
+    brand: "Gauranitai",
     supplier: "Karnataka Milk Federation"
   },
   {
@@ -162,7 +162,7 @@ export const mockProducts = [
     inStock: true,
     stockQuantity: 800,
     unit: "500g",
-    brand: "Divine Naturals",
+    brand: "Gauranitai",
     supplier: "Local Dairy"
   },
   {
@@ -176,7 +176,7 @@ export const mockProducts = [
     inStock: true,
     stockQuantity: 200,
     unit: "250g",
-    brand: "Divine Naturals",
+    brand: "Gauranitai",
     supplier: "Fresh Dairy Co"
   },
   {

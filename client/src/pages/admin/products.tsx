@@ -273,7 +273,7 @@ export default function ProductsAdmin() {
     <AdminLayout>
       {/* Add/Edit Product Form */}
       {showForm && (
-        <div style={{ background: "white", borderRadius: "0.5rem", padding: "1.5rem", marginBottom: "1.5rem", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", border: "2px solid #16a34a" }}>
+        <div style={{ background: "white", borderRadius: "0.5rem", padding: "1.5rem", marginBottom: "1.5rem", boxShadow: "0 1px 3px rgba(0,0,0,0.1)", border: "2px solid #0d3e83" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
             <h3 style={{ fontSize: "1.25rem", fontWeight: "bold", color: "#111827", margin: 0 }}>
               {editingId ? "✏️ Edit Item" : "➕ Add Product / Service"}
@@ -660,7 +660,7 @@ export default function ProductsAdmin() {
               disabled={isLoading}
               style={{
                 padding: "0.5rem 1.5rem",
-                background: "#16a34a",
+                background: "#0d3e83",
                 color: "white",
                 border: "none",
                 borderRadius: "0.5rem",
@@ -698,7 +698,7 @@ export default function ProductsAdmin() {
               onClick={() => setShowForm(true)}
               style={{
                 padding: "0.5rem 1rem",
-                background: "#16a34a",
+                background: "#0d3e83",
                 color: "white",
                 border: "none",
                 borderRadius: "0.5rem",
@@ -737,7 +737,7 @@ export default function ProductsAdmin() {
                     <tr key={idx} style={{ borderBottom: "1px solid #e5e7eb" }}>
                       <td style={{ padding: "1rem", fontWeight: "500" }}>{p.name}</td>
                       <td style={{ padding: "1rem", color: "#6b7280" }}>{p.category || "N/A"}</td>
-                      <td style={{ padding: "1rem", color: "#16a34a", fontWeight: "600" }}>
+                      <td style={{ padding: "1rem", color: "#0d3e83", fontWeight: "600" }}>
                         {p.price ? `₹${p.price}` : "Free / Contact"}
                       </td>
                       <td style={{ padding: "1rem" }}>

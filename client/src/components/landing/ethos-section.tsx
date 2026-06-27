@@ -27,9 +27,9 @@ export default function EthosSection() {
     <section className="py-16 sm:py-20 md:py-24 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-12 sm:mb-16">
-          <span className="text-green-600 text-sm font-semibold tracking-wider uppercase">Our Values</span>
+          <span className="text-orange-500 text-sm font-semibold tracking-widest uppercase">Our Values</span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mt-2 mb-4">
-            Why Choose Divine Naturals?
+            Why Choose Gauranitai?
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
             We believe in delivering not just products, but a promise of purity, freshness, and care.
