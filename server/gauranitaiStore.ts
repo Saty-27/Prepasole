@@ -201,7 +201,7 @@ function enrichOrdersWithProductImages(orders: Order[] = [], products: Product[]
   return orders.map((order) => ({
     ...order,
     items: order.items.map((item) => {
-      const product = products.find((row) => row.id === item.productId);
+      const product = products.find((row) => String(row.id) === String(item.productId));
       return {
         ...item,
         productImage: item.productImage || product?.coverImage || product?.images?.[0]?.url || "",
@@ -215,22 +215,22 @@ function mergeData(raw: Partial<GauranitaiData>): GauranitaiData {
   const merged = {
     ...seed,
     ...raw,
-    products: raw.products?.[0] && "mainPrice" in raw.products[0] ? raw.products as Product[] : seed.products,
-    services: raw.services?.[0] && "startingPrice" in raw.services[0] ? raw.services as Service[] : seed.services,
-    categories: raw.categories?.[0] && "slug" in raw.categories[0] ? raw.categories as Category[] : seed.categories,
-    blogs: raw.blogs?.[0] && "featuredImage" in raw.blogs[0] ? raw.blogs as Blog[] : seed.blogs,
-    blogTopics: raw.blogTopics?.[0] && "title" in raw.blogTopics[0] ? raw.blogTopics as BlogTopic[] : seed.blogTopics,
+    products: Array.isArray(raw.products) ? raw.products as Product[] : seed.products,
+    services: Array.isArray(raw.services) ? raw.services as Service[] : seed.services,
+    categories: Array.isArray(raw.categories) ? raw.categories as Category[] : seed.categories,
+    blogs: Array.isArray(raw.blogs) ? raw.blogs as Blog[] : seed.blogs,
+    blogTopics: Array.isArray(raw.blogTopics) ? raw.blogTopics as BlogTopic[] : seed.blogTopics,
     enquiries: raw.enquiries || [],
     leads: raw.leads || [],
     orders: raw.orders || [],
     reviews: raw.reviews || [],
-    faqs: raw.faqs?.[0] && "isActive" in raw.faqs[0] ? raw.faqs as Faq[] : seed.faqs,
-    testimonials: raw.testimonials?.[0] && "isActive" in raw.testimonials[0] ? raw.testimonials as Testimonial[] : seed.testimonials,
-    banners: raw.banners?.[0] && "isActive" in raw.banners[0] ? raw.banners as Banner[] : seed.banners,
+    faqs: Array.isArray(raw.faqs) ? raw.faqs as Faq[] : seed.faqs,
+    testimonials: Array.isArray(raw.testimonials) ? raw.testimonials as Testimonial[] : seed.testimonials,
+    banners: Array.isArray(raw.banners) ? raw.banners as Banner[] : seed.banners,
     gallery: raw.gallery || seed.gallery,
     videos: raw.videos || seed.videos,
     coupons: raw.coupons || seed.coupons,
-    careerJobs: raw.careerJobs?.[0] && "title" in raw.careerJobs[0] ? raw.careerJobs as CareerJob[] : seed.careerJobs,
+    careerJobs: Array.isArray(raw.careerJobs) ? raw.careerJobs as CareerJob[] : seed.careerJobs,
     careerApplications: raw.careerApplications || [],
     adminUsers: raw.adminUsers || seed.adminUsers,
     customers: raw.customers || [],
@@ -443,7 +443,7 @@ export class GauranitaiStore {
 
   async getById<K extends CollectionName>(collection: K, id: number): Promise<CollectionMap[K] | undefined> {
     const rows = await this.list(collection);
-    return rows.find((row) => row.id === id);
+    return rows.find((row) => String(row.id) === String(id));
   }
 
   async getBySlug<K extends "services" | "products" | "blogs" | "careerJobs">(collection: K, slug: string): Promise<CollectionMap[K] | undefined> {
@@ -475,7 +475,7 @@ export class GauranitaiStore {
   async update<K extends CollectionName>(collection: K, id: number, payload: Partial<CollectionMap[K]>): Promise<CollectionMap[K] | undefined> {
     const data = await this.read();
     const rows = data[collection] as Array<any>;
-    const index = rows.findIndex((row) => row.id === id);
+    const index = rows.findIndex((row) => String(row.id) === String(id));
     if (index === -1) return undefined;
 
     const sourceName = String((payload as any).title || (payload as any).name || rows[index].title || rows[index].name || rows[index].code || "");
@@ -496,7 +496,7 @@ export class GauranitaiStore {
   async remove<K extends CollectionName>(collection: K, id: number): Promise<boolean> {
     const data = await this.read();
     const rows = data[collection] as Array<any>;
-    const nextRows = rows.filter((row) => row.id !== id);
+    const nextRows = rows.filter((row) => String(row.id) !== String(id));
     if (nextRows.length === rows.length) return false;
     (data as any)[collection] = nextRows;
     await this.write(data);
@@ -687,7 +687,7 @@ export class GauranitaiStore {
   async updateCustomerAccess(id: number, payload: { isBlocked?: boolean; blockReason?: string; adminNotes?: string }): Promise<CustomerSummary | undefined> {
     const data = await this.read();
     this.syncCustomerAccounts(data);
-    const account = data.customers.find((customer) => customer.id === id);
+    const account = data.customers.find((customer) => String(customer.id) === String(id));
     if (!account) return undefined;
     const stamp = new Date().toISOString();
     if (typeof payload.isBlocked === "boolean") {
@@ -698,7 +698,7 @@ export class GauranitaiStore {
     if (payload.adminNotes !== undefined) account.adminNotes = String(payload.adminNotes || "");
     account.updatedAt = stamp;
     await this.write(data);
-    return this.buildCustomers(data).find((customer) => customer.id === id);
+    return this.buildCustomers(data).find((customer) => String(customer.id) === String(id));
   }
 
   async createProductReview(payload: Partial<ProductReview> & { orderNumber?: string }): Promise<ProductReview> {
@@ -748,11 +748,11 @@ export class GauranitaiStore {
 
   calculateSummary(data: GauranitaiData, input: Pick<CheckoutInput, "items" | "couponCode">): CheckoutSummary {
     const subtotal = input.items.reduce((sum, item) => {
-      const product = data.products.find((row) => row.id === item.productId);
+      const product = data.products.find((row) => String(row.id) === String(item.productId));
       return product ? sum + product.discountPrice * item.quantity : sum;
     }, 0);
     const gstAmount = input.items.reduce((sum, item) => {
-      const product = data.products.find((row) => row.id === item.productId);
+      const product = data.products.find((row) => String(row.id) === String(item.productId));
       return product ? sum + product.discountPrice * item.quantity * (product.gstPercentage / 100) : sum;
     }, 0);
     const deliverySettings = data.settings.taxDelivery;
@@ -801,7 +801,7 @@ export class GauranitaiStore {
     assertCustomerNotBlocked(data, input.customerName, input.phone, input.email);
 
     for (const item of input.items) {
-      const product = data.products.find((row) => row.id === item.productId);
+      const product = data.products.find((row) => String(row.id) === String(item.productId));
       if (!product) throw new Error("Product not found");
       if (!product.isActive) throw new Error(`${product.name} is inactive`);
       if (item.quantity < product.minimumOrderQuantity) throw new Error(`Minimum quantity for ${product.name} is ${product.minimumOrderQuantity}`);
@@ -814,7 +814,7 @@ export class GauranitaiStore {
     const id = nextId(data.orders);
     const stamp = new Date().toISOString();
     const orderItems: OrderItem[] = input.items.map((item, index) => {
-      const product = data.products.find((row) => row.id === item.productId)!;
+      const product = data.products.find((row) => String(row.id) === String(item.productId))!;
       const itemSubtotal = product.discountPrice * item.quantity;
       const gstAmount = round(itemSubtotal * (product.gstPercentage / 100));
       return {
@@ -835,7 +835,7 @@ export class GauranitaiStore {
     });
 
     const stockDeductionLog = input.items.map((item) => {
-      const product = data.products.find((row) => row.id === item.productId)!;
+      const product = data.products.find((row) => String(row.id) === String(item.productId))!;
       product.stock -= item.quantity;
       return { productId: product.id, sku: product.sku, quantity: item.quantity, date: stamp };
     });
