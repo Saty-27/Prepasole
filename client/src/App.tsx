@@ -216,7 +216,14 @@ async function api<T>(url: string, options?: RequestInit): Promise<T> {
 
   if (!response.ok) {
     const message = await response.text();
-    throw new Error(message || response.statusText);
+    let errorMessage = message || response.statusText;
+    try {
+      const parsed = JSON.parse(message);
+      errorMessage = parsed?.message || errorMessage;
+    } catch {
+      // Keep the plain response text when the server did not send JSON.
+    }
+    throw new Error(errorMessage);
   }
 
   return response.json() as Promise<T>;
@@ -4812,8 +4819,24 @@ function AdminApp() {
 
   async function deleteRow(id: number) {
     if (!window.confirm("Delete this item?")) return;
-    await api(`/api/admin/${adminEndpoint(active)}/${id}`, { method: "DELETE" });
-    await loadModule(active);
+    setMessage("Deleting...");
+    try {
+      await api(`/api/admin/${adminEndpoint(active)}/${id}`, { method: "DELETE" });
+      setMessage("Deleted successfully.");
+      await loadModule(active);
+    } catch (err: any) {
+      const message = String(err?.message || "");
+      if (message.includes("Item not found")) {
+        setRows((current) => current.filter((row) => row.id !== id));
+        if (editingId === id) {
+          setEditingId(null);
+          setForm(defaultForm(active));
+        }
+        setMessage("This item was already deleted. Records refreshed.");
+        return;
+      }
+      setMessage(message || "Delete failed");
+    }
   }
 
   async function logoutAdmin() {
