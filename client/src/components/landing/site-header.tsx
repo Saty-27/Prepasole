@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/useAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 import { getGuestCart } from "@/lib/cart";
 

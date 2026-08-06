@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 interface ProtectedRouteProps {
   component: React.ComponentType<any>;

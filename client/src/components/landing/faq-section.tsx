@@ -8,7 +8,7 @@ const defaultFaqs = [
   { question: "What areas do you serve?", answer: "We currently serve major areas in Mumbai including Bandra, Juhu, Andheri, Borivali, and surrounding localities. We're expanding to more areas soon!" },
   { question: "How does the subscription work?", answer: "You can set up a daily, alternate day, or weekly subscription for milk and other dairy products. You can pause, modify, or cancel your subscription anytime from your account." },
   { question: "What payment methods do you accept?", answer: "We accept all major payment methods including UPI, credit/debit cards, net banking, and cash on delivery. Monthly billing is also available for subscription customers." },
-  { question: "How can I contact customer support?", answer: "You can reach our customer support at 1800-GAURA (toll-free) or email us at support@gauranitai.in. We're available from 7 AM to 10 PM every day." },
+  { question: "How can I contact customer support?", answer: "You can reach our customer support at 1800-GAURA (toll-free) or email us at support@prepasole.in. We're available from 7 AM to 10 PM every day." },
 ];
 
 export default function FaqSection() {

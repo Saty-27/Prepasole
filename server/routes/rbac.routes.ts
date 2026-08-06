@@ -190,7 +190,7 @@ router.get('/products', async (_req, res) => {
 router.get('/site-settings', async (_req, res) => {
   try {
     const settings = await storage.getSiteSettings();
-    res.json(settings || { brandName: "Gauranitai" });
+    res.json(settings || { brandName: "Prepasole" });
   } catch (error) {
     console.error("Error fetching site settings:", error);
     res.status(500).json({ message: "Failed to fetch site settings" });
@@ -1077,7 +1077,7 @@ router.post('/admin/cms/privacy-policy', requireAdminAccess, async (req, res) =>
 
 router.get('/admin/site-settings', requireAdminAccess, async (_req, res) => {
   const settings = await storage.getSiteSettings();
-  res.json(settings || { brandName: "Gauranitai" });
+  res.json(settings || { brandName: "Prepasole" });
 });
 
 router.post('/admin/site-settings', requireAdminAccess, async (req, res) => {

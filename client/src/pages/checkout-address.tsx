@@ -159,9 +159,9 @@ export default function CheckoutAddressPage() {
         const order = await res.json();
         
         if (!isAuthenticated) {
-          const guestOrderIds = JSON.parse(localStorage.getItem("gauranitai_guest_order_ids") || "[]");
+          const guestOrderIds = JSON.parse(localStorage.getItem("prepasole_guest_order_ids") || "[]");
           guestOrderIds.push(order.id);
-          localStorage.setItem("gauranitai_guest_order_ids", JSON.stringify(guestOrderIds));
+          localStorage.setItem("prepasole_guest_order_ids", JSON.stringify(guestOrderIds));
           clearGuestCart();
         }
 

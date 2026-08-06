@@ -26,7 +26,7 @@ import {
   Play
 } from "lucide-react";
 import { Link, useLocation } from "wouter";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 import { useAdminAuth } from "@/hooks/useAdminAuth";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useQuery } from "@tanstack/react-query";
@@ -120,7 +120,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           >
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </Button>
-          {/* Gauranitai Tree Icon for Mobile */}
+          {/* Prepasole Tree Icon for Mobile */}
           <div className="w-5 h-5 bg-white rounded-lg flex items-center justify-center shadow-md relative overflow-hidden flex-shrink-0 p-0.5">
             <img 
               src={settings.logoUrl || logoImage} 
@@ -154,7 +154,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           {/* Desktop Header */}
           <div className="hidden lg:block p-6 border-b">
             <div className="flex items-center space-x-3 mb-2">
-              {/* Gauranitai Tree Icon */}
+              {/* Prepasole Tree Icon */}
               <div className="w-8 h-8 bg-white rounded-xl flex items-center justify-center shadow-lg relative overflow-hidden p-1">
                 <img 
                   src={settings.logoUrl || logoImage} 

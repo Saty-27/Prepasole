@@ -1,5 +1,5 @@
 import type { Request } from "express";
-import type { GauranitaiData } from "@shared/gauranitai";
+import type { PrepasoleData } from "@shared/prepasole";
 import { allGeneratedSeoBlogSummaries } from "./generatedSeoBlogs";
 
 type SitemapImage = {
@@ -64,7 +64,7 @@ export function publicBaseUrlFromRequest(req: Request) {
   return cleanBaseUrl(`${protocol}://${host}`);
 }
 
-export function buildRobotsTxt(data: GauranitaiData, baseUrl: string) {
+export function buildRobotsTxt(data: PrepasoleData, baseUrl: string) {
   const configured = data.settings?.seo?.robotsTxt || "";
   const defaultRules = [
     "User-agent: *",
@@ -83,7 +83,7 @@ export function buildRobotsTxt(data: GauranitaiData, baseUrl: string) {
   return `${rules}\n\nSitemap: ${publicUrl(baseUrl, "/sitemap.xml")}\n`;
 }
 
-export function buildSitemapEntries(data: GauranitaiData, baseUrl: string): SitemapUrl[] {
+export function buildSitemapEntries(data: PrepasoleData, baseUrl: string): SitemapUrl[] {
   const activeServices = data.services.filter((row) => row.isActive);
   const activeProducts = data.products.filter((row) => row.isActive);
   const publishedBlogs = data.blogs.filter((row) => row.status === "published");
@@ -96,12 +96,12 @@ export function buildSitemapEntries(data: GauranitaiData, baseUrl: string): Site
   const entries: SitemapUrl[] = [
     {
       path: "/",
-      title: "Gauranitai Home",
+      title: "Prepasole Home",
       changefreq: "weekly",
       priority: "1.0",
       images: compactImages(baseUrl, banners.map((banner) => ({ url: banner.imageUrl, title: banner.title, caption: banner.subtitle }))),
     },
-    { path: "/about-us", title: "About Gauranitai", changefreq: "monthly", priority: "0.8" },
+    { path: "/about-us", title: "About Prepasole", changefreq: "monthly", priority: "0.8" },
     { path: "/services", title: "Services", changefreq: "weekly", priority: "0.9", images: compactImages(baseUrl, activeServices.map((service) => ({ url: service.coverImage, title: service.title, caption: service.shortDescription }))) },
     { path: "/products", title: "Products", changefreq: "weekly", priority: "0.9", images: compactImages(baseUrl, activeProducts.map((product) => ({ url: product.coverImage, title: product.name, caption: product.shortDescription }))) },
     { path: "/blogs", title: "Blogs", changefreq: "weekly", priority: "0.8", images: compactImages(baseUrl, publishedBlogs.map((blog) => ({ url: blog.featuredImage, title: blog.title, caption: blog.shortDescription }))) },
@@ -166,7 +166,7 @@ export function buildSitemapEntries(data: GauranitaiData, baseUrl: string): Site
   return entries.map((entry) => ({ ...entry, path: publicPath(entry.path), lastmod: entry.lastmod || today() }));
 }
 
-export function buildSitemapXml(data: GauranitaiData, baseUrl: string) {
+export function buildSitemapXml(data: PrepasoleData, baseUrl: string) {
   const entries = buildSitemapEntries(data, baseUrl);
   const body = entries.map((entry) => {
     const images = (entry.images || []).map((image) => [

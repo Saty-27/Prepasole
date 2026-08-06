@@ -197,7 +197,7 @@ export function generateInvoicePDF(data: InvoiceData, res: Response) {
   // Footer Message
   doc.fillColor("#9ca3af").font("Helvetica").fontSize(7.5);
   doc.text("This is an automatically generated electronic invoice. No signature is required.", 50, 735, { align: "center", width: 512 });
-  doc.text("Thank you for choosing Gauranitai! For support, contact support@gauranitai.com", 50, 746, { align: "center", width: 512 });
+  doc.text("Thank you for choosing Prepasole! For support, contact support@prepasole.com", 50, 746, { align: "center", width: 512 });
 
   doc.end();
 }

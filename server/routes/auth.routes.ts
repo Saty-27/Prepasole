@@ -268,8 +268,8 @@ export function setupAuthRoutes(app: Express) {
       }
 
       // Check admin credentials from environment or defaults
-      const adminUsername = process.env.ADMIN_USERNAME || "GauranitaiMDSummitShah";
-      const adminPassword = process.env.ADMIN_PASSWORD || "Gauranitai@2026";
+      const adminUsername = process.env.ADMIN_USERNAME || "PrepasoleMDSummitShah";
+      const adminPassword = process.env.ADMIN_PASSWORD || "Prepasole@2026";
 
       if (username !== adminUsername || password !== adminPassword) {
         console.log("❌ Admin login failed: Invalid credentials for", username);

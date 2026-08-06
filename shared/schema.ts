@@ -49,8 +49,10 @@ export const users = pgTable("users", {
 export const categories = pgTable("categories", {
   id: serial("id").primaryKey(),
   name: varchar("name").notNull().unique(),
+  slug: varchar("slug").unique(),
   description: text("description"),
   icon: varchar("icon"),
+  position: integer("position").default(0),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -65,6 +67,7 @@ export const products = pgTable("products", {
   price: decimal("price", { precision: 10, scale: 2 }),
   unit: varchar("unit"), // 1L, 5L, etc.
   stock: integer("stock").default(0),
+  lowStockThreshold: integer("low_stock_threshold"),
   shortDescription: text("short_description"),
   fullDescription: text("full_description"),
   benefits: text("benefits"), // Bullet points
@@ -110,7 +113,7 @@ export const blogs = pgTable("blogs", {
   image: varchar("image"),
   shortDescription: text("short_description").notNull(),
   content: text("content").notNull(),
-  author: varchar("author").default("Gauranitai Experts"),
+  author: varchar("author").default("Prepasole Experts"),
   tags: jsonb("tags").default([]), // Array of strings
   seoTitle: varchar("seo_title"),
   seoDescription: text("seo_description"),
@@ -223,7 +226,7 @@ export const newsletterSettings = pgTable("newsletter_settings", {
 // Footer Settings
 export const footerSettings = pgTable("footer_settings", {
   id: serial("id").primaryKey(),
-  companyName: varchar("company_name").default("Gauranitai"),
+  companyName: varchar("company_name").default("Prepasole"),
   tagline: varchar("tagline").default("Professional Polishing & Floor Deep Cleaning"),
   description: text("description"),
   phone: varchar("phone"),
@@ -239,7 +242,7 @@ export const footerSettings = pgTable("footer_settings", {
 // About Us Settings
 export const aboutUsSettings = pgTable("about_us_settings", {
   id: serial("id").primaryKey(),
-  heroTitle: varchar("hero_title").default("About Gauranitai"),
+  heroTitle: varchar("hero_title").default("About Prepasole"),
   heroSubtitle: text("hero_subtitle"),
   heroImageUrl: varchar("hero_image_url"),
   heroCtaText: varchar("hero_cta_text"),
@@ -300,7 +303,7 @@ export const privacyPolicySettings = pgTable("privacy_policy_settings", {
 // Site Settings
 export const siteSettings = pgTable("site_settings", {
   id: serial("id").primaryKey(),
-  brandName: varchar("brand_name").notNull().default("Gauranitai"),
+  brandName: varchar("brand_name").notNull().default("Prepasole"),
   logoUrl: varchar("logo_url"),
   faviconUrl: varchar("favicon_url"),
   primaryColor: varchar("primary_color").default("#0D3E83"),
@@ -422,3 +425,105 @@ export type ChatThread = typeof chatThreads.$inferSelect;
 export type InsertChatThread = typeof chatThreads.$inferInsert;
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertChatMessage = typeof chatMessages.$inferInsert;
+
+// New tables for Shoe E-Commerce Features
+
+export const homepageTiles = pgTable("homepage_tiles", {
+  id: serial("id").primaryKey(),
+  imageUrl: varchar("image_url").notNull(),
+  altText: varchar("alt_text").notNull(),
+  labelText: varchar("label_text").notNull(),
+  textColorDefault: varchar("text_color_default").default("#FFFFFF"),
+  textColorHover: varchar("text_color_hover").default("#0D3E83"),
+  linkUrl: varchar("link_url").notNull(),
+  openInNewTab: boolean("open_in_new_tab").default(false),
+  position: integer("position").default(0),
+  isEnabled: boolean("is_enabled").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const collections = pgTable("collections", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug").unique().notNull(),
+  title: varchar("title").notNull(),
+  isEnabled: boolean("is_enabled").default(true),
+  position: integer("position").default(0),
+});
+
+export const collectionItems = pgTable("collection_items", {
+  id: serial("id").primaryKey(),
+  collectionId: integer("collection_id").references(() => collections.id),
+  productId: integer("product_id").references(() => products.id),
+  customImageUrl: varchar("custom_image_url"),
+  customTitle: varchar("custom_title"),
+  customLink: varchar("custom_link"),
+  position: integer("position").default(0),
+  isEnabled: boolean("is_enabled").default(true),
+});
+
+export const videoReels = pgTable("video_reels", {
+  id: serial("id").primaryKey(),
+  youtubeUrl: varchar("youtube_url").notNull(),
+  youtubeVideoId: varchar("youtube_video_id").notNull(),
+  title: varchar("title").notNull(),
+  thumbnailUrl: varchar("thumbnail_url").notNull(),
+  position: integer("position").default(0),
+  isEnabled: boolean("is_enabled").default(true),
+});
+
+export const homepageSectionSettings = pgTable("homepage_section_settings", {
+  sectionKey: varchar("section_key").primaryKey(),
+  title: varchar("title").notNull(),
+  isEnabled: boolean("is_enabled").default(true),
+});
+
+export const testimonials = pgTable("testimonials", {
+  id: serial("id").primaryKey(),
+  photoUrl: varchar("photo_url"),
+  name: varchar("name").notNull(),
+  designation: varchar("designation"),
+  rating: integer("rating").notNull(),
+  quoteText: text("quote_text").notNull(),
+  position: integer("position").default(0),
+  isEnabled: boolean("is_enabled").default(true),
+});
+
+export const productVariants = pgTable("product_variants", {
+  id: serial("id").primaryKey(),
+  productId: integer("product_id").references(() => products.id),
+  sizeLabel: varchar("size_label").notNull(),
+  priceOverride: decimal("price_override", { precision: 10, scale: 2 }),
+  stockQuantity: integer("stock_quantity").default(0),
+  imageUrls: jsonb("image_urls"),
+  isEnabled: boolean("is_enabled").default(true),
+  sku: varchar("sku").unique(),
+});
+
+export const contactWidgetsSettings = pgTable("contact_widgets_settings", {
+  id: serial("id").primaryKey(),
+  whatsappNumber: varchar("whatsapp_number"),
+  whatsappDefaultMessage: varchar("whatsapp_default_message"),
+  whatsappEnabled: boolean("whatsapp_enabled").default(false),
+  supportEmail: varchar("support_email"),
+  emailDefaultSubject: varchar("email_default_subject"),
+  emailEnabled: boolean("email_enabled").default(false),
+});
+
+// New schemas & types
+export const insertHomepageTileSchema = createInsertSchema(homepageTiles);
+export const insertCollectionSchema = createInsertSchema(collections);
+export const insertCollectionItemSchema = createInsertSchema(collectionItems);
+export const insertVideoReelSchema = createInsertSchema(videoReels);
+export const insertTestimonialSchema = createInsertSchema(testimonials);
+export const insertProductVariantSchema = createInsertSchema(productVariants);
+
+export type HomepageTile = typeof homepageTiles.$inferSelect;
+export type Collection = typeof collections.$inferSelect;
+export type CollectionItem = typeof collectionItems.$inferSelect;
+export type VideoReel = typeof videoReels.$inferSelect;
+export type HomepageSectionSetting = typeof homepageSectionSettings.$inferSelect;
+export type Testimonial = typeof testimonials.$inferSelect;
+export type ProductVariant = typeof productVariants.$inferSelect;
+export type ContactWidgetsSetting = typeof contactWidgetsSettings.$inferSelect;
+

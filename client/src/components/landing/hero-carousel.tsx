@@ -54,23 +54,23 @@ export default function HeroCarousel() {
 
   if (isLoading) {
     return (
-      <section className="relative h-[60vh] sm:h-[70vh] md:h-[80vh] lg:h-[90vh] bg-gradient-to-br from-green-50 to-green-100 animate-pulse flex items-center justify-center">
-        <div className="w-12 h-12 border-4 border-green-200 border-t-green-600 rounded-full animate-spin" />
+      <section className="relative aspect-[9/16] sm:aspect-[4/3] md:aspect-[16/9] bg-gradient-to-br from-[hsl(var(--eco-background))] to-[hsl(var(--eco-muted))] animate-pulse flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-[hsl(var(--eco-muted))] border-t-[hsl(var(--eco-primary))] rounded-full animate-spin" />
       </section>
     );
   }
 
   if (error || banners.length === 0) {
     return (
-      <section className="relative h-[60vh] sm:h-[70vh] md:h-[80vh] lg:h-[90vh] bg-gradient-to-br from-green-800 via-green-700 to-green-600 flex items-center justify-center">
+      <section className="relative aspect-[9/16] sm:aspect-[4/3] md:aspect-[16/9] bg-gradient-to-br from-[hsl(var(--eco-primary))] to-[hsl(var(--eco-foreground))] flex items-center justify-center">
         <div className="text-center text-white px-6">
           <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 tracking-tight">
             {settings.brandName}
           </h1>
-          <p className="text-lg sm:text-xl md:text-2xl opacity-90 font-light">Pure. Fresh. Daily.</p>
+          <p className="text-lg sm:text-xl md:text-2xl opacity-90 font-light">Quality and Excellence</p>
           <Button
             onClick={() => setLocation("/shop")}
-            className="mt-8 bg-white text-green-700 hover:bg-green-50 px-8 py-3 text-base font-semibold rounded-full"
+            className="mt-8 bg-white text-[hsl(var(--eco-primary))] hover:bg-gray-100 px-8 py-3 text-base font-semibold rounded-full"
           >
             Shop Now
           </Button>
@@ -80,7 +80,7 @@ export default function HeroCarousel() {
   }
 
   return (
-    <section className="relative w-full aspect-[4/3] sm:aspect-[16/9] md:aspect-[21/9] lg:aspect-[25/10] min-h-[450px] max-h-[85vh] overflow-hidden bg-gray-950">
+    <section className="relative w-full aspect-[9/16] sm:aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-black">
       {banners.map((banner, index) => (
         <div
           key={banner.id}
@@ -119,7 +119,7 @@ export default function HeroCarousel() {
           <div className="relative z-20 h-full max-w-7xl mx-auto px-6 sm:px-12 lg:px-16 flex items-center justify-start text-left">
             <div className={`max-w-2xl transition-all duration-1000 delay-300 ${index === currentSlide ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"}`}>
               {banner.badgeText && (
-                <span className="inline-block px-5 py-2 bg-green-500 text-white text-xs sm:text-sm font-bold rounded-full mb-6 uppercase tracking-wider shadow-md">
+                <span className="inline-block px-5 py-2 bg-[hsl(var(--eco-primary))] text-[hsl(var(--eco-primary-foreground))] text-xs sm:text-sm font-bold rounded-full mb-6 uppercase tracking-wider shadow-md">
                   {banner.badgeText}
                 </span>
               )}
@@ -136,7 +136,7 @@ export default function HeroCarousel() {
 
               {banner.ctaText && (
                 <Button
-                  className="bg-green-500 hover:bg-green-600 text-white px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold rounded-full shadow-lg hover:shadow-xl transition-all"
+                  className="bg-[hsl(var(--eco-primary))] hover:brightness-110 text-[hsl(var(--eco-primary-foreground))] px-6 sm:px-8 py-3 sm:py-4 text-sm sm:text-base font-semibold rounded-full shadow-lg hover:shadow-xl transition-all"
                 >
                   {banner.ctaText}
                 </Button>

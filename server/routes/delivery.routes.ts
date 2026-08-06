@@ -214,7 +214,7 @@ router.post("/send-credentials/:partnerId", async (req: any, res) => {
     }
 
     // SMS MESSAGE
-    const smsMessage = `Hello ${partner.fullName}, your Gauranitai delivery account is ready! 🚚
+    const smsMessage = `Hello ${partner.fullName}, your Prepasole delivery account is ready! 🚚
 Username: ${username}
 Temporary Password: ${tempPassword}
 Please login and change your password: https://deliverynaturals.app/partner/login
@@ -224,7 +224,7 @@ Need help? Call +91-XXXX-XXXX`;
     const emailMessage = `
 Dear ${partner.fullName},
 
-Your Gauranitai Delivery Partner account has been approved! 🎉
+Your Prepasole Delivery Partner account has been approved! 🎉
 
 📱 Login Credentials:
 • Username: ${username}
@@ -237,7 +237,7 @@ Your Gauranitai Delivery Partner account has been approved! 🎉
 Questions? Contact our support team.
 
 Best regards,
-Gauranitai Team
+Prepasole Team
     `;
 
     // TODO: Replace with actual SMS/Email integration

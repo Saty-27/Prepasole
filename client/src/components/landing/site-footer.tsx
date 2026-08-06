@@ -1,7 +1,7 @@
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Phone, Mail, MapPin, Facebook, Instagram, Twitter, MessageCircle, Globe } from "lucide-react";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 
 const defaultFooterLinks = [
@@ -24,13 +24,13 @@ const defaultFooterLinks = [
 ];
 
 const defaultSettings = {
-  companyName: "Gauranitai Dairy Pvt Ltd",
+  companyName: "Prepasole Dairy Pvt Ltd",
   tagline: "Pure. Fresh. Daily.",
   description: "Dedicated to bringing the authentic taste and nutrition of the farm to the modern table through sustainable and ethical practices.",
   phone: "+91 91234 56789",
-  email: "hello@gauranitai.com",
+  email: "hello@prepasole.com",
   address: "Sector 44, Gurgaon, Haryana 122003",
-  copyrightText: "© 2025 Gauranitai. All rights reserved.",
+  copyrightText: "© 2025 Prepasole. All rights reserved.",
   socialLinks: [
     { platform: "facebook", url: "#" },
     { platform: "instagram", url: "#" },

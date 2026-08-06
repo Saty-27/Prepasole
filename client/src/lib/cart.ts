@@ -15,7 +15,7 @@ export interface GuestCartItem {
 
 export function getGuestCart(): GuestCartItem[] {
   try {
-    return JSON.parse(localStorage.getItem("gauranitai_guest_cart") || "[]");
+    return JSON.parse(localStorage.getItem("prepasole_guest_cart") || "[]");
   } catch (error) {
     console.error("Failed to parse guest cart from localStorage:", error);
     return [];
@@ -45,7 +45,7 @@ export function addToGuestCart(product: any, quantity: number = 1): GuestCartIte
     });
   }
 
-  localStorage.setItem("gauranitai_guest_cart", JSON.stringify(cart));
+  localStorage.setItem("prepasole_guest_cart", JSON.stringify(cart));
   return cart;
 }
 
@@ -61,16 +61,16 @@ export function updateGuestCartQuantity(productId: number, quantity: number): Gu
     }
   }
 
-  localStorage.setItem("gauranitai_guest_cart", JSON.stringify(cart));
+  localStorage.setItem("prepasole_guest_cart", JSON.stringify(cart));
   return cart;
 }
 
 export function removeFromGuestCart(productId: number): GuestCartItem[] {
   const cart = getGuestCart().filter((item) => item.productId !== productId);
-  localStorage.setItem("gauranitai_guest_cart", JSON.stringify(cart));
+  localStorage.setItem("prepasole_guest_cart", JSON.stringify(cart));
   return cart;
 }
 
 export function clearGuestCart(): void {
-  localStorage.removeItem("gauranitai_guest_cart");
+  localStorage.removeItem("prepasole_guest_cart");
 }

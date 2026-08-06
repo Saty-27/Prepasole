@@ -17,7 +17,7 @@ import {
 import { Link } from "wouter";
 import CustomerLayout from "@/components/layout/customer-layout";
 import { useToast } from "@/hooks/use-toast";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 export default function FestivalSpecials() {
   const { toast } = useToast();
@@ -129,7 +129,7 @@ export default function FestivalSpecials() {
     },
     {
       id: 3,
-      name: "Gauranitai Special",
+      name: "Prepasole Special",
       price: 2299,
       items: ["1L Premium Ghee", "Sweets Collection", "A2 Milk Pack", "Organic Honey"],
       image: "https://images.unsplash.com/photo-1607344645866-009c7d0b63ac?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200",
@@ -174,7 +174,7 @@ export default function FestivalSpecials() {
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2 flex-shrink-0">
               <img 
                 src={logoImage} 
-                alt="Gauranitai Tree Logo" 
+                alt="Prepasole Tree Logo" 
                 className="w-full h-full object-contain"
               />
             </div>

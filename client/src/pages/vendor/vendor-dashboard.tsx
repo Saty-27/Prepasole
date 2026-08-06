@@ -32,7 +32,7 @@ import {
   Activity,
   AlertTriangle
 } from "lucide-react";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 export default function VendorDashboard() {
   const { toast } = useToast();
@@ -101,13 +101,13 @@ export default function VendorDashboard() {
             <div className="w-16 h-16 sm:w-20 sm:h-20 bg-white rounded-3xl flex items-center justify-center shadow-2xl relative overflow-hidden flex-shrink-0 p-3">
               <img 
                 src={logoImage} 
-                alt="Gauranitai Tree Logo" 
+                alt="Prepasole Tree Logo" 
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-[hsl(var(--eco-secondary))] mb-1 truncate">
-                Gauranitai
+                Prepasole
               </h1>
               <div className="text-sm sm:text-base lg:text-lg text-[hsl(var(--eco-text-muted))] font-semibold flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-0">
                 <div className="flex items-center">

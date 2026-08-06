@@ -61,7 +61,7 @@ function BlogListView({
   searchVal: string;
 }) {
   useEffect(() => {
-    document.title = "Our Blogs | Gauranitai";
+    document.title = "Our Blogs | Prepasole";
   }, []);
 
   const { data: blogs = [], isLoading } = useQuery<Blog[]>({
@@ -84,7 +84,7 @@ function BlogListView({
           <div className="max-w-4xl mx-auto px-4">
             <h1 className="text-4xl md:text-6xl font-black mb-4 tracking-tight">Our Blogs</h1>
             <p className="text-lg md:text-xl text-green-100 font-medium max-w-2xl mx-auto">
-              Read the latest stories, health tips, and updates from Gauranitai.
+              Read the latest stories, health tips, and updates from Prepasole.
             </p>
           </div>
           {/* Decorative Bottom Wave */}
@@ -175,7 +175,7 @@ function BlogDetailView({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (detailData?.blog) {
-      document.title = `${detailData.blog.metaTitle || detailData.blog.title} | Gauranitai`;
+      document.title = `${detailData.blog.metaTitle || detailData.blog.title} | Prepasole`;
     }
   }, [detailData]);
 

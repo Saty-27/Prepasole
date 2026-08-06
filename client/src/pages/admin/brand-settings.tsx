@@ -15,7 +15,7 @@ export default function BrandSettings() {
   const [uploading, setUploading] = useState(false);
 
   const [formData, setFormData] = useState({
-    brandName: "Gauranitai",
+    brandName: "Prepasole",
     logoUrl: "",
     faviconUrl: "",
     primaryColor: "#0D3E83",
@@ -39,7 +39,7 @@ export default function BrandSettings() {
   useEffect(() => {
     if (settings) {
       setFormData({
-        brandName: settings.brandName || "Gauranitai",
+        brandName: settings.brandName || "Prepasole",
         logoUrl: settings.logoUrl || "",
         faviconUrl: settings.faviconUrl || "",
         primaryColor: settings.primaryColor || "#0D3E83",
@@ -154,10 +154,10 @@ export default function BrandSettings() {
                   id="brandName" 
                   value={formData.brandName} 
                   onChange={(e) => setFormData({ ...formData, brandName: e.target.value })}
-                  placeholder="e.g., Gauranitai"
+                  placeholder="e.g., Prepasole"
                   className="rounded-xl border-gray-200 focus:border-green-500 focus:ring-green-500"
                 />
-                <p className="text-xs text-gray-400 italic">This will replace "Gauranitai" everywhere on the site.</p>
+                <p className="text-xs text-gray-400 italic">This will replace "Prepasole" everywhere on the site.</p>
               </div>
             </CardContent>
           </Card>

@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import MainPageLayout from "@/components/layout/main-page-layout";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { ShoppingCart, CreditCard } from "lucide-react";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 import { useAuth } from "@/hooks/useAuth";
 import { addToGuestCart } from "@/lib/cart";

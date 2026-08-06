@@ -29,7 +29,7 @@ export default function EthosSection() {
         <div className="text-center mb-12 sm:mb-16">
           <span className="text-orange-500 text-sm font-semibold tracking-widest uppercase">Our Values</span>
           <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-gray-900 mt-2 mb-4">
-            Why Choose Gauranitai?
+            Why Choose Prepasole?
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto text-sm sm:text-base">
             We believe in delivering not just products, but a promise of purity, freshness, and care.

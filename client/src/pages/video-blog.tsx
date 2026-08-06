@@ -63,7 +63,7 @@ function VideoBlogListView({
   searchVal: string;
 }) {
   useEffect(() => {
-    document.title = "Video Blogs | Gauranitai";
+    document.title = "Video Blogs | Prepasole";
   }, []);
 
   const { data: blogs = [], isLoading } = useQuery<VideoBlog[]>({
@@ -187,7 +187,7 @@ function VideoBlogDetailView({ slug }: { slug: string }) {
 
   useEffect(() => {
     if (detailData?.blog) {
-      document.title = `${detailData.blog.metaTitle || detailData.blog.title} | Gauranitai`;
+      document.title = `${detailData.blog.metaTitle || detailData.blog.title} | Prepasole`;
     }
   }, [detailData]);
 

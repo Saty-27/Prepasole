@@ -20,7 +20,7 @@ import {
 import { Link } from "wouter";
 import CustomerLayout from "@/components/layout/customer-layout";
 import { useToast } from "@/hooks/use-toast";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 export default function OffersAndLoyalty() {
   const { toast } = useToast();
@@ -31,7 +31,7 @@ export default function OffersAndLoyalty() {
     {
       id: 1,
       title: "First Order Special",
-      description: "Get 25% off on your first order with Gauranitai",
+      description: "Get 25% off on your first order with Prepasole",
       code: "FIRST25",
       discount: "25% OFF",
       validTill: "2025-12-31",
@@ -145,7 +145,7 @@ export default function OffersAndLoyalty() {
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2 flex-shrink-0">
               <img 
                 src={logoImage} 
-                alt="Gauranitai Tree Logo" 
+                alt="Prepasole Tree Logo" 
                 className="w-full h-full object-contain"
               />
             </div>

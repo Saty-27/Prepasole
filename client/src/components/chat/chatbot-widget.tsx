@@ -36,6 +36,7 @@ export default function ChatbotWidget() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [attachedFile, setAttachedFile] = useState<{ url: string; name: string } | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [showAuthWarning, setShowAuthWarning] = useState(false);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -306,7 +307,7 @@ export default function ChatbotWidget() {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50">
+    <div className="fixed bottom-24 lg:bottom-6 right-6 z-50">
       {/* Chat Trigger Button */}
       {!isOpen && (
         <button
@@ -328,7 +329,7 @@ export default function ChatbotWidget() {
                 GN
               </div>
               <div>
-                <h3 className="font-semibold text-sm">Gauranitai Support</h3>
+                <h3 className="font-semibold text-sm">Prepasole Support</h3>
                 <span className="text-[10px] text-green-100 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 bg-green-300 rounded-full animate-pulse"></span>
                   We reply instantly
@@ -507,6 +508,23 @@ export default function ChatbotWidget() {
           {/* Footer Input Bar */}
           {step === "chat" && (
             <div className="flex flex-col border-t border-gray-100 bg-white">
+              {/* Authentication Warning Banner (Feature 9) */}
+              {showAuthWarning && (
+                <div className="bg-red-50 border-b border-red-100 p-2.5 flex items-start gap-2 text-xs text-red-800 animate-in fade-in slide-in-from-bottom duration-200">
+                  <ShieldAlert className="w-4 h-4 text-red-650 shrink-0 mt-0.5" />
+                  <div className="flex-1">
+                    <p className="font-bold">Login required for file sharing</p>
+                    <p className="text-[10px] text-red-650 mt-0.5">Please <a href="/my-account" className="underline font-bold hover:text-red-805">Login</a> to share photos or documents.</p>
+                  </div>
+                  <button 
+                    type="button" 
+                    onClick={() => setShowAuthWarning(false)} 
+                    className="text-red-400 hover:text-red-600 font-bold p-0.5"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
               {/* Attachment Preview Bar */}
               {(attachedFile || isUploading) && (
                 <div className="px-3 py-1.5 bg-gray-50 flex items-center justify-between border-b border-gray-100 text-[11px] text-gray-600">
@@ -540,7 +558,18 @@ export default function ChatbotWidget() {
                 <button
                   type="button"
                   disabled={isUploading}
-                  onClick={() => fileInputRef.current?.click()}
+                  onClick={() => {
+                    if (!isAuthenticated) {
+                      setShowAuthWarning(true);
+                      toast({
+                        title: "Authentication Required",
+                        description: "Please login to share files with support.",
+                        variant: "destructive",
+                      });
+                    } else {
+                      fileInputRef.current?.click();
+                    }
+                  }}
                   className="w-8 h-8 hover:bg-gray-100 text-gray-500 rounded-xl flex items-center justify-center transition-colors shrink-0"
                 >
                   <Paperclip className="w-4.5 h-4.5" />

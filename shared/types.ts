@@ -1,4 +1,4 @@
-// TypeScript interfaces for Gauranitai Platform
+// TypeScript interfaces for Prepasole Platform
 
 export type UserRole = 'customer' | 'vendor' | 'delivery' | 'admin';
 

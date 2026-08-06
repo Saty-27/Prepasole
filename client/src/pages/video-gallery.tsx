@@ -37,7 +37,7 @@ export default function VideoGalleryPage() {
   const [activeVideo, setActiveVideo] = useState<VideoGalleryItem | null>(null);
 
   useEffect(() => {
-    document.title = "Video Gallery | Gauranitai";
+    document.title = "Video Gallery | Prepasole";
   }, []);
 
   // Fetch gallery items

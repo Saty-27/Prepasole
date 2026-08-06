@@ -47,7 +47,7 @@ export default function CustomerHome() {
               </div>
               <div className="min-w-0 flex-1">
                 <h1 className="text-2xl font-black text-[hsl(var(--eco-secondary))] mb-1 truncate">
-                  Gauranitai
+                  Prepasole
                 </h1>
                 <p className="text-base text-[hsl(var(--eco-text-muted))] font-semibold">
                   Customer Dashboard

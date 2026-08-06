@@ -19,10 +19,10 @@ import { nanoid } from "nanoid";
 
 export async function seedDatabase() {
   try {
-    console.log("Seeding database for Gauranitai Floor Care & Polishing...");
+    console.log("Seeding database for Prepasole Floor Care & Polishing...");
 
     // 1. Create Admin & Customer User
-    const adminEmail = "md@gauranitai.in";
+    const adminEmail = "md@prepasole.in";
     const existingUsers = await db.select().from(users).where(eq(users.email, adminEmail));
     
     if (existingUsers.length > 0) {
@@ -33,7 +33,7 @@ export async function seedDatabase() {
         phone: "1800-GAURA"
       }).where(eq(users.email, adminEmail));
     } else {
-      const hashedPassword = await bcrypt.hash("Gauranitai@2026", 10);
+      const hashedPassword = await bcrypt.hash("Prepasole@2026", 10);
       
       // Admin Summit Shah
       await db.insert(users).values({
@@ -89,8 +89,8 @@ export async function seedDatabase() {
           { q: "How long does marble polishing take?", a: "Normally, a standard living room takes 1-2 days depending on scratches and flooring type." },
           { q: "How long will the shine last?", a: "With proper maintenance and regular cleaning using marble-safe cleaners, the shine can last for 2-3 years." }
         ]),
-        seoTitle: "Best Marble Polishing Service in Mumbai | Gauranitai",
-        seoDescription: "Professional marble polishing service to restore the natural shine of your marble floors. Call Gauranitai for a free floor inspection today.",
+        seoTitle: "Best Marble Polishing Service in Mumbai | Prepasole",
+        seoDescription: "Professional marble polishing service to restore the natural shine of your marble floors. Call Prepasole for a free floor inspection today.",
         seoKeywords: "marble polishing service, marble polishing near me, marble floor polishing, restore marble shine",
         status: "active"
       },
@@ -145,7 +145,7 @@ export async function seedDatabase() {
         faqs: JSON.stringify([
           { q: "Why does Italian marble need specialized polishing?", a: "Italian marble is highly sensitive to acids and standard harsh abrasives which can permanently damage its texture." }
         ]),
-        seoTitle: "Specialist Italian Marble Polishing | Gauranitai Floor Care",
+        seoTitle: "Specialist Italian Marble Polishing | Prepasole Floor Care",
         seoDescription: "Professional Italian marble polishing. Protect and beautify your premium Statuario, Carrara, and Botticino marble floors with expert care.",
         seoKeywords: "italian marble polishing, imported marble polish, statuario marble care",
         status: "active"
@@ -173,7 +173,7 @@ export async function seedDatabase() {
         faqs: JSON.stringify([
           { q: "Can scratches be removed from granite?", a: "Yes, deep scratches can be honed out using our professional heavy diamond grinding process." }
         ]),
-        seoTitle: "Granite Polishing & Countertop Restoration | Gauranitai",
+        seoTitle: "Granite Polishing & Countertop Restoration | Prepasole",
         seoDescription: "Professional granite polishing services for kitchen counters and floors. Make your granite look brand new with our deep polishing process.",
         seoKeywords: "granite polishing, granite kitchen counter polishing, granite shine restoration",
         status: "active"
@@ -229,7 +229,7 @@ export async function seedDatabase() {
         faqs: JSON.stringify([
           { q: "Can acid stains be completely removed from marble?", a: "Yes, acid eats into marble creating a dull white spot. We grind the damaged layer down to expose fresh marble and polish it back." }
         ]),
-        seoTitle: "Professional Marble Floor Restoration Service | Gauranitai",
+        seoTitle: "Professional Marble Floor Restoration Service | Prepasole",
         seoDescription: "Restore cracked, chipped, or acid-damaged marble floors. We repair joints, fill cracks, and grind floors to make them look seamless.",
         seoKeywords: "marble restoration, repair marble cracks, remove marble acid stains",
         status: "active"
@@ -285,7 +285,7 @@ export async function seedDatabase() {
         faqs: JSON.stringify([
           { q: "Do you clean the furniture too?", a: "We move light furniture to clean underneath, and return it. Heavy furniture is cleaned around safely." }
         ]),
-        seoTitle: "Professional Floor Deep Cleaning Service | Gauranitai",
+        seoTitle: "Professional Floor Deep Cleaning Service | Prepasole",
         seoDescription: "Book professional floor deep cleaning. We use advanced scrubbers and wet vacuums to remove sticky dirt and sanitize your floors.",
         seoKeywords: "floor deep cleaning, floor scrubbing service, home floor cleaning",
         status: "active"
@@ -313,7 +313,7 @@ export async function seedDatabase() {
         faqs: JSON.stringify([
           { q: "Can you clean dirty black bathroom tile joints?", a: "Yes, our specialized cleaning agents dissolve soap scum and hard water deposits, turning black joints clean again." }
         ]),
-        seoTitle: "Tile Cleaning Service & Grout Cleaning | Gauranitai",
+        seoTitle: "Tile Cleaning Service & Grout Cleaning | Prepasole",
         seoDescription: "Get sparkling clean tiles and bright grout lines. Specialized cleaning for bathroom tiles, kitchen floors, and balconies.",
         seoKeywords: "tile cleaning service, clean tile grout, bathroom floor cleaning",
         status: "active"
@@ -341,7 +341,7 @@ export async function seedDatabase() {
         faqs: JSON.stringify([
           { q: "Can you polish mosaic floors?", a: "Yes, we scrub them clean, and if needed, we can do light diamond grinding to bring back a smooth shine." }
         ]),
-        seoTitle: "Mosaic Floor Cleaning & Polishing | Gauranitai Floor Care",
+        seoTitle: "Mosaic Floor Cleaning & Polishing | Prepasole Floor Care",
         seoDescription: "Professional mosaic floor cleaning services. Remove yellowing and restore fresh shine on traditional terrazzo and mosaic tile floors.",
         seoKeywords: "mosaic floor cleaning, terrazzo floor cleaning, clean old mosaic floors",
         status: "active"
@@ -369,7 +369,7 @@ export async function seedDatabase() {
         faqs: JSON.stringify([
           { q: "Can you work after office hours?", a: "Yes, our teams operate 24/7. We can schedule our deep cleaning during night shifts or Sunday holidays." }
         ]),
-        seoTitle: "Commercial Floor Cleaning & Polishing | Gauranitai",
+        seoTitle: "Commercial Floor Cleaning & Polishing | Prepasole",
         seoDescription: "Heavy-duty commercial floor cleaning and maintenance services for offices, hotels, and societies. Flexible schedules to prevent downtime.",
         seoKeywords: "commercial floor cleaning, office floor cleaning, hotel marble polishing",
         status: "active"
@@ -414,42 +414,42 @@ export async function seedDatabase() {
     await db.delete(products);
     const baseProducts = [
       {
-        name: "Gauranitai Floor Cleaner 1L",
-        slug: "gauranitai-floor-cleaner-1l",
+        name: "Prepasole Floor Cleaner 1L",
+        slug: "prepasole-floor-cleaner-1l",
         category: "Floor Cleaner",
         sku: "CLEAN-FLOOR-1L",
         price: "199.00",
         unit: "1L",
         stock: 100,
         shortDescription: "Powerful floor cleaner suitable for daily cleaning of marble, granite, tiles, mosaic, and common floor surfaces.",
-        fullDescription: "Gauranitai Floor Cleaner 1L is a pH-balanced, highly concentrated daily cleaning solution. It is specially formulated to safely clean luxury floors like marble and granite without eating away at the sealers or causing dullness. It leaves behind a streak-free clean surface with a subtle, fresh, long-lasting natural fragrance.",
+        fullDescription: "Prepasole Floor Cleaner 1L is a pH-balanced, highly concentrated daily cleaning solution. It is specially formulated to safely clean luxury floors like marble and granite without eating away at the sealers or causing dullness. It leaves behind a streak-free clean surface with a subtle, fresh, long-lasting natural fragrance.",
         benefits: "• Safe for all premium floors\n• Eco-friendly, biodegradable formula\n• Removes sticky oils and food grease\n• Non-corrosive, pH-neutral formula\n• Streak-free finish",
-        usageInstructions: "Mix 15-20 ml of Gauranitai Floor Cleaner in half a bucket (approx. 4-5 liters) of water. Mop the floor as usual. No need to rinse.",
+        usageInstructions: "Mix 15-20 ml of Prepasole Floor Cleaner in half a bucket (approx. 4-5 liters) of water. Mop the floor as usual. No need to rinse.",
         suitableSurfaces: "Marble, Granite, Vitrified Tiles, Ceramic Tiles, Mosaic, Terrazzo, and Hardwood Laminates.",
         safetyInstructions: "Keep out of reach of children. In case of contact with eyes, rinse immediately with plenty of water and seek medical advice if irritation persists.",
         images: JSON.stringify(["https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800"]),
-        seoTitle: "Streak-Free Floor Cleaner 1L - Gauranitai",
+        seoTitle: "Streak-Free Floor Cleaner 1L - Prepasole",
         seoDescription: "pH-neutral floor cleaner for daily mopping of marble, granite, and tiles. Leaves floors clean, shiny, and smelling fresh.",
         seoKeywords: "floor cleaner, best floor cleaner for home, marble safe floor wash",
         status: "active"
       },
       {
-        name: "Gauranitai Floor Cleaner 5L",
-        slug: "gauranitai-floor-cleaner-5l",
+        name: "Prepasole Floor Cleaner 5L",
+        slug: "prepasole-floor-cleaner-5l",
         category: "Floor Cleaner",
         sku: "CLEAN-FLOOR-5L",
         price: "799.00",
         unit: "5L",
         stock: 50,
         shortDescription: "Value pack floor cleaner for homes, offices, societies, shops, and commercial spaces.",
-        fullDescription: "Gauranitai Floor Cleaner 5L offers the same premium pH-balanced formula in a cost-effective bulk pack. Ideal for large apartments, multi-story offices, societies, schools, and restaurants that require daily high-volume cleaning. Cleans dirt and grease efficiently while saving packaging waste.",
+        fullDescription: "Prepasole Floor Cleaner 5L offers the same premium pH-balanced formula in a cost-effective bulk pack. Ideal for large apartments, multi-story offices, societies, schools, and restaurants that require daily high-volume cleaning. Cleans dirt and grease efficiently while saving packaging waste.",
         benefits: "• Value for money bulk pack\n• Dilution ratio of 1:200 makes it highly economical\n• Removes tough soils and high foot-traffic dirt\n• Non-slippery formula",
         usageInstructions: "Dilute 15-25 ml per 5 liters of water. For commercial floor scrubbing machines, dilute at a ratio of 1:100.",
         suitableSurfaces: "Marble, Granite, Tiles, Mosaic, and polished concrete.",
         safetyInstructions: "Store in a cool dry place. Keep container tightly closed when not in use.",
         images: JSON.stringify(["https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800"]),
-        seoTitle: "Bulk Floor Cleaner 5L Value Pack | Gauranitai",
-        seoDescription: "Get the 5L value pack of Gauranitai floor cleaner. Economical cleaning liquid for offices, hotels, societies, and large homes.",
+        seoTitle: "Bulk Floor Cleaner 5L Value Pack | Prepasole",
+        seoDescription: "Get the 5L value pack of Prepasole floor cleaner. Economical cleaning liquid for offices, hotels, societies, and large homes.",
         seoKeywords: "floor cleaner 5L, commercial floor cleaner, bulk cleaning liquid",
         status: "active"
       },
@@ -462,13 +462,13 @@ export async function seedDatabase() {
         unit: "1L",
         stock: 100,
         shortDescription: "Special cleaner for marble floors and surfaces. Helps clean dust, stains, and dullness without damaging the surface.",
-        fullDescription: "Marble is chemical-sensitive and acidic cleaners (like phenyl, lemon, or vinegar) can dissolve the calcium structure of marble, creating white burn marks. Gauranitai Marble Cleaner is a highly specialized pH 7.0 formula. It gently extracts dirt from stone pores and protects the polished seal, enhancing the floor's natural shine with every wash.",
+        fullDescription: "Marble is chemical-sensitive and acidic cleaners (like phenyl, lemon, or vinegar) can dissolve the calcium structure of marble, creating white burn marks. Prepasole Marble Cleaner is a highly specialized pH 7.0 formula. It gently extracts dirt from stone pores and protects the polished seal, enhancing the floor's natural shine with every wash.",
         benefits: "• Strictly pH-neutral (pH 7.0)\n• Preserves the mirror shine of polished marble\n• Prevents yellowing of white marble\n• Leaves no residue or haze",
         usageInstructions: "Mix 20 ml in 4 liters of warm water. Mop gently. For dirty spots, apply neat, scrub with a soft sponge, and wipe dry with a microfibre cloth.",
         suitableSurfaces: "Indian Marble, Italian Marble, Travertine, Onyx, and Limestone.",
         safetyInstructions: "Do not mix with acidic chemicals or bleach. Wear rubber gloves for sensitive skin.",
         images: JSON.stringify(["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800"]),
-        seoTitle: "pH Neutral Marble Floor Cleaner 1L | Gauranitai",
+        seoTitle: "pH Neutral Marble Floor Cleaner 1L | Prepasole",
         seoDescription: "Best pH neutral cleaner for Italian and Indian marble floors. Protects shine, prevents yellowing, and cleans gently.",
         seoKeywords: "marble cleaner, pH neutral marble cleaner, best cleaner for marble floor",
         status: "active"
@@ -482,13 +482,13 @@ export async function seedDatabase() {
         unit: "1L",
         stock: 100,
         shortDescription: "Granite cleaner for daily cleaning and shine maintenance. Suitable for kitchen counters, granite floors, and commercial surfaces.",
-        fullDescription: "Granite countertops are prone to kitchen grease, oil drops, and hard water rings. Gauranitai Granite Cleaner is an fast-drying, streak-free sprayable cleaner. It cuts through oil, food residues, and finger marks instantly, drying within seconds to leave a streak-free shine on granite counters and flooring.",
+        fullDescription: "Granite countertops are prone to kitchen grease, oil drops, and hard water rings. Prepasole Granite Cleaner is an fast-drying, streak-free sprayable cleaner. It cuts through oil, food residues, and finger marks instantly, drying within seconds to leave a streak-free shine on granite counters and flooring.",
         benefits: "• Fast-evaporating streak-free shine\n• Food-contact surface safe\n• Cuts through kitchen grease and sticky oils\n• Safe for daily counter wipe-downs",
         usageInstructions: "For countertops: Spray directly onto the granite surface and wipe off using a clean microfiber cloth. For floors: Dilute 20 ml in 5 liters of water.",
         suitableSurfaces: "Polished Granite, Quartz counters, Slate, and Quartzite.",
         safetyInstructions: "Avoid contact with eyes. Do not swallow.",
         images: JSON.stringify(["https://images.unsplash.com/photo-1527359395034-a70ab8b41f51?w=800"]),
-        seoTitle: "Streak-Free Granite & Quartz Cleaner 1L - Gauranitai",
+        seoTitle: "Streak-Free Granite & Quartz Cleaner 1L - Prepasole",
         seoDescription: "Clean granite kitchen counters and floors easily. Streak-free, fast-drying granite cleaner that removes grease and oils.",
         seoKeywords: "granite cleaner, granite countertop wash, kitchen counter cleaner",
         status: "active"
@@ -502,13 +502,13 @@ export async function seedDatabase() {
         unit: "1L",
         stock: 100,
         shortDescription: "Effective cleaner for tiles and mosaic floors. Helps remove dirt, stains, and dullness from daily-use floors.",
-        fullDescription: "Daily foot traffic leaves vitrified tiles dull and turns grout lines black. Gauranitai Tile & Mosaic Cleaner is a deep-action formula. It penetrates deep into microscopic tile pores and grout textures, releasing trapped dirt, grime, and hard water minerals. Excellent for bathrooms, kitchens, and balconies.",
+        fullDescription: "Daily foot traffic leaves vitrified tiles dull and turns grout lines black. Prepasole Tile & Mosaic Cleaner is a deep-action formula. It penetrates deep into microscopic tile pores and grout textures, releasing trapped dirt, grime, and hard water minerals. Excellent for bathrooms, kitchens, and balconies.",
         benefits: "• Brightens grout lines\n• Removes hard-water film and soap scum\n• Non-corrosive to tile glazes\n• Restores freshness to old mosaic floors",
         usageInstructions: "For regular mopping: Mix 20 ml in 4 liters of water. For dirty tile joints: Apply diluted 1:1, leave for 2-3 minutes, scrub with brush, and rinse with water.",
         suitableSurfaces: "Vitrified Tiles, Ceramic Tiles, Glazed Tiles, Mosaic, and China clay tiles.",
         safetyInstructions: "Use hand protection while using concentrated formula. Do not use on acid-sensitive stones like marble.",
         images: JSON.stringify(["https://images.unsplash.com/photo-1584622650111-993a426fbf0a?w=800"]),
-        seoTitle: "Tile and Mosaic Floor Cleaner Liquid | Gauranitai",
+        seoTitle: "Tile and Mosaic Floor Cleaner Liquid | Prepasole",
         seoDescription: "Remove black dirt from tile joints and soap scum from bathroom floors. Effective tile and mosaic cleaner.",
         seoKeywords: "tile cleaner, mosaic floor cleaner, grout cleaning liquid",
         status: "active"
@@ -522,13 +522,13 @@ export async function seedDatabase() {
         unit: "5L",
         stock: 40,
         shortDescription: "Heavy-duty cleaner for offices, shops, factories, societies, and high-traffic commercial areas.",
-        fullDescription: "Gauranitai Heavy Duty Floor Cleaner is a powerful alkaline degreaser designed to tackle extreme dirt, grease trails, tyre marks, carbon deposits, and industrial oils. Perfect for commercial parking areas, hotel kitchens, factory workshops, building lobbies, and public spaces.",
+        fullDescription: "Prepasole Heavy Duty Floor Cleaner is a powerful alkaline degreaser designed to tackle extreme dirt, grease trails, tyre marks, carbon deposits, and industrial oils. Perfect for commercial parking areas, hotel kitchens, factory workshops, building lobbies, and public spaces.",
         benefits: "• Industrial-strength alkaline degreaser\n• Dissolves tyre marks and machine grease\n• Low-foaming formula suitable for ride-on scrubbers\n• Highly concentrated and economical",
         usageInstructions: "For heavy oil/grease: Dilute 1:10 with water. For general commercial scrubbing: Dilute 1:50 to 1:100 with water.",
         suitableSurfaces: "Concrete, Epoxy floors, Vitrified tiles, Cobblestones, and hard stone paving.",
         safetyInstructions: "Wear gloves and safety goggles during handling. Ensure adequate ventilation. Keep out of reach of children.",
         images: JSON.stringify(["https://images.unsplash.com/photo-1497366216548-37526070297c?w=800"]),
-        seoTitle: "Industrial Heavy Duty Floor Cleaner 5L | Gauranitai",
+        seoTitle: "Industrial Heavy Duty Floor Cleaner 5L | Prepasole",
         seoDescription: "Powerful alkaline floor cleaner and degreaser. Removes tyre marks, grease, and heavy dirt from parking lots and commercial floors.",
         seoKeywords: "heavy duty floor cleaner, industrial degreaser, commercial floor wash",
         status: "active"
@@ -550,7 +550,7 @@ export async function seedDatabase() {
         category: "Marble Polishing",
         image: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
         shortDescription: "A complete guide to choosing the right professional marble polishing service for your home.",
-        content: "Your home's marble floor is an investment that adds luxury and warmth. However, maintaining that showroom-like mirror shine requires professional marble polishing services. In this guide, we discuss what to look for when choosing a contractor: ensure they use wet-grinding systems to avoid dust, check that they use diamond abrasive pads (not just cheap chemical acids), and verify their technicians understand the difference between Italian and Indian marble. With Gauranitai, you get verified professionals, modern single-disc machines, and premium eco-safe polishing powders to restore the glass finish of your home.",
+        content: "Your home's marble floor is an investment that adds luxury and warmth. However, maintaining that showroom-like mirror shine requires professional marble polishing services. In this guide, we discuss what to look for when choosing a contractor: ensure they use wet-grinding systems to avoid dust, check that they use diamond abrasive pads (not just cheap chemical acids), and verify their technicians understand the difference between Italian and Indian marble. With Prepasole, you get verified professionals, modern single-disc machines, and premium eco-safe polishing powders to restore the glass finish of your home.",
         author: "Summit Shah",
         tags: JSON.stringify(["Marble Polishing", "Home Improvement", "Floor Care"]),
         seoTitle: "How to Choose the Best Marble Polishing Service for Homes",
@@ -565,7 +565,7 @@ export async function seedDatabase() {
         image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800",
         shortDescription: "Step-by-step methods to restore the lost shine of dull, scratched marble floors.",
         content: "Has your once-glossy marble floor turned dull, white, and full of micro-scratches? Mop water minerals, acid spills, and foot friction scrape away the polished surface. To restore shine, you must follow the correct process: first, deep clean to remove dirt; second, hone the floor using diamond grit pads from grit 400 to 1500 to level micro-scratches; third, apply a calcium-fluorosilicate crystallization chemical to create a protective, glassy micro-layer; and finally, buff with high-grit buffing pads. Avoid vinegar or harsh toilet cleaners, which cause immediate acid burns. Use pH-neutral marble cleaners daily to maintain the shine.",
-        author: "Gauranitai Experts",
+        author: "Prepasole Experts",
         tags: JSON.stringify(["Marble Restoration", "DIY Floor Care", "Floor Shine"]),
         seoTitle: "How to Restore Shine on Marble Floors: Expert Step-by-Step",
         seoDescription: "Dull marble floors? Read our expert guide to restoring glass shine on marble floors using diamond honing and crystallization.",
@@ -593,7 +593,7 @@ export async function seedDatabase() {
         image: "https://images.unsplash.com/photo-1581578731548-c64695cc6952?w=800",
         shortDescription: "Learn the difference between daily marble cleaning and professional marble polishing.",
         content: "Many homeowners confuse cleaning with polishing. Marble cleaning involves removing surface dirt, dust, and sticky oils using pH-neutral soap and a mop. It keeps the floor hygienic but cannot remove scratches, acid etch marks, or restore gloss. Marble polishing, on the other hand, is a mechanical restoration process. It uses grinding machinery to level the stone and hone away scratches, followed by crystallization chemicals to harden the surface and build a mirror shine. If your floor is dirty, clean it; if it is dull and scratched, it is time to polish it.",
-        author: "Gauranitai Experts",
+        author: "Prepasole Experts",
         tags: JSON.stringify(["Marble Cleaning", "Marble Polishing", "Home Cleaning"]),
         seoTitle: "Difference Between Marble Polishing and Marble Cleaning",
         seoDescription: "Understand the key differences between marble cleaning and polishing. Find out which treatment your floor needs to look its best.",
@@ -607,7 +607,7 @@ export async function seedDatabase() {
         image: "https://images.unsplash.com/photo-1505691938895-1758d7feb511?w=800",
         shortDescription: "A guide on the ideal frequency for polishing marble floors in residential and commercial spaces.",
         content: "How often you should polish your marble floors depends on foot traffic and maintenance. For typical residential homes, a professional marble polishing or crystallization treatment is recommended every 2 to 3 years. For high-traffic commercial spaces like hotels, retail malls, and office lobbies, crystallization should be done every 6 to 12 months to prevent wear lanes. Daily mopping with pH-neutral marble cleaners and prompt cleaning of spills will double the lifespan of your floor's shine.",
-        author: "Gauranitai Experts",
+        author: "Prepasole Experts",
         tags: JSON.stringify(["Floor Maintenance", "Marble Care", "Commercial Cleaning"]),
         seoTitle: "How Often to Polish Marble Floors? Residential & Commercial Guide",
         seoDescription: "Determine the best frequency to polish your marble flooring. Tips for residential homes and high-traffic commercial halls.",
@@ -620,11 +620,11 @@ export async function seedDatabase() {
         category: "Cleaning Products",
         image: "https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?w=800",
         shortDescription: "Why standard acidic cleaners ruin floors and how to choose the best pH-neutral floor cleaner.",
-        content: "Most floor cleaners available in local stores contain acidic agents or bleach. While they clean tiles, they slowly eat away at marble and corrode tile grout lines. The best floor cleaner for a household with mixed flooring is a pH-neutral, non-toxic cleaner like Gauranitai Floor Cleaner. It removes everyday grease, tea stains, and dust while protecting the delicate shine of marble and the sealers on tiles, keeping your home clean and safe.",
+        content: "Most floor cleaners available in local stores contain acidic agents or bleach. While they clean tiles, they slowly eat away at marble and corrode tile grout lines. The best floor cleaner for a household with mixed flooring is a pH-neutral, non-toxic cleaner like Prepasole Floor Cleaner. It removes everyday grease, tea stains, and dust while protecting the delicate shine of marble and the sealers on tiles, keeping your home clean and safe.",
         author: "Summit Shah",
         tags: JSON.stringify(["Cleaning Products", "Floor Cleaner", "Marble safe"]),
-        seoTitle: "Best Safe Floor Cleaner for Marble and Tiles | Gauranitai",
-        seoDescription: "Discover why pH-neutral floor cleaners are essential for marble and tiles. Safeguard your floor's shine with Gauranitai Floor Cleaner.",
+        seoTitle: "Best Safe Floor Cleaner for Marble and Tiles | Prepasole",
+        seoDescription: "Discover why pH-neutral floor cleaners are essential for marble and tiles. Safeguard your floor's shine with Prepasole Floor Cleaner.",
         seoKeywords: "best floor cleaner, marble safe cleaner, tile cleaner liquid",
         status: "Published"
       },
@@ -635,9 +635,9 @@ export async function seedDatabase() {
         image: "https://images.unsplash.com/photo-1590381105924-c72589b9ef3f?w=800",
         shortDescription: "Effective remedies and professional tips to remove oil, coffee, rust, and acid stains from marble.",
         content: "Marble is highly porous, meaning spilled liquids can quickly sink into the stone pores, leaving deep stains. If you have an oil stain, apply a poultice (mix baking soda and water into a paste, apply on stain, cover with plastic wrap, leave for 24 hours). For organic stains like coffee or wine, clean immediately with pH-neutral marble cleaner. For rust stains, use specialized rust removers. If the stain has etched the stone (leaving a rough white spot), professional honing is required to level the surface.",
-        author: "Gauranitai Experts",
+        author: "Prepasole Experts",
         tags: JSON.stringify(["Stain Removal", "Marble Care", "DIY Floor Care"]),
-        seoTitle: "Remove Oil, Coffee & Rust Stains from Marble | Gauranitai",
+        seoTitle: "Remove Oil, Coffee & Rust Stains from Marble | Prepasole",
         seoDescription: "Stains on your marble floor? Learn how to remove tough oil, rust, and coffee stains using simple poultice methods and marble-safe products.",
         seoKeywords: "remove marble stains, marble stain removal, oil stain on marble",
         status: "Published"
@@ -649,9 +649,9 @@ export async function seedDatabase() {
         image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?w=800",
         shortDescription: "Understand the scientific reasons behind marble dullness and how to prevent it.",
         content: "Marble is mainly made of calcium carbonate, which reacts chemically with acids. When acidic cleaners, fruit juices, or soft drinks spill, they immediately 'etch' (corrode) the stone surface, turning it dull. Another reason is abrasion: sand particles on footwear act like sandpaper, scratching the shiny polish. To prevent dullness, place door mats at entryways, dust-mop daily, and never use acidic household cleaners. Instead, use specialized marble cleaners.",
-        author: "Gauranitai Experts",
+        author: "Prepasole Experts",
         tags: JSON.stringify(["Marble Care", "Floor Protection", "Dull Marble"]),
-        seoTitle: "Why Do Marble Floors Lose Their Shine? | Gauranitai",
+        seoTitle: "Why Do Marble Floors Lose Their Shine? | Prepasole",
         seoDescription: "Explore the causes of marble floor dullness, from acid etching to sand abrasion, and learn preventative measures to keep floors shiny.",
         seoKeywords: "dull marble floors, why marble loses shine, marble etching",
         status: "Published"
@@ -677,9 +677,9 @@ export async function seedDatabase() {
         image: "https://images.unsplash.com/photo-1527359395034-a70ab8b41f51?w=800",
         shortDescription: "Best practices for polishing and maintaining granite countertops and floors.",
         content: "Granite is highly durable and heat-resistant, making it perfect for kitchen counters. To maintain its shine: wipe spills immediately to prevent water spots, spray daily with specialized fast-drying Granite Cleaner, and avoid abrasive scrubbing pads. Polishing granite requires heavy high-speed machines and specialized diamond pads. Re-sealing your granite counters once a year keeps them water and food stain-resistant.",
-        author: "Gauranitai Experts",
+        author: "Prepasole Experts",
         tags: JSON.stringify(["Granite Care", "Kitchen Countertops", "Polishing Tips"]),
-        seoTitle: "Granite Polishing & Daily Maintenance Tips | Gauranitai",
+        seoTitle: "Granite Polishing & Daily Maintenance Tips | Prepasole",
         seoDescription: "Keep granite countertops and floors shiny and clean. Read our maintenance tips on granite cleaning, sealers, and professional polishing.",
         seoKeywords: "granite maintenance, polish granite counters, granite sealer tips",
         status: "Published"
@@ -835,9 +835,9 @@ export async function seedDatabase() {
     // 8. Seeding Singletons & Settings
     const [existingSite] = await db.select().from(siteSettings).limit(1);
     const siteData = {
-      brandName: "Gauranitai",
-      logoUrl: "/attached_assets/gauranitai_logo.png",
-      faviconUrl: "/attached_assets/gauranitai_logo.png",
+      brandName: "Prepasole",
+      logoUrl: "/attached_assets/prepasole_logo.png",
+      faviconUrl: "/attached_assets/prepasole_logo.png",
       primaryColor: "#0D3E83", // Royal Blue
       secondaryColor: "#FFF9F2", // Marble Soft Cream
     };
@@ -849,11 +849,11 @@ export async function seedDatabase() {
 
     const [existingAbout] = await db.select().from(aboutUsSettings).limit(1);
     const aboutData = {
-      heroTitle: "About Gauranitai",
+      heroTitle: "About Prepasole",
       heroSubtitle: "Professional floor care and stone restoration solutions.",
       heroImageUrl: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=800",
       storyHeading: "Our Journey & Philosophy",
-      storyDescription: "Gauranitai provides professional marble polishing, floor cleaning, stone care, and cleaning product solutions for homes, offices, societies, hotels, shops, and commercial spaces. Our goal is to restore shine, improve cleanliness, and maintain the beauty of floors using proper methods, tools, and quality products. We believe that clean, shiny floors reflect the health and purity of a space. By combining traditional diligence with modern diamond honing technology and safe pH-neutral chemicals, we bring old, dull floors back to life, creating a shiny, clean floor that feels premium and trustworthy.",
+      storyDescription: "Prepasole provides professional marble polishing, floor cleaning, stone care, and cleaning product solutions for homes, offices, societies, hotels, shops, and commercial spaces. Our goal is to restore shine, improve cleanliness, and maintain the beauty of floors using proper methods, tools, and quality products. We believe that clean, shiny floors reflect the health and purity of a space. By combining traditional diligence with modern diamond honing technology and safe pH-neutral chemicals, we bring old, dull floors back to life, creating a shiny, clean floor that feels premium and trustworthy.",
       storyImageUrl: "https://images.unsplash.com/photo-1513694203232-719a280e022f?w=800",
       valuesTitle: "Our Core Values",
       values: [
@@ -881,12 +881,12 @@ export async function seedDatabase() {
       heroTitle: "Book Floor Inspection",
       heroSubtitle: "Get a free quote and inspection for your marble, granite, or tile floors.",
       phone: "+91 98765 43210",
-      email: "info@gauranitai.co.in",
-      address: "Gauranitai Floor Care, Shop No. 4, Ground Floor, Sai Plaza, Andheri West, Mumbai, Maharashtra 400053",
+      email: "info@prepasole.co.in",
+      address: "Prepasole Floor Care, Shop No. 4, Ground Floor, Sai Plaza, Andheri West, Mumbai, Maharashtra 400053",
       businessHours: "Monday - Sunday: 8:00 AM - 8:00 PM | Services: 24/7 (Prior Booking)",
       socialLinks: [
         { platform: "instagram", url: "https://www.instagram.com/shahenterprise90/" },
-        { platform: "facebook", url: "https://facebook.com/gauranitaifloorcare" },
+        { platform: "facebook", url: "https://facebook.com/prepasolefloorcare" },
         { platform: "whatsapp", url: "https://wa.me/919876543210" }
       ],
       isActive: true
@@ -913,22 +913,22 @@ export async function seedDatabase() {
 
     const [existingFooter] = await db.select().from(footerSettings).limit(1);
     const footerData = {
-      companyName: "Gauranitai Floor Care",
+      companyName: "Prepasole Floor Care",
       tagline: "Shine. Purity. Cleanliness.",
       description: "Professional marble polishing, floor deep cleaning, and stone restoration services. We restore shine and maintain the natural beauty of your residential and commercial floors.",
       phone: "+91 98765 43210",
-      email: "info@gauranitai.co.in",
+      email: "info@prepasole.co.in",
       address: "Sai Plaza, Andheri West, Mumbai, Maharashtra 400053",
       socialLinks: [
         { platform: "instagram", url: "https://www.instagram.com/shahenterprise90/" },
-        { platform: "facebook", url: "https://facebook.com/gauranitaifloorcare" },
+        { platform: "facebook", url: "https://facebook.com/prepasolefloorcare" },
         { platform: "whatsapp", url: "https://wa.me/919876543210" }
       ],
       footerLinks: [
         { title: "Services", links: [{ label: "Marble Polishing", url: "/services" }, { label: "Floor Deep Cleaning", url: "/services" }, { label: "Italian Marble Care", url: "/services" }] },
         { title: "Quick Links", links: [{ label: "About Us", url: "/about" }, { label: "Shop Products", url: "/shop" }, { label: "Latest Blogs", url: "/blog" }, { label: "Contact Us", url: "/contact" }] }
       ],
-      copyrightText: "© 2026 Gauranitai. All rights reserved.",
+      copyrightText: "© 2026 Prepasole. All rights reserved.",
       isActive: true
     };
     if (existingFooter) {
@@ -938,7 +938,7 @@ export async function seedDatabase() {
     }
 
     console.log("✓ Enriched CMS content & singletons");
-    console.log("✅ Gauranitai Database Seeding Completed Successfully!");
+    console.log("✅ Prepasole Database Seeding Completed Successfully!");
   } catch (error) {
     console.error("Error seeding database:", error);
     throw error;

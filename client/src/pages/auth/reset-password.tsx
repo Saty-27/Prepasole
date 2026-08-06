@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import MainPageLayout from "@/components/layout/main-page-layout";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 import { Eye, EyeOff, Loader2, Key, CheckCircle } from "lucide-react";
 
 export default function ResetPasswordPage() {

@@ -35,7 +35,7 @@ export default function OrdersPage() {
       try {
         let url = "/api/orders";
         if (!isAuthenticated) {
-          const guestOrderIds = JSON.parse(localStorage.getItem("gauranitai_guest_order_ids") || "[]");
+          const guestOrderIds = JSON.parse(localStorage.getItem("prepasole_guest_order_ids") || "[]");
           if (guestOrderIds.length === 0) {
             return [];
           }

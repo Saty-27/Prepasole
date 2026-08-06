@@ -19,7 +19,7 @@ import {
 import { Link } from "wouter";
 import CustomerLayout from "@/components/layout/customer-layout";
 import { useToast } from "@/hooks/use-toast";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 export default function Wallet() {
   const { toast } = useToast();
@@ -122,13 +122,13 @@ export default function Wallet() {
             <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center shadow-lg p-2 flex-shrink-0">
               <img 
                 src={logoImage} 
-                alt="Gauranitai Tree Logo" 
+                alt="Prepasole Tree Logo" 
                 className="w-full h-full object-contain"
               />
             </div>
             <div className="min-w-0 flex-1">
               <h1 className="text-2xl sm:text-3xl font-black text-[hsl(var(--eco-secondary))] mb-1 truncate">
-                Gauranitai Wallet
+                Prepasole Wallet
               </h1>
               <p className="text-base text-[hsl(var(--eco-text-muted))] font-semibold">
                 Manage your payments & rewards

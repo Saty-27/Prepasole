@@ -31,11 +31,11 @@ export default function PhoneEntry() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      {/* Gauranitai Vector Art - Full Design */}
+      {/* Prepasole Vector Art - Full Design */}
       <div className="flex-1 flex items-center justify-center pt-8 pb-80">
         <img 
           src={krishnaVectorArt} 
-          alt="Gauranitai - Complete design with logo and illustration"
+          alt="Prepasole - Complete design with logo and illustration"
           className={`w-full max-w-sm h-auto object-contain px-6 transition-all duration-1000 ${
             isFirstTime 
               ? 'opacity-0 transform scale-95 translate-y-4' 

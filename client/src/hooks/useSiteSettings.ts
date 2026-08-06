@@ -21,7 +21,7 @@ export function useSiteSettings() {
       } catch (err) {
         console.error("Site settings fetch error:", err);
         return { 
-          brandName: "Gauranitai", 
+          brandName: "Prepasole", 
           logoUrl: null,
           faviconUrl: null,
           primaryColor: "#0D3E83",
@@ -34,7 +34,7 @@ export function useSiteSettings() {
 
   return {
     settings: settings || { 
-      brandName: "Gauranitai", 
+      brandName: "Prepasole", 
       logoUrl: null,
       faviconUrl: null,
       primaryColor: "#0D3E83",

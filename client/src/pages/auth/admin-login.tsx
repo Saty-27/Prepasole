@@ -129,7 +129,7 @@ export default function AdminLogin() {
               </label>
               <Input
                 type="email"
-                placeholder="admin@gauranitai.com"
+                placeholder="admin@prepasole.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="border-gray-300 focus:border-green-500"

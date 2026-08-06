@@ -453,7 +453,7 @@ export default function AdminBillingPage() {
                 <div>
                   <label style={{ display: "block", fontSize: "13px", fontWeight: "600", color: "#374151", marginBottom: "6px" }}>UPI ID</label>
                   <input value={settingsForm.upiId} onChange={(e) => setSettingsForm((f) => ({ ...f, upiId: e.target.value }))}
-                    placeholder="e.g. gauranitai@upi"
+                    placeholder="e.g. prepasole@upi"
                     style={{ width: "100%", padding: "10px 12px", border: "1px solid #e5e7eb", borderRadius: "8px", fontSize: "14px", boxSizing: "border-box" }}
                   />
                 </div>

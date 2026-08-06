@@ -8,7 +8,7 @@ import SiteFooter from "@/components/landing/site-footer";
 import { Card, CardContent } from "@/components/ui/card";
 import { Filter, Grid, List, X } from "lucide-react";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 import { useAuth } from "@/hooks/useAuth";
 import { addToGuestCart } from "@/lib/cart";

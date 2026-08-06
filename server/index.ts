@@ -4,9 +4,9 @@ import session from "express-session";
 import { createServer } from "http";
 import path from "path";
 import { Server as SocketIOServer } from "socket.io";
-import gauranitaiRoutes from "./gauranitaiRoutes";
-import { registerGauranitaiSocket } from "./gauranitaiSocket";
-import { gauranitaiStore } from "./gauranitaiStore";
+import prepasoleRoutes from "./prepasoleRoutes";
+import { registerPrepasoleSocket } from "./prepasoleSocket";
+import { prepasoleStore } from "./prepasoleStore";
 import { buildRobotsTxt, buildSitemapXml, publicBaseUrlFromRequest } from "./seoSitemap";
 import { setupVite, serveStatic, log } from "./vite";
 
@@ -42,10 +42,10 @@ app.use((req, res, next) => {
 });
 
 const sessionMiddleware = session({
-  secret: process.env.SESSION_SECRET || "gauranitai-local-session-secret",
+  secret: process.env.SESSION_SECRET || "prepasole-local-session-secret",
   resave: false,
   saveUninitialized: false,
-  name: "gauranitai.sid",
+  name: "prepasole.sid",
   cookie: {
     httpOnly: true,
     sameSite: "lax",
@@ -64,7 +64,7 @@ app.use("/assets", express.static(path.join(process.cwd(), "attached_assets"), {
 
 app.get("/robots.txt", async (req, res, next) => {
   try {
-    const data = await gauranitaiStore.read();
+    const data = await prepasoleStore.read();
     res.type("text/plain").send(buildRobotsTxt(data, publicBaseUrlFromRequest(req)));
   } catch (error) {
     next(error);
@@ -73,7 +73,7 @@ app.get("/robots.txt", async (req, res, next) => {
 
 app.get("/sitemap.xml", async (req, res, next) => {
   try {
-    const data = await gauranitaiStore.read();
+    const data = await prepasoleStore.read();
     res.type("application/xml").send(buildSitemapXml(data, publicBaseUrlFromRequest(req)));
   } catch (error) {
     next(error);
@@ -100,7 +100,7 @@ app.use((req, res, next) => {
   next();
 });
 
-app.use("/api", gauranitaiRoutes);
+app.use("/api", prepasoleRoutes);
 
 app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   console.error(err);
@@ -116,7 +116,7 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     cors: { origin: true, credentials: true },
   });
   io.engine.use(sessionMiddleware);
-  registerGauranitaiSocket(io);
+  registerPrepasoleSocket(io);
 
   if (app.get("env") === "development") {
     await setupVite(app, server);
@@ -126,6 +126,6 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 
   const port = Number(process.env.PORT || 5000);
   server.listen({ port, host: "0.0.0.0" }, () => {
-    log(`Gauranitai full-stack app serving on port ${port}`);
+    log(`Prepasole full-stack app serving on port ${port}`);
   });
 })();

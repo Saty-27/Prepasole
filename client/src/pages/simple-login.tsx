@@ -5,7 +5,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 import { useSiteSettings } from "@/hooks/useSiteSettings";
 import MainPageLayout from "@/components/layout/main-page-layout";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 import { Eye, EyeOff, Camera, Phone as PhoneIcon, MapPin, Loader2, UserPlus, LogIn, X, Key } from "lucide-react";
 
 

@@ -11,6 +11,7 @@ import {
   Droplets,
   Eye,
   Gem,
+  Heart,
   Home,
   Leaf,
   Menu,
@@ -27,8 +28,17 @@ import {
   Star,
   Trash2,
   X,
+  RefreshCw,
+  Info as InfoIcon,
+  Image as ImageIcon,
+  Layers,
+  Percent,
+  FileText,
+  Globe,
+  Settings as SettingsIcon,
+  Check,
 } from "lucide-react";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 import type {
   Banner,
   Blog,
@@ -52,12 +62,17 @@ import type {
   PaymentStatus,
   Product,
   ProductReview,
+  ProductVariant,
   Service,
   SiteSettings,
   Testimonial,
   VideoItem,
   CheckoutSummary,
-} from "@shared/gauranitai";
+  HomepageTile,
+  Collection,
+  VideoReel,
+  HomepageSectionSetting,
+} from "@shared/prepasole";
 
 interface BootstrapData {
   settings: SiteSettings;
@@ -72,6 +87,10 @@ interface BootstrapData {
   gallery: GalleryItem[];
   videos: VideoItem[];
   reviews: ProductReview[];
+  homepageTiles: HomepageTile[];
+  collections: Collection[];
+  videoReels: VideoReel[];
+  homepageSectionSettings: HomepageSectionSetting[];
 }
 
 interface GeneratedBlogSearchResult {
@@ -104,24 +123,29 @@ type AdminModule =
   | "categories"
   | "gallery"
   | "videos"
+  | "video-reels"
   | "coupons"
+  | "homepage-tiles"
+  | "collections"
+  | "homepage-sections"
+  | "homepage-about"
   | "careerJobs"
   | "careerApplications"
   | "adminUsers"
   | "settings";
 
 const emptySettings: SiteSettings = {
-  brandName: "Gauranitai",
+  brandName: "Prepasole",
   tagline: "Professional Polishing & Floor Deep Cleaning",
   logoUrl: "",
   primaryColor: "#0D3E83",
   secondaryColor: "#FFFFFF",
   accentColor: "#C9A24A",
   contact: {
-    companyName: "Gauranitai",
+    companyName: "Prepasole",
     phone: "+91 9142069507",
     whatsappNumber: "919142069507",
-    email: "hello@gauranitai.com",
+    email: "hello@prepasole.com",
     address: "Mumbai, Maharashtra",
     googleMapLink: "",
     instagramLink: "",
@@ -150,13 +174,13 @@ const emptySettings: SiteSettings = {
     codEnabled: true,
   },
   seo: {
-    siteTitle: "Gauranitai",
+    siteTitle: "Prepasole",
     defaultMetaDescription: "Professional marble polishing and floor cleaning services.",
-    seoTitle: "Gauranitai",
+    seoTitle: "Prepasole",
     seoDescription: "Professional marble polishing and floor cleaning services.",
     seoKeywords: "marble polishing service, floor cleaning service",
     focusKeyword: "marble polishing service",
-    openGraphTitle: "Gauranitai",
+    openGraphTitle: "Prepasole",
     openGraphDescription: "Professional marble polishing and floor cleaning services.",
     openGraphImage: "",
     robotsTxt: "User-agent: *\nAllow: /\n\nDisallow: /admin\nDisallow: /dashboard\nDisallow: /login\nDisallow: /checkout\nDisallow: /cart\nDisallow: /my-account",
@@ -176,6 +200,10 @@ const emptyBootstrap: BootstrapData = {
   gallery: [],
   videos: [],
   reviews: [],
+  homepageTiles: [],
+  collections: [],
+  videoReels: [],
+  homepageSectionSettings: [],
 };
 
 function splitLines(value = "") {
@@ -190,11 +218,28 @@ function mediaImagesFromUrls(value: string, fallbackTitle: string) {
     id: index + 1,
     url,
     title: `${fallbackTitle} image ${index + 1}`,
-    altText: `${fallbackTitle} by Gauranitai`,
+    altText: `${fallbackTitle} by Prepasole`,
     caption: `${fallbackTitle} image ${index + 1}`,
     type: index === 0 ? "cover" : "gallery",
     sortOrder: index + 1,
   }));
+}
+
+function productVariantsFromLines(value: string) {
+  if (!value || typeof value !== "string") return [];
+  return value.split("\n").map((line, index) => {
+    const parts = line.split("|").map((p) => p.trim());
+    if (!parts[0]) return null;
+    return {
+      id: index + 1,
+      productId: 0,
+      sizeLabel: parts[0],
+      priceOverride: parts[1] ? Number(parts[1]) : null,
+      stockQuantity: parts[2] ? Number(parts[2]) : 0,
+      isEnabled: parts[3] !== "false",
+      imageUrls: [],
+    };
+  }).filter(Boolean);
 }
 
 function faqItemsFromLines(value: string) {
@@ -290,7 +335,11 @@ function youtubeThumbnail(videoUrl = "", fallback = "") {
 
 function youtubeEmbedUrl(videoUrl = "") {
   const id = youtubeVideoId(videoUrl);
-  return id ? `https://www.youtube.com/embed/${id}` : "";
+  if (id) {
+    return `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1&enablejsapi=1`;
+  }
+  if (videoUrl.includes("embed/")) return videoUrl;
+  return "https://www.youtube.com/embed/HKwN-ck7NCo?rel=0&modestbranding=1&enablejsapi=1";
 }
 
 function youtubeExternalUrl(videoUrl = "") {
@@ -307,29 +356,29 @@ function videoWatchUrl(video: VideoItem) {
   return id ? `https://www.youtube.com/watch?v=${id}` : video.videoUrl || "/videos";
 }
 
-type LocalCartItem = { productId: number; quantity: number };
-const CUSTOMER_SESSION_STORAGE_KEY = "gauranitai-remembered-customer";
+type LocalCartItem = { productId: number; quantity: number; variantId?: number };
+const CUSTOMER_SESSION_STORAGE_KEY = "prepasole-remembered-customer";
 
 function readCart(): LocalCartItem[] {
   try {
-    return JSON.parse(localStorage.getItem("gauranitai-cart") || "[]");
+    return JSON.parse(localStorage.getItem("prepasole-cart") || "[]");
   } catch {
     return [];
   }
 }
 
 function writeCart(items: LocalCartItem[]) {
-  localStorage.setItem("gauranitai-cart", JSON.stringify(items));
-  window.dispatchEvent(new Event("gauranitai-cart-updated"));
+  localStorage.setItem("prepasole-cart", JSON.stringify(items));
+  window.dispatchEvent(new Event("prepasole-cart-updated"));
 }
 
-function addToCart(productId: number, quantity = 1) {
+function addToCart(productId: number, quantity = 1, variantId?: number) {
   const items = readCart();
-  const existing = items.find((item) => item.productId === productId);
+  const existing = items.find((item) => item.productId === productId && item.variantId === variantId);
   if (existing) {
     existing.quantity += quantity;
   } else {
-    items.push({ productId, quantity });
+    items.push({ productId, quantity, variantId });
   }
   writeCart(items);
 }
@@ -530,7 +579,7 @@ function OrderProgress({ status }: { status: string }) {
 
 function PrimaryButton({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} className="gauranitai-shine-button inline-flex items-center gap-2 rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/10">
+    <a href={href} className="prepasole-shine-button inline-flex items-center gap-2 rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-950/10">
       {children}
     </a>
   );
@@ -538,11 +587,11 @@ function PrimaryButton({ href, children }: { href: string; children: React.React
 
 function EnergySparkLayer() {
   return (
-    <div className="gauranitai-energy-field" aria-hidden="true">
+    <div className="prepasole-energy-field" aria-hidden="true">
       {Array.from({ length: 12 }).map((_, index) => (
-        <span key={index} className="gauranitai-spark" />
+        <span key={index} className="prepasole-spark" />
       ))}
-      <span className="gauranitai-energy-line" />
+      <span className="prepasole-energy-line" />
     </div>
   );
 }
@@ -567,10 +616,10 @@ function SiteHeader({ data }: { data: BootstrapData }) {
 
   useEffect(() => {
     const update = () => setCartCount(readCart().reduce((sum, item) => sum + item.quantity, 0));
-    window.addEventListener("gauranitai-cart-updated", update);
+    window.addEventListener("prepasole-cart-updated", update);
     window.addEventListener("storage", update);
     return () => {
-      window.removeEventListener("gauranitai-cart-updated", update);
+      window.removeEventListener("prepasole-cart-updated", update);
       window.removeEventListener("storage", update);
     };
   }, []);
@@ -580,8 +629,8 @@ function SiteHeader({ data }: { data: BootstrapData }) {
       .then((value) => setCustomer(value.customer))
       .catch(() => setCustomer(null));
     loadCustomer();
-    window.addEventListener("gauranitai-customer-updated", loadCustomer);
-    return () => window.removeEventListener("gauranitai-customer-updated", loadCustomer);
+    window.addEventListener("prepasole-customer-updated", loadCustomer);
+    return () => window.removeEventListener("prepasole-customer-updated", loadCustomer);
   }, []);
 
   async function logoutCustomer() {
@@ -591,7 +640,7 @@ function SiteHeader({ data }: { data: BootstrapData }) {
       // Session may already be expired; clear local header state either way.
     }
     setCustomer(null);
-    window.dispatchEvent(new Event("gauranitai-customer-updated"));
+    window.dispatchEvent(new Event("prepasole-customer-updated"));
     if (window.location.pathname === "/my-account") window.location.reload();
   }
 
@@ -599,10 +648,10 @@ function SiteHeader({ data }: { data: BootstrapData }) {
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4 py-3">
-          <a href="/" className="flex min-w-0 items-center gap-3">
-            <img src={logoImage} alt="Gauranitai logo" className="h-12 w-12 rounded-full object-contain" />
+          <a href="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
+            <img src={logoImage} alt="Prepasole logo" className="h-10 w-10 sm:h-12 sm:w-12 flex-none rounded-full object-contain" />
             <div className="min-w-0">
-              <p className="font-['Cinzel'] text-xl font-semibold tracking-normal text-[#0d3e83]">{data.settings.brandName}</p>
+              <p className="font-['Cinzel'] text-base sm:text-xl font-bold tracking-tight sm:tracking-normal truncate" style={{ color: data.settings.primaryColor }}>{data.settings.brandName}</p>
             </div>
           </a>
 
@@ -770,7 +819,7 @@ function PublicSite() {
     name: "",
     phone: "",
     email: "",
-    serviceRequired: "Marble Polishing Service",
+    serviceRequired: "Shoe Cleaning & Polishing",
     productRequired: "",
     address: "",
     floorType: "",
@@ -886,6 +935,8 @@ function PublicSite() {
 
   const hero = data.banners[0];
 
+  const isSectionEnabled = (key: string) => data.homepageSectionSettings.find((s) => s.sectionKey === key)?.isEnabled !== false;
+
   return (
     <div className="min-h-screen bg-[#f7f9fb] text-slate-900">
       <SiteHeader data={data} />
@@ -894,95 +945,36 @@ function PublicSite() {
 
       <main id="home">
         <HeroSlider data={data} hero={hero} />
+        
+        {isSectionEnabled("homepage_tiles") && <HomepageTilesSection tiles={data.homepageTiles} data={data} />}
+        
+        {isSectionEnabled("our_collection") && <OurCollectionSection data={data} />}
 
-        <section id="about" className="bg-[#f7f9fb] px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">About Gauranitai</p>
-              <h2 className="mt-3 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
-                Professional cleaning and polishing for spaces that need lasting care.
-              </h2>
-            </div>
-            <div className="space-y-5 text-base leading-8 text-slate-600">
-              <p>
-                Gauranitai provides professional marble polishing, floor cleaning, stone care, and cleaning product solutions for homes, offices, societies, hotels, shops, and commercial spaces.
-              </p>
-              <p>
-                Our goal is to restore shine, improve cleanliness, and maintain the beauty of floors using proper methods, tools, and quality products.
-              </p>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {["Proper methods", "Quality products", "Surface-safe care", "Reliable support"].map((item) => (
-                  <div key={item} className="flex items-center gap-3 rounded-xl bg-white p-4 shadow-sm">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                    <span className="font-semibold text-slate-700">{item}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
+        {isSectionEnabled("video_reels") && (() => {
+          const setting = data.homepageSectionSettings.find(s => s.sectionKey === "video_reels");
+          return (
+            <VideoReelSection
+              videos={data.videos}
+              products={data.products}
+              eyebrow="WATCH AND LEARN"
+              title={setting?.title || "OUR VIDEOS"}
+              subtitle="Watch short video reels featuring our footwear collection, styling tips, and shoe craftsmanship in action."
+            />
+          );
+        })()}
+        
+        {isSectionEnabled("categories") && <CategoryCardsSection categories={data.categories} data={data} />}
 
-        <section id="services" className="bg-white px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <SectionHeading eyebrow="Our Services" title="Floor cleaning, polishing and restoration services" actionHref="/contact" actionText="Request Inspection" />
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {data.services.filter((service) => service.isFeatured).slice(0, 6).map((service) => (
-                <ServiceBookingCard key={service.id} service={service} onBook={setBookingService} />
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="products" className="bg-[#f7f9fb] px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-7xl">
-            <SectionHeading eyebrow="Cleaning Products" title="Practical floor care products for daily cleaning and shine maintenance" />
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {data.products.filter((product) => product.isFeatured).slice(0, 6).map((product) => (
-                <article key={product.id} className="gauranitai-card-shine overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                  <div className="aspect-[16/10] bg-cover bg-center" style={{ backgroundImage: `url(${product.coverImage})` }} />
-                  <div className="p-6">
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{product.sku}</p>
-                      <div className="text-right">
-                        <p className="text-xs font-bold text-slate-400 line-through">Rs. {product.mainPrice}</p>
-                        <p className="text-sm font-black text-[#0d3e83]">Rs. {product.discountPrice}</p>
-                      </div>
-                    </div>
-                    <h3 className="text-lg font-bold text-slate-900">{product.name}</h3>
-                    <p className="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">{product.shortDescription}</p>
-                    <p className={`mt-3 text-sm font-bold ${product.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>
-                      {product.stock > 0 ? `In stock: ${product.stock}` : "Out of stock"}
-                    </p>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      <button
-                        type="button"
-                        disabled={product.stock <= 0}
-                        onClick={() => addToCart(product.id)}
-                        className="inline-flex items-center gap-2 rounded-full bg-[#0d3e83] px-4 py-2 text-sm font-bold text-white disabled:bg-slate-300"
-                      >
-                        <ShoppingCart className="h-4 w-4" /> Add to cart
-                      </button>
-                      <a href={`/products/${product.slug}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-bold text-[#0d3e83]">
-                        Details <ArrowRight className="h-4 w-4" />
-                      </a>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        {isSectionEnabled("about") && <AboutSection data={data} />}
 
         <LazyRender fallback={<HomeLowerSkeleton />}>
-          <WhyChooseSection />
-          <ProcessSection />
 
           <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <SectionHeading eyebrow="Gallery" title="Before-after results, product photos, and floor care work" actionHref="/gallery" actionText="View Gallery" />
+            <SectionHeading eyebrow="Gallery" title={data.homepageSectionSettings.find(s => s.sectionKey === "gallery")?.title || "Before-after shoe polishing results and product photos"} actionHref="/gallery" actionText="View Gallery" />
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-4">
               {data.gallery.slice(0, 4).map((item) => (
-                <a key={item.id} href="/gallery" className="gauranitai-card-shine overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+                <a key={item.id} href="/gallery" className="prepasole-card-shine overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                   <div className="aspect-[4/3] bg-cover bg-center" style={{ backgroundImage: `url(${item.imageUrl})` }} />
                   <div className="p-4">
                     <p className="font-bold text-slate-900">{item.title}</p>
@@ -994,38 +986,46 @@ function PublicSite() {
           </div>
         </section>
 
-        <VideoReelSection
-          videos={data.videos}
-          eyebrow="Watch And Learn"
-          title="Marble polishing and floor cleaner videos"
-          subtitle="See short YouTube demos for polishing, floor cleaning, machine work, and Lizonex cleaner usage."
-        />
 
-          <section id="blogs" className="bg-white px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">Latest Blogs</p>
-              <h2 className="mt-3 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
-                Helpful floor care guides for customers
-              </h2>
-              <form onSubmit={submitHomeBlogSearch} className="mt-6 flex overflow-hidden rounded-full border border-slate-200 bg-white p-1 shadow-sm">
-                <div className="flex min-w-0 flex-1 items-center gap-2 px-4">
-                  <Search className="h-4 w-4 flex-none text-slate-400" />
+
+          <section id="blogs" className="bg-white px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-100">
+          <div className="mx-auto max-w-7xl">
+            {/* Top Line: Header & Search Section */}
+            <div className="mb-12 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between border-b border-slate-100 pb-8">
+              <div className="max-w-2xl">
+                <span className="inline-flex rounded-full bg-[#fffaf0] border border-[#f5e6cc] px-3.5 py-1 text-xs font-black uppercase tracking-[0.16em] text-[#805f13]">
+                  SHOE CARE INSIGHTS
+                </span>
+                <h2 className="mt-3 font-['Cinzel'] text-3xl font-bold tracking-tight text-[#092b5c] sm:text-4xl">
+                  {data.homepageSectionSettings.find(s => s.sectionKey === "blogs")?.title || "Helpful Shoe Care Guides For Customers"}
+                </h2>
+                <p className="mt-2 text-sm leading-6 text-slate-600">
+                  Discover expert shoe maintenance tips, cleaning guides, leather restoration advice, and footwear care articles.
+                </p>
+              </div>
+
+              {/* Search Form */}
+              <form onSubmit={submitHomeBlogSearch} className="flex w-full max-w-md gap-2 rounded-full bg-slate-50 p-2 shadow-xs ring-1 ring-slate-200 focus-within:ring-2 focus-within:ring-[#0d3e83] focus-within:bg-white transition-all">
+                <div className="flex flex-1 items-center gap-3 pl-4">
+                  <Search className="h-5 w-5 text-slate-400" />
                   <input
+                    type="text"
                     value={homeBlogQuery}
                     onChange={(event) => setHomeBlogQuery(event.target.value)}
-                    placeholder="Search marble, granite, cleaner..."
-                    className="min-w-0 flex-1 bg-transparent py-3 text-sm font-semibold outline-none placeholder:text-slate-400"
+                    placeholder="Search cleaning, polish, leather..."
+                    className="min-w-0 flex-1 bg-transparent py-2.5 text-sm font-semibold outline-none placeholder:text-slate-400"
                   />
                 </div>
-                <button type="submit" className="rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-black text-white shadow-sm">
+                <button type="submit" className="rounded-full bg-[#0d3e83] hover:bg-[#092b5c] px-6 py-2.5 text-xs font-bold text-white shadow-sm transition-all">
                   Search
                 </button>
               </form>
             </div>
-            <div className="grid gap-5 sm:grid-cols-2">
-              {data.blogs.slice(0, 4).map((blog) => (
-                <BlogCard key={blog.id} blog={blog} compact />
+
+            {/* Below Line: Full-Width Grid of Blog Cards */}
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {data.blogs.slice(0, 3).map((blog) => (
+                <BlogCard key={blog.id} blog={blog} />
               ))}
             </div>
           </div>
@@ -1033,9 +1033,9 @@ function PublicSite() {
 
           <section className="bg-[#f7f9fb] px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
-            <Testimonials testimonials={data.testimonials} />
+            {isSectionEnabled("testimonials") ? <Testimonials testimonials={data.testimonials} /> : <div />}
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">FAQ</p>
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">{data.homepageSectionSettings.find(s => s.sectionKey === "faq")?.title || "FAQ"}</p>
               <div className="mt-5 space-y-3">
                 {data.faqs.map((faq, index) => (
                   <div key={faq.id} className="rounded-2xl border border-slate-200 bg-white">
@@ -1054,12 +1054,12 @@ function PublicSite() {
           <section id="contact" className="bg-white px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr]">
             <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">Contact</p>
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">{data.homepageSectionSettings.find(s => s.sectionKey === "contact")?.title || "Contact"}</p>
               <h2 className="mt-3 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
                 Book a service or enquire about products
               </h2>
               <p className="mt-5 leading-8 text-slate-600">
-                Share your floor type, area, location, and requirement. The Gauranitai team can guide you on the right polishing, cleaning, or product solution.
+                Share your shoe type, material, location, and requirement. The Prepasole team can guide you on the right polishing, cleaning, or product solution.
               </p>
               <div className="mt-8 grid gap-3">
                 <a href={phoneLink(data.settings)} className="flex items-center gap-3 rounded-2xl border border-slate-200 p-4 font-bold text-slate-800">
@@ -1094,15 +1094,15 @@ function PublicSite() {
                 </label>
                 <TextInput label="Email" value={form.email} onChange={(value) => setForm({ ...form, email: value })} placeholder="Email address" />
                 <TextInput label="Location" value={form.address} onChange={(value) => setForm({ ...form, address: value })} placeholder="Area or city" />
-                <TextInput label="Floor Type" value={form.floorType} onChange={(value) => setForm({ ...form, floorType: value })} placeholder="Marble, tile, granite..." />
-                <TextInput label="Approx Area (Sq Ft)" value={form.approxAreaSqFt} onChange={(value) => setForm({ ...form, approxAreaSqFt: value })} placeholder="Example: 850" />
+                 <TextInput label="Shoe Type / Material" value={form.floorType} onChange={(value) => setForm({ ...form, floorType: value })} placeholder="Leather, Suede, Canvas, Sneaker..." />
+                <TextInput label="Number of Pairs" value={form.approxAreaSqFt} onChange={(value) => setForm({ ...form, approxAreaSqFt: value })} placeholder="Example: 2" />
                 <TextInput label="Preferred Date" value={form.preferredDate} onChange={(value) => setForm({ ...form, preferredDate: value })} placeholder="DD/MM/YYYY" />
                 <TextInput label="Preferred Time" value={form.preferredTime} onChange={(value) => setForm({ ...form, preferredTime: value })} placeholder="Morning / evening" />
                 <TextInput label="Photo / Video Link (Optional)" value={form.attachmentUrl} onChange={(value) => setForm({ ...form, attachmentUrl: value })} placeholder="Paste Google Drive or image link" />
               </div>
               <label className="mt-4 grid gap-2 text-sm font-bold text-slate-700">
                 Message
-                <textarea className="min-h-32 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Tell us about your floor type, area size, or product need" />
+                <textarea className="min-h-32 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Tell us about your shoe type, material, or product need" />
               </label>
               <button type="button" onClick={submitEnquiry} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white">
                 Send Enquiry <ArrowRight className="h-4 w-4" />
@@ -1138,104 +1138,301 @@ function SectionHeading({ eyebrow, title, actionHref, actionText }: { eyebrow: s
   );
 }
 
-function VideoReelSection({
-  videos,
-  eyebrow = "Watch Videos",
-  title = "Watch service demos and product usage videos",
-  subtitle = "Swipe through short YouTube demos for marble polishing, floor cleaning, and Lizonex cleaner usage.",
-  actionHref = "/videos",
-  actionText = "View All Videos",
-}: {
-  videos: VideoItem[];
-  eyebrow?: string;
-  title?: string;
-  subtitle?: string;
-  actionHref?: string;
-  actionText?: string;
-}) {
-  const reelRef = useRef<HTMLDivElement>(null);
-  const visibleVideos = videos.filter((video) => video.isActive).slice(0, 10);
-  if (!visibleVideos.length) return null;
+function AboutSection({ data }: { data: BootstrapData }) {
+  const setting = data.homepageSectionSettings?.find((s) => s.sectionKey === "about") as any;
+  const [isPlaying, setIsPlaying] = useState(false);
 
-  const scrollReel = (direction: number) => {
-    reelRef.current?.scrollBy({ left: direction * 360, behavior: "smooth" });
-  };
+  const title = setting?.title || "Professional shoe care and footwear that lasts.";
+  const subtitle = (setting?.subtitle || "ABOUT PREPASOLE").replace(/& NKB ENTERPRISES/gi, "").replace(/✨/gi, "").trim();
+  const content = setting?.content || "Prepasole provides professional shoe cleaning, polishing, restoration, and footwear care products. Our mission is to engineer high-grade shoe care solutions built for comfort, shine, and longevity while delivering expert care techniques across every material.";
+  const rawVideoUrl = setting?.videoUrl || "https://youtu.be/ke4P3xLM16o?si=KY_Yub3bZaX6MwiZ";
+  const embedUrl = youtubeEmbedUrl(rawVideoUrl);
+  const posterUrl = youtubeThumbnail(rawVideoUrl, "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=85");
+
+  const defaultFeatures = [
+    "Proper Craftsmanship Techniques",
+    "Certified High-Grade Materials",
+    "Complete Care For Every Shoe Type",
+    "100% Quality & Service Guarantee"
+  ];
+
+  const rawFeatures = setting?.features;
+  const features: string[] = Array.isArray(rawFeatures)
+    ? rawFeatures
+    : typeof rawFeatures === "string" && rawFeatures.trim()
+    ? rawFeatures.split("\n").map((s: string) => s.trim()).filter(Boolean)
+    : defaultFeatures;
+
+  const featureIcons = [CheckCircle2, BadgeCheck, ShieldCheck, Gem];
 
   return (
-    <section className="overflow-hidden bg-white px-4 py-16 sm:px-6 lg:px-8">
+    <section id="about" className="bg-[#f8fafc] px-4 py-20 sm:px-6 lg:px-8 border-y border-slate-200/60">
       <div className="mx-auto max-w-7xl">
-        <div className="mb-8 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">{eyebrow}</p>
-            <h2 className="mt-3 max-w-4xl font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">{title}</h2>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-600">{subtitle}</p>
+        <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+          {/* Left Column: Brand Motto & Feature Cards */}
+          <div className="lg:col-span-5">
+            <span className="inline-flex items-center rounded-full bg-[#fffaf0] border border-[#f5e6cc] px-4 py-1.5 text-xs font-black uppercase tracking-[0.16em] text-[#805f13] shadow-xs">
+              {subtitle}
+            </span>
+
+            <h2 className="mt-4 font-['Cinzel'] text-3xl font-bold tracking-tight text-[#092b5c] sm:text-4xl sm:leading-tight">
+              {title}
+            </h2>
+
+            <p className="mt-4 text-base leading-7 text-slate-600">
+              {content}
+            </p>
+
+            {/* Feature Cards Grid (No Emojis) */}
+            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+              {features.map((item, idx) => {
+                const cleanText = item.replace(/^([^\s\w\d]+)\s*/, "").trim();
+                const IconComponent = featureIcons[idx % featureIcons.length];
+
+                return (
+                  <div
+                    key={`${item}-${idx}`}
+                    className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#0d3e83]/30"
+                  >
+                    <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#fffaf0] border border-[#f5e6cc] shadow-xs">
+                      <IconComponent className="h-5 w-5 text-[#0d3e83]" />
+                    </span>
+                    <span className="text-xs font-bold leading-snug text-slate-800">
+                      {cleanText}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
-          <div className="flex items-center gap-3">
-            <button type="button" onClick={() => scrollReel(-1)} className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0d3e83] shadow-sm" aria-label="Previous videos">
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button type="button" onClick={() => scrollReel(1)} className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0d3e83] shadow-sm" aria-label="Next videos">
-              <ChevronRight className="h-5 w-5" />
-            </button>
-            {actionHref && actionText && (
-              <a href={actionHref} className="hidden rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white shadow-sm sm:inline-flex">
-                {actionText}
-              </a>
-            )}
+
+          {/* Right Column: Video Poster Cover with Interactive Play Button */}
+          <div className="relative lg:col-span-7">
+            <div className="relative aspect-video w-full min-h-[320px] sm:min-h-[400px] lg:min-h-[440px] overflow-hidden rounded-[2rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15 group">
+              {isPlaying ? (
+                <iframe
+                  src={`${embedUrl}&autoplay=1`}
+                  title="Prepasole Footwear & Shoe Care Video"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                  className="h-full w-full"
+                />
+              ) : (
+                <div 
+                  onClick={() => setIsPlaying(true)}
+                  className="relative h-full w-full cursor-pointer overflow-hidden"
+                >
+                  {/* High-Resolution Video Poster Image */}
+                  <img
+                    src={posterUrl}
+                    alt="Prepasole Shoe Care Video Cover"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  {/* Dark Gradient Overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+
+                  {/* Top Badge Overlay */}
+                  <div className="absolute left-6 top-6 flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white border border-white/10 shadow-lg">
+                      <Play className="h-3.5 w-3.5 text-[#f4d883] fill-current" />
+                      <span>Prepasole Brand Video</span>
+                    </span>
+                  </div>
+
+                  {/* Center Glowing Play Button */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                    <div className="group/play flex items-center justify-center">
+                      <span className="absolute h-20 w-20 rounded-full bg-[#f4d883]/40 animate-ping" />
+                      <button
+                        type="button"
+                        className="relative z-10 grid h-20 w-20 place-items-center rounded-full bg-[#0d3e83] text-white shadow-2xl transition-all duration-300 group-hover/play:scale-110 group-hover/play:bg-[#092c5d] border-2 border-white/20"
+                      >
+                        <Play className="h-8 w-8 fill-current ml-1" />
+                      </button>
+                    </div>
+                    <span className="mt-4 font-bold text-sm text-white tracking-wide shadow-xs bg-slate-900/60 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10">
+                      Click to Watch Video
+                    </span>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Decorative Gold Ambient Glow behind video */}
+            <div className="absolute -bottom-6 -right-6 -z-10 h-48 w-48 rounded-full bg-[#f4d883]/40 blur-3xl" />
           </div>
-        </div>
-        <div ref={reelRef} className="-mx-4 flex snap-x gap-5 overflow-x-auto px-4 pb-3 [scrollbar-width:none] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-          {visibleVideos.map((video, index) => (
-            <VideoReelCard key={video.id} video={video} index={index} />
-          ))}
         </div>
       </div>
     </section>
   );
 }
 
-function VideoReelCard({ video, index }: { video: VideoItem; index: number }) {
+function VideoReelSection({
+  videos,
+  products = [],
+  eyebrow = "WATCH AND LEARN",
+  title = "OUR VIDEOS",
+  subtitle = "Watch short YouTube video reels demonstrating our professional shoe cleaning, leather restoration, and daily maintenance products.",
+  actionHref = "/videos",
+  actionText = "View All Videos",
+}: {
+  videos: VideoItem[];
+  products?: Product[];
+  eyebrow?: string;
+  title?: string;
+  subtitle?: string;
+  actionHref?: string;
+  actionText?: string;
+}) {
+  const visibleVideos = videos.filter((video) => video.isActive).slice(0, 10);
+  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+
+  if (!visibleVideos.length) return null;
+
+  const footwearProducts = products.filter((p) => p.id >= 7).length ? products.filter((p) => p.id >= 7) : products;
+
+  return (
+    <section className="overflow-hidden bg-white px-4 py-16 sm:px-6 lg:px-8 border-b border-slate-200/60">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="text-xs font-black uppercase tracking-[0.18em] text-[#c9a24a]">{eyebrow}</p>
+            <h2 className="mt-2 font-['Cinzel'] text-3xl font-bold tracking-tight text-[#092b5c] sm:text-4xl">{title}</h2>
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">{subtitle}</p>
+          </div>
+          {actionHref && actionText && (
+            <a href={actionHref} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 px-5 py-2.5 text-xs font-bold text-[#0d3e83] transition-all shadow-xs">
+              <span>{actionText}</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          )}
+        </div>
+        
+        {/* Campus Shoes Style Vertical Reels Row */}
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory lg:grid lg:grid-cols-6 lg:overflow-visible">
+          {visibleVideos.slice(0, 6).map((video, index) => (
+            <VideoReelCard
+              key={`${video.id}-${index}`}
+              video={video}
+              product={footwearProducts[index % footwearProducts.length]}
+              index={index}
+              onClick={setActiveVideoId}
+            />
+          ))}
+        </div>
+      </div>
+
+      {activeVideoId && (
+        <div 
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md"
+          onClick={() => setActiveVideoId(null)}
+        >
+          <div 
+            className="relative w-full max-w-4xl aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button 
+              onClick={() => setActiveVideoId(null)} 
+              className="absolute right-4 top-4 z-50 rounded-full bg-white/92 p-2 text-slate-800 hover:bg-white shadow-lg transition-transform hover:scale-105"
+              aria-label="Close video"
+            >
+              <X className="h-5 w-5" />
+            </button>
+            <iframe
+              src={`https://www.youtube.com/embed/${activeVideoId}?autoplay=1`}
+              title="YouTube video player"
+              frameBorder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              allowFullScreen
+              className="h-full w-full"
+            />
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+function VideoReelCard({
+  video,
+  product,
+  index,
+  onClick,
+}: {
+  video: VideoItem;
+  product?: Product;
+  index: number;
+  onClick: (videoId: string) => void;
+}) {
   const href = videoWatchUrl(video);
-  const thumbnail = videoThumbnail(video);
-  const relatedLabel = video.relatedProduct || video.relatedService || "Gauranitai";
-  const views = ["1.2k", "1.6k", "2.4k", "3.2k", "3.7k", "4.1k"][index % 6];
-  const embedUrl = youtubeEmbedUrl(video.videoUrl);
+  const thumbnail = videoThumbnail(video) || product?.coverImage || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=85";
+  const videoId = youtubeVideoId(video.videoUrl);
+
+  const handleClick = (e: React.MouseEvent) => {
+    if (videoId) {
+      e.preventDefault();
+      onClick(videoId);
+    }
+  };
+
+  const discountPrice = product?.discountPrice || (999 + index * 250);
+  const mainPrice = product?.mainPrice || (1999 + index * 400);
+  const productName = product?.name || video.title;
+  const productImage = product?.coverImage || thumbnail;
 
   return (
     <a
       href={href}
-      target={video.videoUrl ? "_blank" : undefined}
-      rel={video.videoUrl ? "noreferrer" : undefined}
-      className="group w-[76vw] max-w-[320px] flex-none snap-start"
+      onClick={handleClick}
+      className="group relative aspect-[9/16] w-[210px] flex-none snap-start overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl lg:w-auto cursor-pointer block"
     >
-      <div className="relative aspect-[9/14] overflow-hidden rounded-[1.4rem] border border-slate-200 bg-slate-100 shadow-sm">
-        {embedUrl ? (
-          <img src={thumbnail} alt={video.title} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-        ) : (
-          <div className="h-full w-full bg-cover bg-center transition duration-500 group-hover:scale-105" style={{ backgroundImage: `url(${thumbnail})` }} />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/35 to-black/90" />
-        <div className="absolute inset-0 bg-black/10" />
-        <div className="absolute right-3 top-3 inline-flex items-center gap-1 rounded-full bg-black/35 px-2.5 py-1 text-xs font-bold text-white backdrop-blur">
-          <Eye className="h-3.5 w-3.5" /> {views}
-        </div>
-        <div className="absolute left-1/2 top-1/2 inline-flex h-14 w-14 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#0d3e83] shadow-lg transition group-hover:scale-110">
-          <Play className="ml-1 h-6 w-6 fill-current" />
-        </div>
-        <div className="absolute inset-x-0 bottom-0 p-3 text-white [text-shadow:0_2px_14px_rgba(0,0,0,0.75)] sm:p-4">
-          <div className="rounded-2xl bg-black/62 p-3 shadow-xl backdrop-blur-[2px]">
-            <p className="text-[9px] font-black uppercase tracking-[0.13em] text-[#f5d77e] sm:text-xs sm:tracking-[0.16em]">{video.videoType === "youtube" ? "YouTube Video" : "Video Demo"}</p>
-            <h3 className="mt-1.5 line-clamp-2 text-[0.95rem] font-black leading-5 sm:mt-2 sm:text-xl sm:leading-6">{video.title}</h3>
-            <p className="mt-1.5 line-clamp-2 text-[11px] leading-4 text-white/88 sm:mt-2 sm:text-sm sm:leading-5">{video.description}</p>
-          </div>
+      {/* Full-bleed Portrait Background */}
+      <img
+        src={thumbnail}
+        alt={video.title}
+        loading="lazy"
+        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
+      />
+
+      {/* Dark Overlays */}
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-black/30 opacity-90 transition-opacity group-hover:opacity-80" />
+
+      {/* Play Icon */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-[#0d3e83] shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-white">
+          <Play className="ml-1 h-5 w-5 fill-current" />
         </div>
       </div>
-      <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm">
-        <p className="line-clamp-1 text-sm font-black text-slate-900">{relatedLabel}</p>
-        <p className="mt-1 text-xs font-semibold text-slate-500">{video.relatedProduct ? "Product demo" : "Service demo"}</p>
-        <span className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-slate-900 px-4 py-2 text-sm font-black text-white">
-          Watch Now
-        </span>
+
+      {/* Bottom Bar Product Info (Campus Shoes Style) */}
+      <div className="absolute inset-x-0 bottom-0 p-2.5">
+        <div className="flex items-center gap-2.5 rounded-xl bg-slate-950/80 p-2 border border-white/10 backdrop-blur-md shadow-lg">
+          {/* Small Product Thumbnail */}
+          <div className="h-10 w-10 flex-none overflow-hidden rounded-lg bg-white p-0.5 border border-slate-200">
+            <img
+              src={productImage}
+              alt={productName}
+              className="h-full w-full object-contain"
+            />
+          </div>
+          {/* Product Title & Pricing */}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-bold text-white leading-tight">
+              {productName}
+            </p>
+            <div className="mt-0.5 flex items-center gap-1.5 text-[11px]">
+              <span className="font-extrabold text-[#f4d883]">
+                {money(discountPrice)}
+              </span>
+              {mainPrice && (
+                <span className="text-[10px] text-slate-400 line-through">
+                  {money(mainPrice)}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </a>
   );
@@ -1576,11 +1773,11 @@ function BlogSeoEffect({ data, blog }: { data: BootstrapData; blog: Blog }) {
         }] : []),
       ],
     };
-    let script = document.getElementById("gauranitai-blog-schema") as HTMLScriptElement | null;
+    let script = document.getElementById("prepasole-blog-schema") as HTMLScriptElement | null;
     if (!script) {
       script = document.createElement("script");
       script.type = "application/ld+json";
-      script.id = "gauranitai-blog-schema";
+      script.id = "prepasole-blog-schema";
       document.head.appendChild(script);
     }
     script.textContent = JSON.stringify(schema);
@@ -1592,7 +1789,7 @@ function BlogSeoEffect({ data, blog }: { data: BootstrapData; blog: Blog }) {
 function BlogCard({ blog, compact = false }: { blog: Blog; compact?: boolean }) {
   const parts = blogContentParts(blog);
   return (
-    <article className="gauranitai-card-shine flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/5">
+    <article className="prepasole-card-shine flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/5">
       <a href={`/blogs/${blog.slug}`} className="block overflow-hidden bg-slate-100">
         <img src={blog.featuredImage} alt={blog.imageAlt || blog.title} loading="lazy" className={`w-full object-cover transition duration-500 hover:scale-105 ${compact ? "aspect-[16/9]" : "aspect-[16/10]"}`} />
       </a>
@@ -1692,7 +1889,7 @@ function BlogDetailPage({ data, blog }: { data: BootstrapData; blog: Blog }) {
                 </div>
                 <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
                   <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">Need Help?</p>
-                  <h2 className="mt-3 font-['Cinzel'] text-2xl font-semibold tracking-normal text-[#092b5c]">Talk to Gauranitai</h2>
+                  <h2 className="mt-3 font-['Cinzel'] text-2xl font-semibold tracking-normal text-[#092b5c]">Talk to Prepasole</h2>
                   <p className="mt-4 text-sm leading-7 text-slate-600">Send your floor photos, location, area size, and problem. We will guide you for polishing, deep cleaning, or the right floor cleaner.</p>
                   <div className="mt-5 grid gap-3">
                     <a href={`/contact?blog=${encodeURIComponent(blog.title)}`} className="inline-flex justify-center rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white">Contact Now</a>
@@ -1744,7 +1941,7 @@ function CareerPage({ data }: { data: BootstrapData }) {
             <div className="min-w-0">
               <p className="inline-flex rounded-full bg-[#fffaf0] px-4 py-2 text-xs font-black uppercase tracking-[0.14em] text-[#805f13]">Careers</p>
               <h1 className="mt-5 overflow-wrap-anywhere font-['Cinzel'] text-[2.4rem] font-semibold leading-tight text-[#092b5c] sm:text-5xl">
-                Build your career with Gauranitai
+                Build your career with Prepasole
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600 sm:text-lg">
                 Apply for marble polishing, floor cleaning, site supervision, operations, and service support roles. Every vacancy has a separate page with role details, checklist, and a simple resume form.
@@ -1844,7 +2041,7 @@ function CareerDetailPage({ data, slug }: { data: BootstrapData; slug: string })
           resumeFileName: resumeFile.name,
         }),
       });
-      setApplyState("Application submitted. Gauranitai admin can now see it in Career Applications.");
+      setApplyState("Application submitted. Prepasole admin can now see it in Career Applications.");
       setForm({ name: "", phone: "", email: "", message: "" });
       setResumeFile(null);
     } catch (err: any) {
@@ -1964,19 +2161,36 @@ function ServiceImageSlider({ service }: { service: Service }) {
   const previousImage = () => setActiveImage((current) => (current - 1 + images.length) % images.length);
   const nextImage = () => setActiveImage((current) => (current + 1) % images.length);
 
+  const moqBadge = (service as any).moq || (
+    service.id === 1 ? "MOQ: 500 pairs" :
+    service.id === 2 ? "MOQ: 1,000 pairs" :
+    service.id === 3 ? "MOQ: 500 pairs" :
+    service.id === 4 ? "MOQ: 2,000 pairs" :
+    service.id === 5 ? "MOQ: 5,000 units" :
+    service.id === 6 ? "MOQ: 300 pairs" : null
+  );
+
   useEffect(() => {
     setActiveImage(0);
   }, [service.id]);
 
   return (
-    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
+    <div className="relative aspect-[16/10] overflow-hidden bg-slate-100 group">
       <div
-        className="absolute inset-0 bg-cover bg-center transition-all duration-500"
+        className="absolute inset-0 bg-cover bg-center transition-all duration-500 group-hover:scale-105"
         style={{ backgroundImage: `url(${image})` }}
         role="img"
         aria-label={`${service.title} service image`}
       />
-      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-slate-950/60 to-transparent p-3">
+
+      {/* Stamp-Style MOQ Badge Tag */}
+      {moqBadge && (
+        <div className="absolute top-3.5 right-3.5 z-10 inline-flex items-center gap-1.5 rounded-lg bg-slate-900/90 border border-[#f4d883]/40 px-3 py-1 text-xs font-black uppercase tracking-wider text-[#f4d883] backdrop-blur-md shadow-lg">
+          <span>{moqBadge}</span>
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-slate-950/70 to-transparent p-3">
         <div className="flex gap-1.5">
           {images.map((item, index) => (
             <button
@@ -1988,42 +2202,48 @@ function ServiceImageSlider({ service }: { service: Service }) {
             />
           ))}
         </div>
-        <div className="flex gap-2">
-          <button type="button" onClick={previousImage} aria-label="Previous service image" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[#092b5c] shadow-sm">
-            <ChevronLeft className="h-4 w-4" />
-          </button>
-          <button type="button" onClick={nextImage} aria-label="Next service image" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[#092b5c] shadow-sm">
-            <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
+        {images.length > 1 && (
+          <div className="flex gap-2">
+            <button type="button" onClick={previousImage} aria-label="Previous service image" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[#092b5c] shadow-sm hover:bg-white">
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button type="button" onClick={nextImage} aria-label="Next service image" className="grid h-8 w-8 place-items-center rounded-full bg-white/90 text-[#092b5c] shadow-sm hover:bg-white">
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
 }
 
 function ServiceBookingCard({ service, onBook }: { service: Service; onBook: (service: Service) => void }) {
-  const benefits = (service.benefits.length ? service.benefits : service.suitableFor).slice(0, 3);
+  const benefits = (service.benefits?.length ? service.benefits : service.suitableFor || []).slice(0, 3);
 
   return (
-    <article className="gauranitai-card-shine overflow-hidden rounded-2xl border border-slate-200 bg-[#fbfcfe] shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/5">
-      <ServiceImageSlider service={service} />
-      <div className="p-6">
-        <p className="mb-3 inline-flex rounded-full bg-[#fffaf0] px-3 py-1 text-xs font-bold text-[#805f13]">{service.category}</p>
-        <h3 className="font-['Cormorant_Garamond'] text-2xl font-semibold tracking-normal text-[#092b5c]">{service.title}</h3>
-        <p className="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">{service.shortDescription}</p>
-        <div className="mt-5 grid gap-2">
-          {benefits.map((item) => (
-            <p key={item} className="flex gap-2 text-sm font-semibold text-slate-700">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-emerald-600" />
-              {item}
-            </p>
-          ))}
+    <article className="prepasole-card-shine overflow-hidden rounded-2xl border border-slate-200 bg-[#fbfcfe] shadow-sm transition hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-950/5 flex flex-col justify-between">
+      <div>
+        <ServiceImageSlider service={service} />
+        <div className="p-6">
+          <p className="mb-3 inline-flex rounded-full bg-[#fffaf0] border border-[#f5e6cc] px-3 py-1 text-xs font-bold text-[#805f13]">{service.category}</p>
+          <h3 className="font-['Cinzel'] text-2xl font-semibold tracking-normal text-[#092b5c]">{service.title}</h3>
+          <p className="mt-3 min-h-[52px] text-sm leading-6 text-slate-600 line-clamp-2">{service.shortDescription}</p>
+          <div className="mt-5 grid gap-2.5">
+            {benefits.map((item) => (
+              <p key={item} className="flex items-start gap-2.5 text-xs font-semibold text-slate-700">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 flex-none text-emerald-600" />
+                <span>{item}</span>
+              </p>
+            ))}
+          </div>
         </div>
-        <div className="mt-6 flex flex-wrap gap-2">
-          <button type="button" onClick={() => onBook(service)} className="inline-flex items-center gap-2 rounded-full bg-[#0d3e83] px-4 py-2 text-sm font-bold text-white">
-            Book Now <ArrowRight className="h-4 w-4" />
+      </div>
+      <div className="p-6 pt-0">
+        <div className="mt-4 flex flex-wrap gap-2.5 border-t border-slate-100 pt-4">
+          <button type="button" onClick={() => onBook(service)} className="inline-flex items-center gap-2 rounded-full bg-[#0d3e83] hover:bg-[#092b5c] px-4 py-2 text-xs font-bold text-white transition-all shadow-sm">
+            Get Quote <ArrowRight className="h-3.5 w-3.5" />
           </button>
-          <a href={`/services/${service.slug}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-bold text-[#0d3e83]">
+          <a href={`/services/${service.slug}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white hover:bg-slate-50 px-4 py-2 text-xs font-bold text-[#0d3e83] transition-all">
             Details
           </a>
         </div>
@@ -2130,6 +2350,466 @@ function ServiceBookingModal({ service, onClose }: { service: Service | null; on
   );
 }
 
+function CollectionsSection({ collections, products }: { collections: Collection[]; products: Product[] }) {
+  if (!collections?.length) return null;
+
+  return (
+    <div className="flex flex-col gap-12 py-12">
+      {collections.map(collection => (
+        <section key={collection.id} className="bg-white px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-7xl">
+            <h2 className="mb-8 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c]">
+              {collection.title}
+            </h2>
+            <div className="grid gap-5 md:grid-cols-3 lg:grid-cols-4">
+              {collection.items.filter(item => item.isEnabled).map(item => {
+                const product = products.find(p => p.id === item.productId);
+                if (!product) return null;
+                const title = item.customTitle || product.name;
+                const link = item.customLink || `/products/${product.slug}`;
+                const image = item.customImageUrl || product.coverImage;
+                
+                return (
+                  <a key={item.id} href={link} className="group block overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:shadow-md">
+                    <div className="aspect-[4/5] bg-cover bg-center transition-transform duration-500 group-hover:scale-105" style={{ backgroundImage: `url(${image})` }} />
+                    <div className="p-4">
+                      <h3 className="font-bold text-slate-800">{title}</h3>
+                      <div className="mt-2 text-sm font-black text-[#0d3e83]">Rs. {product.discountPrice}</div>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+function ProductCollectionCard({ product }: { product: Product }) {
+  const productVariants = product.variants || [];
+  const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
+    productVariants[0]?.id || null
+  );
+
+  const selectedVariant = productVariants.find(v => v.id === selectedVariantId);
+  const isLowStock = selectedVariant && selectedVariant.stockQuantity <= 20;
+  const coverImage = product.coverImage || "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80";
+
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-all hover:shadow-md hover:scale-[1.01] duration-300">
+      {/* Product Image Area */}
+      <div className="relative aspect-square overflow-hidden bg-slate-100">
+        <img
+          src={coverImage}
+          alt={product.name}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        {/* Top-Right View More Button */}
+        <a
+          href={`/products/${product.slug}`}
+          className="absolute top-3.5 right-3.5 z-10 inline-flex h-8 px-3.5 items-center justify-center rounded-full bg-white/95 hover:bg-white text-xs font-extrabold text-slate-800 shadow-md hover:shadow-lg backdrop-blur-sm transition-all hover:scale-105"
+        >
+          View details
+        </a>
+      </div>
+
+      {/* Product Info Block */}
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-bold text-slate-900 line-clamp-1 group-hover:text-[#0d3e83] transition-colors">
+            {product.name}
+          </h3>
+          <span className="text-sm font-black text-[#0d3e83] flex-none">
+            Rs. {product.discountPrice}
+          </span>
+        </div>
+
+        {/* 4 bullet points short description */}
+        <ul className="mt-4 space-y-1.5 flex-1">
+          {(product.highlights && product.highlights.length > 0
+            ? product.highlights
+            : ["Premium design & craftsmanship", "Highly durable construction", "Extremely comfortable fit", "Easy to clean & maintain"]
+          ).slice(0, 4).map((bullet, idx) => (
+            <li key={idx} className="flex items-start gap-2 text-xs font-semibold text-slate-500 leading-tight">
+              <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#c9a24a] flex-none" />
+              <span>{bullet}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Variant selector pills */}
+        {productVariants.length > 0 && (
+          <div className="mt-5">
+            <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <span>Select Size</span>
+              {isLowStock && (
+                <span className="text-amber-600 animate-pulse font-bold flex items-center gap-0.5">
+                  ⚠️ Low Stock ({selectedVariant.stockQuantity})
+                </span>
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1">
+              {productVariants.map((v) => {
+                const label = v.sizeLabel.replace(/UK\/India Size\s*/i, "").replace(/Size\s*/i, "");
+                const isSelected = selectedVariantId === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setSelectedVariantId(v.id)}
+                    className={`h-7 min-w-8 px-2 rounded-lg text-xs font-bold transition-all border ${
+                      isSelected
+                        ? "bg-[#0d3e83] border-[#0d3e83] text-white shadow-sm"
+                        : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100 hover:border-slate-300"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Size-variant-aware Add to Cart */}
+        <div className="mt-5">
+          <button
+            type="button"
+            disabled={product.stock <= 0}
+            onClick={() => addToCart(product.id, 1, selectedVariantId || undefined)}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#0d3e83] py-2.5 text-sm font-bold text-white transition-all hover:bg-[#092b5c] shadow hover:shadow-md disabled:bg-slate-200 disabled:text-slate-450"
+          >
+            <ShoppingCart className="h-4 w-4" />
+            {product.stock <= 0 ? "Out of Stock" : "Add to Cart"}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function OurCollectionSection({ data }: { data: BootstrapData }) {
+  const sectionSetting = data.homepageSectionSettings.find(s => s.sectionKey === "our_collection");
+  if (sectionSetting?.isEnabled === false) return null;
+  const sectionTitle = sectionSetting?.title || "Our Collection";
+  
+  const casualCol = data.collections.find(c => c.handle === "casual" && c.isEnabled);
+  const sportsCol = data.collections.find(c => c.handle === "sports" && c.isEnabled);
+  const leatherCol = data.collections.find(c => c.handle === "leather" && c.isEnabled);
+  
+  const [activeTab, setActiveTab] = useState<"casual" | "sports" | "leather">("casual");
+  
+  const activeCollection = activeTab === "casual" ? casualCol : activeTab === "sports" ? sportsCol : leatherCol;
+  const collectionItems = activeCollection?.items || [];
+  
+  return (
+    <section className="bg-white px-4 py-16 sm:px-6 lg:px-8 border-b border-slate-100">
+      <div className="mx-auto max-w-7xl">
+        <div className="text-center mb-10">
+          <h2 className="font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
+            {sectionTitle}
+          </h2>
+          <p className="mt-2 text-slate-500 max-w-md mx-auto">
+            Explore our hand-selected footwear ranges designed for style, performance, and durability.
+          </p>
+          
+          {/* Tabs Selector */}
+          <div className="mt-6 inline-flex p-1 bg-slate-100 rounded-full border border-slate-200">
+            {(["casual", "sports", "leather"] as const).map(tab => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setActiveTab(tab)}
+                className={`px-6 py-2 rounded-full text-sm font-bold transition-all uppercase tracking-wider ${
+                  activeTab === tab
+                    ? "bg-[#0d3e83] text-white shadow"
+                    : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        </div>
+        
+        {/* Collection Grid */}
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {collectionItems.map((item) => {
+            const product = data.products.find(p => p.id === item.productId);
+            if (!product) return null;
+            return (
+              <ProductCollectionCard key={product.id} product={product} />
+            );
+          })}
+          {!collectionItems.length && (
+            <div className="col-span-full py-16 text-center text-slate-500 font-semibold">
+              No items in this collection yet. Add products to the collection handle "{activeTab}" in the admin panel.
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ProductCuratedCard({ product, item }: { product: Product; item: CollectionItem }) {
+  const productVariants = product.variants || [];
+  const [selectedVariantId, setSelectedVariantId] = useState<number | null>(
+    productVariants[0]?.id || null
+  );
+
+  const selectedVariant = productVariants.find(v => v.id === selectedVariantId);
+  const isLowStock = selectedVariant && selectedVariant.stockQuantity <= 20;
+  
+  const bgStyle = item.backgroundOverride || "bg-white border-slate-200";
+  const accentColor = item.accentColorOverride || "#0d3e83";
+  const coverImage = product.coverImage || "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80";
+
+  return (
+    <article className={`group relative flex flex-col overflow-hidden rounded-2xl border transition-all hover:shadow-md hover:scale-[1.01] duration-300 ${bgStyle}`}>
+      {/* Product Image Area */}
+      <div className="relative aspect-square overflow-hidden bg-slate-100/50">
+        <img
+          src={coverImage}
+          alt={product.name}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
+        {/* Top-Right View More Button */}
+        <a
+          href={`/products/${product.slug}`}
+          className="absolute top-3.5 right-3.5 z-10 inline-flex h-8 px-3.5 items-center justify-center rounded-full bg-white/95 hover:bg-white text-xs font-extrabold text-slate-800 shadow-sm hover:shadow-md backdrop-blur-sm transition-all hover:scale-105"
+        >
+          View details
+        </a>
+      </div>
+
+      {/* Product Info Block */}
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="font-bold text-slate-900 line-clamp-1 group-hover:opacity-85 transition-opacity">
+            {product.name}
+          </h3>
+          <span className="text-sm font-black flex-none" style={{ color: accentColor }}>
+            Rs. {product.discountPrice}
+          </span>
+        </div>
+
+        {/* 4 bullet points short description */}
+        <ul className="mt-4 space-y-1.5 flex-1">
+          {(product.highlights && product.highlights.length > 0
+            ? product.highlights
+            : ["Premium design & craftsmanship", "Highly durable construction", "Extremely comfortable fit", "Easy to clean & maintain"]
+          ).slice(0, 4).map((bullet, idx) => (
+            <li key={idx} className="flex items-start gap-2 text-xs font-semibold text-slate-500 leading-tight">
+              <span className="mt-1 h-1.5 w-1.5 rounded-full flex-none" style={{ backgroundColor: accentColor }} />
+              <span>{bullet}</span>
+            </li>
+          ))}
+        </ul>
+
+        {/* Variant selector pills */}
+        {productVariants.length > 0 && (
+          <div className="mt-5">
+            <div className="flex items-center justify-between text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+              <span>Select Size</span>
+              {isLowStock && (
+                <span className="animate-pulse font-bold flex items-center gap-0.5" style={{ color: accentColor }}>
+                  ⚠️ Low Stock ({selectedVariant.stockQuantity})
+                </span>
+              )}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-1">
+              {productVariants.map((v) => {
+                const label = v.sizeLabel.replace(/UK\/India Size\s*/i, "").replace(/Size\s*/i, "");
+                const isSelected = selectedVariantId === v.id;
+                return (
+                  <button
+                    key={v.id}
+                    type="button"
+                    onClick={() => setSelectedVariantId(v.id)}
+                    className={`h-7 min-w-8 px-2 rounded-lg text-xs font-bold transition-all border ${
+                      isSelected
+                        ? "text-white shadow-sm"
+                        : "bg-white/70 border-slate-200 text-slate-700 hover:bg-white hover:border-slate-300"
+                    }`}
+                    style={isSelected ? { backgroundColor: accentColor, borderColor: accentColor } : {}}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Size-variant-aware Add to Cart */}
+        <div className="mt-5">
+          <button
+            type="button"
+            disabled={product.stock <= 0}
+            onClick={() => addToCart(product.id, 1, selectedVariantId || undefined)}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold text-white transition-all opacity-90 hover:opacity-100 shadow hover:shadow-md disabled:bg-slate-200 disabled:text-slate-450"
+            style={product.stock > 0 ? { backgroundColor: accentColor } : {}}
+          >
+            <ShoppingCart className="h-4 w-4" />
+            {product.stock <= 0 ? "Out of Stock" : "Add to Cart"}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function OurProductsSection({ data }: { data: BootstrapData }) {
+  const sectionSetting = data.homepageSectionSettings.find(s => s.sectionKey === "our_product");
+  if (sectionSetting?.isEnabled === false) return null;
+  const sectionTitle = sectionSetting?.title || "Our Products";
+  
+  const ourProductsCol = data.collections.find(c => c.handle === "our-products" && c.isEnabled);
+  const collectionItems = ourProductsCol?.items || [];
+  
+  return (
+    <section className="bg-[#f7f9fb] px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-100">
+      <div className="mx-auto max-w-7xl">
+        <div className="text-center mb-12">
+          <h2 className="font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
+            {sectionTitle}
+          </h2>
+          <p className="mt-2 text-slate-500 max-w-md mx-auto">
+            Handpicked premium formal, casual, and performance sports footwear curated for your lifestyle.
+          </p>
+        </div>
+        
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {collectionItems.map((item) => {
+            const product = data.products.find(p => p.id === item.productId);
+            if (!product) return null;
+            return (
+              <ProductCuratedCard key={product.id} product={product} item={item} />
+            );
+          })}
+          {!collectionItems.length && (
+            <div className="col-span-full py-16 text-center text-slate-500 font-semibold bg-white rounded-2xl border border-slate-200">
+              No curated products found. Add products to the collection handle "our-products" in the admin panel.
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CategoryCardsSection({ categories, data }: { categories: Category[]; data: BootstrapData }) {
+  const visible = categories.filter(c => c.isActive && c.type === "product");
+  if (!visible.length) return null;
+
+  const sectionSetting = data.homepageSectionSettings.find(s => s.sectionKey === "categories");
+  const sectionTitle = sectionSetting?.title || "Shop by Category";
+
+  return (
+    <section className="bg-[#f7f9fb] px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-100">
+      <div className="mx-auto max-w-7xl">
+        <h2 className="mb-12 text-center font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
+          {sectionTitle}
+        </h2>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {visible.map((category) => {
+            const categoryProducts = data.products.filter(p => p.category === category.name && p.isActive);
+            const prices = categoryProducts.map(p => p.discountPrice);
+            const minPrice = prices.length > 0 ? Math.min(...prices) : null;
+            const displayPrice = minPrice || (category.name.includes("Care") || category.name.includes("Spray") || category.name.includes("Polish") || category.name.includes("Kit") ? 149 : 999);
+
+            return (
+              <a
+                key={category.id}
+                href={`/products?category=${encodeURIComponent(category.name)}`}
+                className="group relative block aspect-square overflow-hidden rounded-2xl bg-slate-100 shadow-sm transition-all duration-500 hover:shadow-xl hover:scale-[1.02]"
+              >
+                {/* Background Image */}
+                <img
+                  src={category.image || "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=600&q=80"}
+                  alt={category.name}
+                  className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+                
+                {/* Dark Overlay */}
+                <div className="absolute inset-0 bg-black/40 transition-all duration-300 group-hover:bg-black/45" />
+
+                {/* Center Content (Category name and price) */}
+                <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center text-white">
+                  <h3 className="text-2xl font-black uppercase tracking-wider leading-tight text-white drop-shadow-sm">
+                    {category.name}
+                  </h3>
+                  <p className="mt-2 text-xs font-bold tracking-wider opacity-90 uppercase text-white drop-shadow-sm">
+                    Starting INR {displayPrice}
+                  </p>
+                </div>
+
+                {/* Bottom Left Corner Button */}
+                <div className="absolute bottom-5 left-5">
+                  <span className="inline-flex items-center justify-center bg-white px-4 py-2 text-[10px] font-black uppercase tracking-wider text-slate-900 transition-all duration-300 group-hover:bg-slate-50 shadow-sm rounded-sm">
+                    Shop Now
+                  </span>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function HomepageTilesSection({ tiles, data }: { tiles: HomepageTile[]; data: BootstrapData }) {
+  if (!tiles?.length) return null;
+  const sectionSetting = data.homepageSectionSettings.find(s => s.sectionKey === "homepage_tiles");
+  const sectionTitle = sectionSetting?.title || "Explore Our Shoe Collections";
+
+  return (
+    <section className="bg-[#f7f9fb] px-4 py-16 sm:px-6 lg:px-8 border-b border-slate-100">
+      <div className="mx-auto max-w-7xl">
+        <h2 className="mb-10 text-center font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
+          {sectionTitle}
+        </h2>
+        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+          {tiles.filter(t => t.isEnabled !== false).map((tile) => (
+            <a
+              key={tile.id}
+              href={tile.linkUrl}
+              target={tile.openInNewTab ? "_blank" : undefined}
+              rel={tile.openInNewTab ? "noopener noreferrer" : undefined}
+              className="group relative block aspect-[3/4] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-sm transition-all duration-500 hover:shadow-xl hover:scale-[1.01]"
+            >
+              <img
+                src={tile.imageUrl}
+                alt={tile.altText}
+                className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+              />
+              {/* Subtle dark overlay for contrast */}
+              <div className="absolute inset-0 bg-black/25 transition-all duration-500 group-hover:bg-black/15" />
+              
+              {/* Centered Bold rectangular label box (similar to second image but cleaner) */}
+              <div className="absolute inset-0 flex items-center justify-center p-4">
+                <div
+                  className="transform px-10 py-4 text-center text-lg font-black uppercase tracking-[0.2em] shadow-md transition-all duration-300 group-hover:scale-105"
+                  style={{
+                    backgroundColor: tile.textColorHover || "#dc2626", // Dynamic badge bg color (default to crimson red)
+                    color: tile.textColorDefault || "#FFFFFF",         // Dynamic text color
+                  }}
+                >
+                  {tile.labelText}
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function HeroSlider({ data, hero }: { data: BootstrapData; hero?: Banner }) {
   const [activeSlide, setActiveSlide] = useState(0);
   const cmsSlides = data.banners
@@ -2137,282 +2817,130 @@ function HeroSlider({ data, hero }: { data: BootstrapData; hero?: Banner }) {
     .sort((a, b) => a.displayOrder - b.displayOrder)
     .map((banner) => ({
       key: `banner-${banner.id}`,
-      eyebrow: banner.badgeText || "Premium Stone Care",
+      eyebrow: banner.badgeText || "Prepasole",
       title: banner.title,
       description: banner.subtitle,
-      imageUrl: banner.imageUrl || "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85",
-      imageEyebrow: banner.badgeText || "Gauranitai",
+      imageUrl: banner.imageUrl || "/banners/prepasole-desktop-banner.jpg",
+      mobileImageUrl: banner.mobileImageUrl || banner.imageUrl || "/banners/prepasole-mobile-banner.jpg",
+      imageEyebrow: banner.badgeText || "Prepasole",
       imageTitle: banner.title,
-      ctaText: banner.ctaText || "Book Service",
-      ctaLink: banner.ctaLink || "/contact",
+      ctaText: banner.ctaText || "",
+      ctaLink: banner.ctaLink || "",
       mode: "cms",
     }));
-  const marbleServices = data.services
-    .filter((service) => `${service.title} ${service.category}`.toLowerCase().includes("marble"))
-    .slice(0, 4);
-  const floorProducts = data.products
-    .filter((product) => `${product.name} ${product.category}`.toLowerCase().includes("floor"))
-    .slice(0, 3);
-  const marbleHero = marbleServices[0] || data.services[0];
-  const floorHero = floorProducts[0] || data.products[0];
+
   const fallbackSlides = [
     {
       key: "main",
-      eyebrow: hero?.badgeText || "Premium Stone Care",
-      title: hero?.title || "Professional Marble Polishing & Floor Cleaning Services",
-      description: hero?.subtitle || "Restore shine, remove dullness, and keep your floors fresh with expert marble polishing, floor cleaning, and stone care solutions.",
-      imageUrl: hero?.imageUrl || "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=85",
-      imageEyebrow: "Clean shine result",
-      imageTitle: "Marble and floor care that feels calm, clean and premium.",
-      ctaText: "Book Service",
-      ctaLink: "/contact",
+      eyebrow: hero?.badgeText || "Prepasole",
+      title: hero?.title || "",
+      description: hero?.subtitle || "",
+      imageUrl: hero?.imageUrl || "/banners/prepasole-desktop-banner.jpg",
+      mobileImageUrl: hero?.mobileImageUrl || "/banners/prepasole-mobile-banner.jpg",
+      imageEyebrow: "Prepasole",
+      imageTitle: "Prepared for Every Step",
+      ctaText: "",
+      ctaLink: "",
       mode: "main",
     },
-    {
-      key: "marble",
-      eyebrow: "Marble Polishing",
-      title: "Diamond marble polishing, restoration and shine finishing",
-      description: "Restore dull marble with proper inspection, deep cleaning, diamond pad polishing, crystallization guidance and finishing care for homes, offices, hotels and societies.",
-      imageUrl: marbleHero?.coverImage || data.gallery[0]?.imageUrl || "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85",
-      imageEyebrow: "Service Finish",
-      imageTitle: "Clean reflection, smoother feel and premium floor shine.",
-      ctaText: "Book Marble Polishing",
-      ctaLink: `/contact?service=${encodeURIComponent(marbleHero?.title || "Marble Polishing Service")}`,
-      mode: "marble",
-    },
-    {
-      key: "floor",
-      eyebrow: "Floor Cleaner",
-      title: "Floor cleaner products for marble, granite, tile and mosaic",
-      description: "Choose practical daily cleaning products for homes, offices, shops, societies and commercial spaces. Keep regular floors fresh, clean and easy to maintain between professional services.",
-      imageUrl: floorHero?.coverImage || data.products[0]?.coverImage || "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=1200&q=85",
-      imageEyebrow: "Daily Cleaning",
-      imageTitle: "Fresh, clean floors for everyday home and commercial use.",
-      ctaText: "View Floor Cleaners",
-      ctaLink: "/products",
-      mode: "floor",
-    },
   ];
+
   const slides = cmsSlides.length ? cmsSlides : fallbackSlides;
   const slide = slides[activeSlide] || slides[0];
-  const slideVideoId = youtubeVideoId(slide.imageUrl);
-  const slideVideoUrl = slideVideoId ? youtubeExternalUrl(slide.imageUrl) : "";
-  const slideImageUrl = slideVideoId ? youtubeThumbnail(slide.imageUrl, slide.imageUrl) : slide.imageUrl;
 
   useEffect(() => {
     if (activeSlide >= slides.length) setActiveSlide(0);
   }, [activeSlide, slides.length]);
 
   useEffect(() => {
+    if (slides.length <= 1) return;
     const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % slides.length);
     }, 6500);
     return () => window.clearInterval(timer);
   }, [slides.length]);
 
-  const previousSlide = () => setActiveSlide((current) => (current - 1 + slides.length) % slides.length);
-  const nextSlide = () => setActiveSlide((current) => (current + 1) % slides.length);
+  const slideImageUrl = slide.imageUrl;
+  const slideMobileImageUrl = slide.mobileImageUrl || slideImageUrl;
 
   return (
-    <section className="gauranitai-energy-section relative overflow-hidden bg-white px-4 py-10 sm:px-6 lg:px-8">
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(201,162,74,0.18),transparent_34%),linear-gradient(135deg,rgba(13,62,131,0.08),transparent_38%)]" />
-      <EnergySparkLayer />
-      <div className="relative z-10 mx-auto grid min-h-[calc(100vh-92px)] max-w-7xl items-center gap-10 lg:grid-cols-[1.04fr_0.96fr]">
-        <div key={slide.key} className="min-w-0">
-          <div className={`gauranitai-spark-badge mb-5 inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-semibold ${slide.key === "floor" ? "border-emerald-200 bg-emerald-50 text-emerald-700" : "border-[#c9a24a]/30 bg-[#fffaf0] text-[#805f13]"}`}>
-            {slide.key === "floor" ? <Droplets className="h-4 w-4" /> : <Sparkles className="h-4 w-4" />}
-            {slide.eyebrow}
-          </div>
-          <h1 className="max-w-4xl font-['Cinzel'] text-4xl font-semibold tracking-normal text-[#092b5c] sm:text-5xl lg:text-6xl">{slide.title}</h1>
-          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">{slide.description}</p>
+    <section className="relative w-full overflow-hidden bg-[#f4e8db] border-b border-[#e2d2c1]">
+      {/* Clickable Full-Banner Hyperlink to /products */}
+      <a href={slide.ctaLink || "/products"} className="block group cursor-pointer" aria-label="Explore Prepasole Products Collection">
+        {/* Background Banner Images: 16:9 Desktop (1920x1080) & 9:16 Mobile (1080x1920) - 100% Uncropped */}
+        <img
+          src={slideImageUrl}
+          alt={slide.title || "Prepasole - Prepared For Every Step"}
+          className="w-full h-auto hidden sm:block z-0 select-none pointer-events-none transition-transform duration-700 group-hover:scale-[1.008]"
+        />
+        <img
+          src={slideMobileImageUrl}
+          alt={slide.title || "Prepasole - Prepared For Every Step"}
+          className="w-full h-auto block sm:hidden z-0 select-none pointer-events-none transition-transform duration-700 group-hover:scale-[1.008]"
+        />
+      </a>
 
-          {slide.mode === "cms" && (
-            <>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <PrimaryButton href={slide.ctaLink}>
-                  {slide.ctaText} <ArrowRight className="h-4 w-4" />
-                </PrimaryButton>
-                <a href="/products" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-800">
-                  View Products
-                </a>
-                <a href={whatsappLink(data.settings)} className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-700">
-                  <MessageCircle className="h-4 w-4" /> WhatsApp Now
-                </a>
-                <a href={phoneLink(data.settings)} className="inline-flex items-center gap-2 rounded-full border border-[#c9a24a]/30 bg-[#fffaf0] px-5 py-3 text-sm font-bold text-[#805f13]">
-                  <Phone className="h-4 w-4" /> Call Now
-                </a>
-              </div>
-              <div className="mt-10 grid max-w-2xl grid-cols-3 gap-3">
-                {[
-                  ["Homes", Home],
-                  ["Offices", Building2],
-                  ["Hotels", Gem],
-                ].map(([label, Icon]) => (
-                  <div key={label as string} className="rounded-xl border border-slate-200 bg-white/80 p-4 text-center shadow-sm">
-                    <Icon className="mx-auto mb-2 h-5 w-5 text-[#c9a24a]" />
-                    <p className="text-sm font-bold text-slate-700">{label as string}</p>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-
-          {slide.mode === "main" && (
-            <>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <PrimaryButton href="/contact">
-                  Book Service <ArrowRight className="h-4 w-4" />
-                </PrimaryButton>
-                <a href="/products" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-800">
-                  View Products
-                </a>
-                <a href={whatsappLink(data.settings)} className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-5 py-3 text-sm font-bold text-emerald-700">
-                  <MessageCircle className="h-4 w-4" /> WhatsApp Now
-                </a>
-                <a href={phoneLink(data.settings)} className="inline-flex items-center gap-2 rounded-full border border-[#c9a24a]/30 bg-[#fffaf0] px-5 py-3 text-sm font-bold text-[#805f13]">
-                  <Phone className="h-4 w-4" /> Call Now
-                </a>
-              </div>
-              <div className="mt-10 grid max-w-2xl grid-cols-3 gap-3">
-                {[
-                  ["Homes", Home],
-                  ["Offices", Building2],
-                  ["Hotels", Gem],
-                ].map(([label, Icon]) => (
-                  <div key={label as string} className="rounded-xl border border-slate-200 bg-white/80 p-4 text-center shadow-sm">
-                    <Icon className="mx-auto mb-2 h-5 w-5 text-[#c9a24a]" />
-                    <p className="text-sm font-bold text-slate-700">{label as string}</p>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-
-          {slide.mode === "marble" && (
-            <>
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                {["Diamond polishing finish", "Italian marble care", "Dullness and stain improvement", "Residential and commercial floors"].map((item) => (
-                  <div key={item} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#fbfcfe] p-4">
-                    <Sparkles className="h-5 w-5 flex-none text-[#c9a24a]" />
-                    <span className="text-sm font-bold text-slate-700">{item}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <PrimaryButton href={`/contact?service=${encodeURIComponent(marbleHero?.title || "Marble Polishing Service")}`}>
-                  Book Marble Polishing <ArrowRight className="h-4 w-4" />
-                </PrimaryButton>
-                <a href="/services" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#0d3e83]">
-                  View Services
-                </a>
-              </div>
-              <div className="mt-8 flex flex-wrap gap-2">
-                {marbleServices.map((service) => (
-                  <a key={service.id} href={`/services/${service.slug}`} className="rounded-full bg-[#f7f9fb] px-4 py-2 text-xs font-bold text-slate-700">
-                    {service.title}
-                  </a>
-                ))}
-              </div>
-            </>
-          )}
-
-          {slide.mode === "floor" && (
-            <>
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                {["1L and 5L floor cleaner packs", "Suitable for daily mopping", "For marble, granite, tiles and mosaic", "Useful for homes and high-traffic spaces"].map((item) => (
-                  <div key={item} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
-                    <Droplets className="h-5 w-5 flex-none text-emerald-600" />
-                    <span className="text-sm font-bold text-slate-700">{item}</span>
-                  </div>
-                ))}
-              </div>
-              <div className="mt-7 flex flex-wrap gap-3">
-                <PrimaryButton href="/products">
-                  View Floor Cleaners <ArrowRight className="h-4 w-4" />
-                </PrimaryButton>
-                {floorHero && (
-                  <button type="button" onClick={() => addToCart(floorHero.id)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#0d3e83]">
-                    <ShoppingCart className="h-4 w-4" /> Add 1L Cleaner
-                  </button>
-                )}
-              </div>
-              <div className="mt-8 grid gap-3 sm:grid-cols-3">
-                {floorProducts.map((product) => (
-                  <a key={product.id} href={`/products/${product.slug}`} className="rounded-2xl border border-slate-200 bg-white p-4">
-                    <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{product.sku}</p>
-                    <p className="mt-2 text-sm font-black text-slate-900">{product.name}</p>
-                    <p className="mt-2 text-sm font-black text-[#0d3e83]">{money(product.discountPrice)}</p>
-                  </a>
-                ))}
-              </div>
-            </>
-          )}
-
-          <div className="mt-10 flex items-center gap-3">
-            <button type="button" onClick={previousSlide} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0d3e83] shadow-sm" aria-label="Previous slide">
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <div className="flex gap-2">
-              {slides.map((item, index) => (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => setActiveSlide(index)}
-                  className={`h-2.5 rounded-full transition-all ${activeSlide === index ? "w-9 bg-[#0d3e83]" : "w-2.5 bg-slate-300"}`}
-                  aria-label={`Show ${item.eyebrow} slide`}
-                />
-              ))}
-            </div>
-            <button type="button" onClick={nextSlide} className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-[#0d3e83] shadow-sm" aria-label="Next slide">
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-
-        <div className="relative z-10">
-          <div className="gauranitai-energy-card overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-2xl shadow-blue-950/10">
-            <div
-              key={`${slide.key}-image`}
-              className="gauranitai-image-shine relative aspect-[4/5] overflow-hidden bg-cover bg-center"
-              style={{ backgroundImage: `url(${slideImageUrl})` }}
-            >
-              <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#092b5c]/82 via-black/18 to-black/15" />
-              {slideVideoUrl ? (
-                <a
-                  href={slideVideoUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="absolute inset-0 z-20 flex items-center justify-center"
-                  aria-label={`Play ${slide.imageTitle}`}
-                >
-                  <span className="inline-flex items-center gap-2 rounded-full bg-white/92 px-4 py-3 text-sm font-black text-[#0d3e83] shadow-xl backdrop-blur">
-                    <Play className="h-5 w-5 fill-[#0d3e83]" /> Play Video
-                  </span>
-                </a>
-              ) : null}
-              <div className="pointer-events-none absolute bottom-0 left-0 right-0 z-30 p-4 text-white sm:p-6">
-                <div className="rounded-[1.35rem] bg-black/60 p-3 shadow-2xl backdrop-blur-[2px] sm:p-4">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f4d883] sm:text-sm sm:tracking-[0.18em]">{slide.imageEyebrow}</p>
-                  <h2 className="mt-1.5 font-['Cormorant_Garamond'] text-2xl font-semibold leading-tight tracking-normal text-white sm:mt-2 sm:text-4xl">{slide.imageTitle}</h2>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* Sparkles / ambient overlay */}
+      <div className="absolute inset-0 z-10 opacity-30 pointer-events-none">
+        <EnergySparkLayer />
       </div>
+
+      {/* Interactive Overlay CTAs IF text present */}
+      {(slide.title || slide.description || slide.ctaText) && (
+        <div className="absolute inset-0 z-20 flex items-center">
+          <div className="mx-auto max-w-7xl w-full px-4 sm:px-6 lg:px-8">
+            <div className="max-w-xl text-white">
+              {slide.title && (
+                <h1 className="font-['Cinzel'] text-3xl sm:text-5xl lg:text-6xl font-bold tracking-normal leading-tight [text-shadow:0_2px_10px_rgba(0,0,0,0.6)]">
+                  {slide.title}
+                </h1>
+              )}
+              {slide.description && (
+                <p className="mt-4 text-sm sm:text-lg leading-relaxed text-slate-100 font-medium max-w-xl [text-shadow:0_1px_5px_rgba(0,0,0,0.5)]">
+                  {slide.description}
+                </p>
+              )}
+              {slide.ctaText && (
+                <div className="mt-6">
+                  <PrimaryButton href={slide.ctaLink}>
+                    {slide.ctaText} <ArrowRight className="h-4 w-4" />
+                  </PrimaryButton>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Navigation Indicators if multiple slides */}
+      {slides.length > 1 && (
+        <div className="absolute bottom-6 left-0 right-0 z-30 flex items-center justify-center px-4">
+          <div className="flex gap-2 bg-black/40 backdrop-blur-md px-3.5 py-2 rounded-full border border-white/10">
+            {slides.map((item, index) => (
+              <button
+                key={item.key}
+                type="button"
+                onClick={() => setActiveSlide(index)}
+                className={`h-2 rounded-full transition-all ${activeSlide === index ? "w-6 bg-[#f4d883]" : "w-2 bg-white/40 hover:bg-white/70"}`}
+                aria-label={`Show slide ${index + 1}`}
+              />
+            ))}
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 
 function DualFocusSections({ data }: { data: BootstrapData }) {
-  const marbleServices = data.services
-    .filter((service) => `${service.title} ${service.category}`.toLowerCase().includes("marble"))
+  const shoeServices = data.services
+    .filter((service) => `${service.title} ${service.category}`.toLowerCase().includes("cleaning") || `${service.title} ${service.category}`.toLowerCase().includes("suede") || `${service.title} ${service.category}`.toLowerCase().includes("conditioning"))
     .slice(0, 4);
-  const floorProducts = data.products
-    .filter((product) => `${product.name} ${product.category}`.toLowerCase().includes("floor"))
+  const shoeProducts = data.products
+    .filter((product) => `${product.name} ${product.category}`.toLowerCase().includes("cleaner") || `${product.name} ${product.category}`.toLowerCase().includes("polish"))
     .slice(0, 3);
-  const marbleHero = marbleServices[0] || data.services[0];
-  const floorHero = floorProducts[0] || data.products[0];
+  const shoeHero = shoeServices[0] || data.services[0];
+  const productHero = shoeProducts[0] || data.products[0];
 
   return (
     <>
@@ -2420,16 +2948,16 @@ function DualFocusSections({ data }: { data: BootstrapData }) {
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
           <div className="order-2 lg:order-1">
             <p className="inline-flex rounded-full border border-[#c9a24a]/25 bg-[#fffaf0] px-4 py-2 text-sm font-bold uppercase tracking-[0.16em] text-[#805f13]">
-              Marble Polishing
+              Shoe Restoration & Polishing
             </p>
             <h2 className="mt-5 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-5xl">
-              Diamond marble polishing, restoration and shine finishing
+              Premium shoe cleaning, polish and color restoration
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">
-              Restore dull marble with proper inspection, deep cleaning, diamond pad polishing, crystallization guidance and finishing care for homes, offices, hotels and societies.
+              Restore leather dress shoes, groom suede or nubuck, and clean premium active sneakers with professional hand care and quality conditioning.
             </p>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              {["Diamond polishing finish", "Italian marble care", "Dullness and stain improvement", "Residential and commercial floors"].map((item) => (
+              {["Premium shine finish", "Leather conditioning care", "Stain and scuff removal", "Active and formal footwear"].map((item) => (
                 <div key={item} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-[#fbfcfe] p-4">
                   <Sparkles className="h-5 w-5 flex-none text-[#c9a24a]" />
                   <span className="text-sm font-bold text-slate-700">{item}</span>
@@ -2437,15 +2965,15 @@ function DualFocusSections({ data }: { data: BootstrapData }) {
               ))}
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
-              <PrimaryButton href={`/contact?service=${encodeURIComponent(marbleHero?.title || "Marble Polishing Service")}`}>
-                Book Marble Polishing <ArrowRight className="h-4 w-4" />
+              <PrimaryButton href={`/contact?service=${encodeURIComponent(shoeHero?.title || "Shoe Cleaning & Polishing")}`}>
+                Book Shoe Care <ArrowRight className="h-4 w-4" />
               </PrimaryButton>
               <a href="/services" className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#0d3e83]">
                 View Services
               </a>
             </div>
             <div className="mt-8 flex flex-wrap gap-2">
-              {marbleServices.map((service) => (
+              {shoeServices.map((service) => (
                 <a key={service.id} href={`/services/${service.slug}`} className="rounded-full bg-[#f7f9fb] px-4 py-2 text-xs font-bold text-slate-700">
                   {service.title}
                 </a>
@@ -2453,11 +2981,11 @@ function DualFocusSections({ data }: { data: BootstrapData }) {
             </div>
           </div>
           <div className="order-1 overflow-hidden rounded-[2rem] border border-slate-200 bg-[#f7f9fb] shadow-xl shadow-blue-950/5 lg:order-2">
-            <div className="relative aspect-[5/4] bg-cover bg-center" style={{ backgroundImage: `url(${marbleHero?.coverImage || data.gallery[0]?.imageUrl || "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85"})` }}>
+            <div className="relative aspect-[5/4] bg-cover bg-center" style={{ backgroundImage: `url(${shoeHero?.coverImage || data.gallery[0]?.imageUrl || "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=1200&q=85"})` }}>
               <div className="absolute inset-0 bg-gradient-to-t from-[#092b5c]/75 via-transparent to-white/5" />
               <div className="absolute bottom-0 left-0 right-0 p-4 text-white sm:p-6">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#f4d883] sm:text-xs sm:tracking-[0.18em]">Service Finish</p>
-                <h3 className="mt-1.5 font-['Cormorant_Garamond'] text-2xl font-semibold leading-tight tracking-normal sm:mt-2 sm:text-4xl">Clean reflection, smoother feel and premium floor shine.</h3>
+                <h3 className="mt-1.5 font-['Cormorant_Garamond'] text-2xl font-semibold leading-tight tracking-normal sm:mt-2 sm:text-4xl">Clean shine, conditioned leather and restored color.</h3>
               </div>
             </div>
           </div>
@@ -2467,26 +2995,26 @@ function DualFocusSections({ data }: { data: BootstrapData }) {
       <section className="bg-[#f7f9fb] px-4 py-20 sm:px-6 lg:px-8">
         <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div className="overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl shadow-blue-950/5">
-            <div className="relative aspect-[5/4] bg-cover bg-center" style={{ backgroundImage: `url(${floorHero?.coverImage || data.products[0]?.coverImage || "https://images.unsplash.com/photo-1585421514738-01798e348b17?auto=format&fit=crop&w=1200&q=85"})` }}>
+            <div className="relative aspect-[5/4] bg-cover bg-center" style={{ backgroundImage: `url(${productHero?.coverImage || data.products[0]?.coverImage || "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1200&q=85"})` }}>
               <div className="absolute inset-0 bg-gradient-to-t from-[#092b5c]/70 via-transparent to-white/10" />
               <div className="absolute bottom-0 left-0 right-0 p-4 text-white sm:p-6">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#f4d883] sm:text-xs sm:tracking-[0.18em]">Daily Cleaning</p>
-                <h3 className="mt-1.5 font-['Cormorant_Garamond'] text-2xl font-semibold leading-tight tracking-normal sm:mt-2 sm:text-4xl">Fresh, clean floors for everyday home and commercial use.</h3>
+                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#f4d883] sm:text-xs sm:tracking-[0.18em]">Daily Shoe Care</p>
+                <h3 className="mt-1.5 font-['Cormorant_Garamond'] text-2xl font-semibold leading-tight tracking-normal sm:mt-2 sm:text-4xl">Fresh, clean footwear for everyday premium wear.</h3>
               </div>
             </div>
           </div>
           <div>
             <p className="inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-sm font-bold uppercase tracking-[0.16em] text-emerald-700">
-              Floor Cleaner
+              Shoe Cleaner
             </p>
             <h2 className="mt-5 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-5xl">
-              Floor cleaner products for marble, granite, tile and mosaic
+              Professional shoe care products for home maintenance
             </h2>
             <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">
-              Choose practical daily cleaning products for homes, offices, shops, societies and commercial spaces. Keep regular floors fresh, clean and easy to maintain between professional services.
+              Choose practical daily shoe care products for sneakers, dress shoes, and boots. Keep uppers fresh, clean, and fully protected from weather and road stains.
             </p>
             <div className="mt-7 grid gap-3 sm:grid-cols-2">
-              {["1L and 5L floor cleaner packs", "Suitable for daily mopping", "For marble, granite, tiles and mosaic", "Useful for homes and high-traffic spaces"].map((item) => (
+              {["Foaming cleaner spray", "Suitable for all materials", "Carnauba wax polish", "Useful for sneakers, suede & leather"].map((item) => (
                 <div key={item} className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4">
                   <Droplets className="h-5 w-5 flex-none text-emerald-600" />
                   <span className="text-sm font-bold text-slate-700">{item}</span>
@@ -2495,16 +3023,16 @@ function DualFocusSections({ data }: { data: BootstrapData }) {
             </div>
             <div className="mt-7 flex flex-wrap gap-3">
               <PrimaryButton href="/products">
-                View Floor Cleaners <ArrowRight className="h-4 w-4" />
+                View Shoe Cleaners <ArrowRight className="h-4 w-4" />
               </PrimaryButton>
-              {floorHero && (
-                <button type="button" onClick={() => addToCart(floorHero.id)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#0d3e83]">
-                  <ShoppingCart className="h-4 w-4" /> Add 1L Cleaner
+              {productHero && (
+                <button type="button" onClick={() => addToCart(productHero.id)} className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-[#0d3e83]">
+                  <ShoppingCart className="h-4 w-4" /> Add Cleaner
                 </button>
               )}
             </div>
             <div className="mt-8 grid gap-3 sm:grid-cols-3">
-              {floorProducts.map((product) => (
+              {shoeProducts.map((product) => (
                 <a key={product.id} href={`/products/${product.slug}`} className="rounded-2xl border border-slate-200 bg-white p-4">
                   <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{product.sku}</p>
                   <p className="mt-2 text-sm font-black text-slate-900">{product.name}</p>
@@ -2519,21 +3047,22 @@ function DualFocusSections({ data }: { data: BootstrapData }) {
   );
 }
 
-function WhyChooseSection() {
+function WhyChooseSection({ data }: { data?: BootstrapData }) {
+  const setting = data?.homepageSectionSettings?.find(s => s.sectionKey === "why_choose");
   return (
     <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-2">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">Why Choose Us</p>
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">{setting?.title || "Why Choose Us"}</p>
           <h2 className="mt-3 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
             Service-focused work with clean, trustworthy execution
           </h2>
           <div className="mt-8 grid gap-4 sm:grid-cols-2">
             {[
               ["Trained team", BadgeCheck],
-              ["Marble-safe methods", ShieldCheck],
+              ["Shoe-safe methods", ShieldCheck],
               ["Premium finish", Sparkles],
-              ["Clean product guidance", Leaf],
+              ["Expert care guidance", Leaf],
             ].map(([label, Icon]) => (
               <div key={label as string} className="rounded-2xl border border-slate-200 bg-[#fbfcfe] p-5">
                 <Icon className="mb-4 h-6 w-6 text-[#c9a24a]" />
@@ -2547,12 +3076,12 @@ function WhyChooseSection() {
           <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#f4d883]">Before & After</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2">
             <div className="overflow-hidden rounded-2xl bg-slate-800">
-              <div className="aspect-[4/5] bg-[url('https://images.unsplash.com/photo-1600566753151-384129cf4e3e?auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-75 grayscale" />
-              <p className="p-4 text-sm font-bold text-slate-200">Before: dull surface</p>
+              <div className="aspect-[4/5] bg-[url('https://images.unsplash.com/photo-1608256246200-53e635b5b65f?auto=format&fit=crop&w=800&q=80')] bg-cover bg-center opacity-75 grayscale" />
+              <p className="p-4 text-sm font-bold text-slate-200">Before: dirty & faded</p>
             </div>
             <div className="overflow-hidden rounded-2xl bg-white">
-              <div className="aspect-[4/5] bg-[url('https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80')] bg-cover bg-center" />
-              <p className="p-4 text-sm font-bold text-[#092b5c]">After: clean shine</p>
+              <div className="aspect-[4/5] bg-[url('https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=800&q=80')] bg-cover bg-center" />
+              <p className="p-4 text-sm font-bold text-[#092b5c]">After: polished & restored</p>
             </div>
           </div>
         </div>
@@ -2561,12 +3090,14 @@ function WhyChooseSection() {
   );
 }
 
-function ProcessSection() {
-  const steps = ["Floor inspection", "Area protection", "Deep cleaning", "Polishing treatment", "Shine finishing", "Care guidance"];
+function ProcessSection({ data }: { data?: BootstrapData }) {
+  const steps = ["Shoe inspection", "Material check", "Deep cleaning", "Polishing treatment", "Shine finishing", "Care guidance"];
+  const setting = data?.homepageSectionSettings?.find(s => s.sectionKey === "process");
+  const sectionTitle = setting?.title || "Simple steps from inspection to maintenance guidance";
   return (
     <section className="bg-[#f7f9fb] px-4 py-20 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading eyebrow="Our Process" title="Simple steps from inspection to maintenance guidance" />
+        <SectionHeading eyebrow="Our Process" title={sectionTitle} />
         <div className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">
           {steps.map((step, index) => (
             <div key={step} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -2581,21 +3112,40 @@ function ProcessSection() {
 }
 
 function Testimonials({ testimonials }: { testimonials: Testimonial[] }) {
-  const testimonial = testimonials[0];
+  const visible = testimonials.filter((t) => t.isActive);
+  if (!visible.length) return null;
+  const marqueeItems = [...visible, ...visible, ...visible];
+
   return (
-    <div>
+    <div className="overflow-hidden">
       <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">Testimonials</p>
       <h2 className="mt-3 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
-        Trusted by homes and commercial spaces
+        Trusted by shoe owners and sneakerheads
       </h2>
-      <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
-        <div className="mb-4 flex gap-1 text-[#c9a24a]">
-          {[1, 2, 3, 4, 5].map((item) => (
-            <Star key={item} className="h-5 w-5 fill-current" />
+      <div className="relative mt-8 w-full overflow-hidden pause-on-hover">
+        <div className="flex w-max animate-marquee gap-5 py-4">
+          {marqueeItems.map((testimonial, index) => (
+            <div key={`${testimonial.id}-${index}`} className="w-[320px] flex-shrink-0 rounded-2xl bg-white p-6 shadow-sm border border-slate-100 transition-all hover:shadow-md">
+              <div className="mb-4 flex gap-1 text-[#c9a24a]">
+                {[1, 2, 3, 4, 5].map((item) => (
+                  <Star key={item} className="h-5 w-5 fill-current" />
+                ))}
+              </div>
+              <p className="text-lg leading-8 text-slate-700">{testimonial?.review || testimonial?.quoteText || "Prepasole helped us clean and restore our shoes with professional service."}</p>
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <div>
+                  <p className="font-bold text-[#092b5c]">{testimonial?.customerName || testimonial?.name || "Customer"}</p>
+                  <p className="text-xs text-slate-400">{testimonial?.location || "Mumbai"}</p>
+                </div>
+                {testimonial?.serviceUsed && (
+                  <span className="rounded bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-600">
+                    {testimonial.serviceUsed}
+                  </span>
+                )}
+              </div>
+            </div>
           ))}
         </div>
-        <p className="text-lg leading-8 text-slate-700">{testimonial?.review || "Gauranitai helped us restore a clean floor shine with professional service."}</p>
-        <p className="mt-5 font-bold text-[#092b5c]">{testimonial?.customerName || "Customer"}</p>
       </div>
     </div>
   );
@@ -2624,9 +3174,9 @@ function SiteFooter({ data }: { data: BootstrapData }) {
     <footer className="bg-[#092b5c] px-4 pb-32 pt-12 text-white sm:px-6 lg:px-8 lg:pb-12">
       <div className="mx-auto grid max-w-7xl gap-8 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_0.9fr_0.9fr_1fr]">
         <div>
-          <img src={logoImage} alt="Gauranitai logo" className="mb-4 h-14 w-14 rounded-full bg-white object-contain" />
+          <img src={logoImage} alt="Prepasole logo" className="mb-4 h-14 w-14 rounded-full bg-white object-contain" />
           <h2 className="font-['Cinzel'] text-2xl font-semibold tracking-normal text-white">{data.settings.brandName}</h2>
-          <p className="mt-3 max-w-sm text-sm leading-7 text-slate-200">{data.settings.tagline}</p>
+          <p className="mt-3 max-w-sm text-sm leading-7 text-slate-200">{data.settings.tagline || "Premium Handcrafted Shoes & Custom Footwear"}</p>
         </div>
         <div>
           <p className="mb-4 font-bold text-[#f4d883]">Quick Links</p>
@@ -2651,7 +3201,7 @@ function SiteFooter({ data }: { data: BootstrapData }) {
         <div>
           <p className="mb-4 font-bold text-[#f4d883]">Products</p>
           <div className="grid gap-2 text-sm text-slate-200">
-            {data.products.slice(0, 4).map((product) => (
+            {data.products.filter((p) => p.id >= 7).slice(0, 4).map((product) => (
               <a key={product.id} href={`/products/${product.slug}`} className="hover:text-white">
                 {product.name}
               </a>
@@ -2674,8 +3224,8 @@ function SiteFooter({ data }: { data: BootstrapData }) {
         </div>
       </div>
       <div className="mx-auto mt-10 flex max-w-7xl flex-col gap-3 break-words border-t border-white/10 pt-6 text-sm text-slate-300 [overflow-wrap:anywhere] md:flex-row md:items-center md:justify-between">
-        <span>Copyright Gauranitai. All rights reserved.</span>
-        <span className="text-slate-400">Professional marble polishing, floor cleaning, and Lizonex cleaner products.</span>
+        <span>Copyright Prepasole. All rights reserved.</span>
+        <span className="text-slate-400">Luxury handcrafted shoes, custom branding, and premium footwear — made for every step.</span>
       </div>
     </footer>
   );
@@ -2687,9 +3237,24 @@ function FloatingActions({ settings }: { settings: SiteSettings }) {
   return (
     <>
       {showDesktopWhatsapp && (
-        <a href={whatsappLink(settings)} className="gauranitai-soft-pulse fixed bottom-6 right-4 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-2xl shadow-emerald-950/25 lg:flex" aria-label="WhatsApp Gauranitai">
-          <MessageCircle className="h-6 w-6" />
-        </a>
+        <>
+          {/* WhatsApp Floating Action (Feature 10) */}
+          <a 
+            href={whatsappLink(settings)} 
+            className="prepasole-soft-pulse fixed bottom-24 right-6 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-emerald-600 text-white shadow-2xl shadow-emerald-950/25 lg:flex hover:scale-110 transition-transform" 
+            aria-label="WhatsApp Prepasole"
+          >
+            <MessageCircle className="h-6 w-6" />
+          </a>
+          {/* Call Floating Action (Feature 10) */}
+          <a 
+            href={phoneLink(settings)} 
+            className="fixed bottom-40 right-6 z-50 hidden h-14 w-14 items-center justify-center rounded-full bg-amber-600 text-white shadow-2xl shadow-amber-950/25 lg:flex hover:scale-110 transition-transform animate-bounce" 
+            aria-label="Call Prepasole"
+          >
+            <Phone className="h-5 w-5" />
+          </a>
+        </>
       )}
       <div className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-2 border-t border-slate-200 bg-white p-2 lg:hidden">
         <a href={phoneLink(settings)} className="flex items-center justify-center gap-2 rounded-full bg-[#0d3e83] px-4 py-3 text-sm font-bold text-white">
@@ -2717,17 +3282,17 @@ function PageShell({ data, children }: { data: BootstrapData; children: React.Re
 
 function PageHero({ eyebrow, title, subtitle, imageUrl }: { eyebrow: string; title: string; subtitle: string; imageUrl?: string }) {
   return (
-    <section className="gauranitai-energy-section relative overflow-hidden bg-white px-4 py-14 sm:px-6 lg:px-8">
+    <section className="prepasole-energy-section relative overflow-hidden bg-white px-4 py-14 sm:px-6 lg:px-8">
       <EnergySparkLayer />
       <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="gauranitai-spark-badge inline-flex rounded-full border border-[#c9a24a]/25 bg-[#fffaf0] px-4 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[#805f13]">{eyebrow}</p>
+          <p className="prepasole-spark-badge inline-flex rounded-full border border-[#c9a24a]/25 bg-[#fffaf0] px-4 py-2 text-sm font-bold uppercase tracking-[0.18em] text-[#805f13]">{eyebrow}</p>
           <h1 className="mt-3 font-['Cinzel'] text-4xl font-semibold tracking-normal text-[#092b5c] sm:text-5xl">{title}</h1>
           <p className="mt-5 max-w-2xl text-base leading-8 text-slate-600">{subtitle}</p>
         </div>
-        <div className="gauranitai-energy-card overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-blue-950/5">
+        <div className="prepasole-energy-card overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xl shadow-blue-950/5">
           <div
-            className="gauranitai-image-shine aspect-[16/9] bg-cover bg-center"
+            className="prepasole-image-shine aspect-[16/9] bg-cover bg-center"
             style={{ backgroundImage: `url(${imageUrl || "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=85"})` }}
           />
         </div>
@@ -2736,51 +3301,483 @@ function PageHero({ eyebrow, title, subtitle, imageUrl }: { eyebrow: string; tit
   );
 }
 
-function AboutPage({ data }: { data: BootstrapData }) {
+function FloatingAboutParticles() {
+  return null;
+}
+
+function CustomizationShowcase() {
+  const [activeTab, setActiveTab] = useState(0);
+
+  const customOptions = [
+    {
+      title: "Classic White & Navy Edition",
+      category: "Handcrafted Leather Sneaker",
+      price: "Rs. 1,999",
+      image: "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1200&q=85",
+      badge: "Full Grain Leather",
+      features: ["Custom monogram embossing", "Breathable memory foam insole", "Hand-stitched cupsole"]
+    },
+    {
+      title: "Chukka Suede Heritage",
+      category: "Genuine Soft Suede Boot",
+      price: "Rs. 2,499",
+      image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1200&q=85",
+      badge: "Water-Resistant Suede",
+      features: ["Custom lace & eyelet finish", "Natural crepe rubber sole", "Personalized leather lining"]
+    },
+    {
+      title: "Royal Oxford Formal",
+      category: "Master Polish Formal Dress Shoe",
+      price: "Rs. 2,999",
+      image: "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=1200&q=85",
+      badge: "Hand-Burnished Calfskin",
+      features: ["Bespoke patina finish", "Genuine leather outsole", "Custom initials stamping"]
+    }
+  ];
+
+  const current = customOptions[activeTab];
+
   return (
-    <PageShell data={data}>
-      <main>
-        <PageHero
-          eyebrow="About Gauranitai"
-          title="Professional floor cleaning and stone care with a calm premium finish"
-          subtitle="Gauranitai provides marble polishing, floor cleaning, stone care, and cleaning product solutions for homes, offices, societies, hotels, shops, and commercial spaces."
-          imageUrl={data.banners[0]?.imageUrl}
-        />
-        <section className="px-4 py-16 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-3">
-            {[
-              ["Mission", "Restore shine, improve cleanliness, and protect the beauty of floors with proper methods and quality products."],
-              ["Vision", "Build a trusted cleaning and polishing brand for residential and commercial spaces."],
-              ["Service Quality", "Use trained handling, floor-safe care, clear communication, and practical maintenance guidance."],
-            ].map(([title, copy]) => (
-              <article key={title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#c9a24a]">{title}</p>
-                <p className="mt-4 text-sm leading-7 text-slate-600">{copy}</p>
-              </article>
+    <div className="mx-auto max-w-5xl">
+      {/* Customization Variant Tabs */}
+      <div className="flex flex-wrap items-center justify-center gap-3 mb-10">
+        {customOptions.map((opt, idx) => (
+          <button
+            key={idx}
+            type="button"
+            onClick={() => setActiveTab(idx)}
+            className={`rounded-full px-6 py-3 text-xs font-bold transition-all cursor-pointer ${
+              activeTab === idx
+                ? "bg-[#0e2a5a] text-[#c89b3c] shadow-lg scale-105"
+                : "bg-white border border-slate-200 text-slate-700 hover:border-[#c89b3c]"
+            }`}
+          >
+            {opt.title}
+          </button>
+        ))}
+      </div>
+
+      {/* Main Preview Card */}
+      <div className="grid gap-8 lg:grid-cols-12 items-center rounded-[2.5rem] border-2 border-slate-200 bg-white p-6 sm:p-10 shadow-xl shadow-blue-950/5">
+        <div className="lg:col-span-6 overflow-hidden rounded-2xl relative aspect-square">
+          <img 
+            src={current.image} 
+            alt={current.title}
+            className="h-full w-full object-cover transition-all duration-700 hover:scale-105"
+          />
+          <span className="absolute top-4 left-4 rounded-full bg-[#0e2a5a] px-3.5 py-1 text-xs font-black uppercase tracking-wider text-[#c89b3c]">
+            {current.badge}
+          </span>
+        </div>
+
+        <div className="lg:col-span-6 space-y-6">
+          <div>
+            <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">{current.category}</span>
+            <h3 className="mt-1 font-['Cinzel'] text-3xl font-bold text-[#0e2a5a]">{current.title}</h3>
+            <p className="mt-2 text-2xl font-bold text-[#c89b3c]">{current.price}</p>
+          </div>
+
+          <div className="space-y-3 pt-2">
+            <p className="text-xs font-black uppercase tracking-wider text-slate-500">Customization Specifications:</p>
+            {current.features.map((feat, i) => (
+              <div key={i} className="flex items-center gap-3 text-sm font-medium text-slate-700">
+                <CheckCircle2 className="h-4 w-4 text-[#c89b3c] flex-none" />
+                <span>{feat}</span>
+              </div>
             ))}
           </div>
+
+          <div className="pt-4">
+            <a
+              href="/products"
+              className="inline-flex items-center gap-2 rounded-full bg-[#c89b3c] hover:bg-[#b58a32] px-8 py-4 text-sm font-bold text-slate-950 shadow-lg transition-all hover:scale-105 cursor-pointer"
+            >
+              <span>Start Customizing</span>
+              <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function AboutPageFaqAccordion() {
+  const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  const faqs = [
+    {
+      q: "What sizes do you offer?",
+      a: "We offer sizes UK 5–12 across most styles, with a detailed size guide on every product page."
+    },
+    {
+      q: "Can I customize my shoes?",
+      a: "Yes — select from our range of colours, materials, and branding options at checkout."
+    },
+    {
+      q: "What's your delivery time?",
+      a: "Orders are dispatched within 48 hours and delivered in 3–7 business days depending on location."
+    },
+    {
+      q: "What's your return policy?",
+      a: "7-day easy returns on unused shoes in original packaging."
+    },
+    {
+      q: "Are your shoes true to size?",
+      a: "Yes, all our shoes are true to size — check our size guide if you're between sizes."
+    }
+  ];
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      {faqs.map((faq, idx) => {
+        const isOpen = openIndex === idx;
+        return (
+          <div 
+            key={idx}
+            className="rounded-2xl border border-slate-200 bg-white overflow-hidden transition-all duration-300 shadow-sm hover:border-[#c89b3c]/50"
+          >
+            <button
+              type="button"
+              onClick={() => setOpenIndex(isOpen ? null : idx)}
+              className="flex w-full items-center justify-between p-6 text-left font-bold text-[#0e2a5a] text-base hover:bg-[#f5f0e8]/30 transition-colors"
+            >
+              <span>{faq.q}</span>
+              <ChevronDown className={`h-5 w-5 text-[#c89b3c] transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`} />
+            </button>
+            {isOpen && (
+              <div className="border-t border-slate-100 px-6 py-5 text-sm leading-relaxed text-slate-600 bg-[#fffdf8]/60">
+                {faq.a}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function AboutPage({ data }: { data: BootstrapData }) {
+  const [isPlayingVideo, setIsPlayingVideo] = useState(false);
+
+  return (
+    <PageShell data={data}>
+      <main className="bg-[#FFFDF8] text-slate-800">
+        
+        {/* SECTION 1: HERO VIDEO SECTION */}
+        <section className="relative overflow-hidden px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-200/50">
+          <FloatingAboutParticles />
+          <div className="relative z-10 mx-auto max-w-7xl">
+            <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+              
+              {/* Left Text */}
+              <div className="lg:col-span-5">
+                <span className="inline-flex rounded-full bg-[#f5f0e8] border border-[#c89b3c]/30 px-4 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-[#c89b3c] shadow-xs">
+                  ABOUT PREPASOLE
+                </span>
+
+                <h1 className="mt-4 font-['Cinzel'] text-4xl font-bold tracking-tight text-[#0e2a5a] sm:text-5xl sm:leading-tight">
+                  More Than Shoes.<br />
+                  <span className="text-[#c89b3c]">Feel Comfort.</span><br />
+                  Walk With Confidence.
+                </h1>
+
+                <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600">
+                  <p className="font-semibold text-[#0e2a5a]">
+                    At Prepasole, we don't simply clean footwear.
+                  </p>
+                  <p>
+                    We restore comfort.<br />
+                    We refresh confidence.<br />
+                    We protect every step.
+                  </p>
+                  <p className="italic text-slate-500 border-l-2 border-[#c89b3c] pl-4 py-1">
+                    Every shoe carries memories—your first interview, your weekend trips, your daily hustle, your celebrations.
+                  </p>
+                  <p className="font-medium text-[#0e2a5a]">
+                    We believe great footwear deserves premium care.
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Embedded YouTube Video */}
+              <div className="relative lg:col-span-7">
+                <div className="relative aspect-video w-full min-h-[320px] sm:min-h-[400px] lg:min-h-[440px] overflow-hidden rounded-[2.5rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15">
+                  {isPlayingVideo ? (
+                    <iframe
+                      src="https://www.youtube.com/embed/HKwN-ck7NCo?autoplay=1&rel=0&modestbranding=1"
+                      title="Prepasole Sneaker Restoration Video"
+                      frameBorder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                      allowFullScreen
+                      className="h-full w-full"
+                    />
+                  ) : (
+                    <div 
+                      className="group relative h-full w-full cursor-pointer bg-cover bg-center transition-transform duration-700"
+                      style={{ backgroundImage: `url("https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1200&q=85")` }}
+                      onClick={() => setIsPlayingVideo(true)}
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-slate-950/40" />
+                      <div className="absolute inset-0 grid place-items-center">
+                        <button
+                          type="button"
+                          className="flex items-center gap-3 rounded-full bg-[#c89b3c] px-6 py-3.5 text-xs font-black uppercase tracking-widest text-slate-950 shadow-2xl transition-all group-hover:scale-110 group-hover:bg-[#d8ab4c]"
+                        >
+                          <Play className="h-5 w-5 fill-slate-950" />
+                          <span>Watch Restoration Video</span>
+                        </button>
+                      </div>
+                      <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white">
+                        <span className="rounded-full bg-slate-900/90 backdrop-blur-md px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#c89b3c]">
+                          PREPASOLE BRAND VIDEO
+                        </span>
+                        <span className="text-xs text-slate-300 font-medium">Click to Play HD Video</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+                <div className="absolute -bottom-6 -right-6 -z-10 h-48 w-48 rounded-full bg-[#c89b3c]/20 blur-3xl" />
+              </div>
+            </div>
+          </div>
         </section>
-        <VideoReelSection
-          videos={data.videos}
-          eyebrow="Work Videos"
-          title="See how Gauranitai handles polishing and cleaning work"
-          subtitle="Short YouTube videos help customers understand the process, result quality, and product usage before booking."
-        />
-        <WhyChooseSection />
-        <ProcessSection />
-        <section className="bg-white px-4 py-16 sm:px-6 lg:px-8">
+
+        {/* SECTION 2: WHY WE EXIST */}
+        <section className="px-4 py-20 sm:px-6 lg:px-8 bg-white border-b border-slate-200/60">
           <div className="mx-auto max-w-7xl">
-            <SectionHeading eyebrow="Customer Trust" title="Reliable service for homes, offices, societies, hotels, shops, and commercial floors" actionHref="/contact" actionText="Contact Gauranitai" />
-            <div className="grid gap-4 md:grid-cols-4">
-              {["Marble polishing", "Floor deep cleaning", "Stone restoration", "Daily care products"].map((item) => (
-                <div key={item} className="rounded-2xl border border-slate-200 bg-[#fbfcfe] p-5">
-                  <CheckCircle2 className="mb-4 h-6 w-6 text-emerald-600" />
-                  <p className="font-bold text-slate-900">{item}</p>
+            <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+              
+              {/* Left Graphic */}
+              <div className="lg:col-span-5">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[2.5rem] border border-slate-200 shadow-2xl shadow-blue-950/10 group">
+                  <img 
+                    src="https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=1000&q=85" 
+                    alt="Why Prepasole Exists" 
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
+                  <div className="absolute bottom-6 left-6 right-6 text-white">
+                    <span className="rounded-full bg-[#c89b3c] px-3.5 py-1.5 text-xs font-black text-slate-950 uppercase tracking-wider">
+                      PREMIUM FOOTWEAR CARE
+                    </span>
+                    <p className="mt-3 text-xl font-bold font-['Cinzel'] leading-snug">
+                      Designed for your lifestyle & daily comfort
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Content & Bullet Points */}
+              <div className="lg:col-span-7 space-y-6">
+                <div>
+                  <span className="inline-flex rounded-full bg-[#f5f0e8] border border-[#c89b3c]/30 px-4 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-[#c89b3c]">
+                    WHY WE EXIST
+                  </span>
+                  <h2 className="mt-4 font-['Cinzel'] text-4xl font-bold tracking-tight text-[#0e2a5a] sm:text-5xl">
+                    Because Comfort Matters.
+                  </h2>
+                  <p className="mt-4 text-lg leading-relaxed text-slate-600">
+                    Your footwear supports you every single day. From busy work mornings to evening walks, your shoes deserve the same premium care they give you.
+                  </p>
+                </div>
+
+                {/* Key Bullet Points */}
+                <div className="grid gap-4 sm:grid-cols-2 pt-2">
+                  {[
+                    {
+                      title: "Extend Footwear Life",
+                      desc: "Preserve material strength, original colors, and sole flexibility for years."
+                    },
+                    {
+                      title: "Deep Dirt Extraction",
+                      desc: "Remove stubborn stains, grime, and embedded dust safely without harsh chemicals."
+                    },
+                    {
+                      title: "Odor & Bacteria Refresh",
+                      desc: "Neutralize odors completely with eco-friendly sanitizing treatment."
+                    },
+                    {
+                      title: "Original Cushioning & Softness",
+                      desc: "Restore inner cushioning, leather softness, and that brand-new shoe feel."
+                    }
+                  ].map((bullet, idx) => (
+                    <div key={idx} className="flex items-start gap-3.5 p-4 rounded-2xl bg-[#FFFDF8] border border-slate-200/80 shadow-xs hover:border-[#c89b3c] transition-all">
+                      <div className="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-full bg-[#0e2a5a] text-[#c89b3c]">
+                        <CheckCircle2 className="h-4 w-4" />
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-sm text-[#0e2a5a]">{bullet.title}</h4>
+                        <p className="mt-1 text-xs text-slate-500 leading-relaxed">{bullet.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Summary Highlight Box */}
+                <div className="p-6 rounded-2xl bg-[#f5f0e8]/60 border-2 border-[#c89b3c]/30 text-base leading-relaxed font-medium text-[#0e2a5a] shadow-xs">
+                  <p className="font-bold text-sm text-[#c89b3c] uppercase tracking-wider mb-1">OUR CORE MISSION</p>
+                  Prepasole exists to extend shoe life, restore freshness, remove deep dirt, repair damage, and bring back the joyful feeling of wearing your favorite shoes for the first time.
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 3: THREE PREMIUM CARDS */}
+        <section className="px-4 py-20 sm:px-6 lg:px-8 bg-[#FFFDF8] border-b border-slate-200/50">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-8 md:grid-cols-3">
+              {[
+                {
+                  icon: Leaf,
+                  title: "Comfort First",
+                  desc: "Every cleaning process is designed to protect softness, maintain cushioning, and preserve the original feel."
+                },
+                {
+                  icon: Sparkles,
+                  title: "Relax & Refresh",
+                  desc: "Professional cleaning removes stains, eliminates odor, and restores freshness without damaging materials."
+                },
+                {
+                  icon: Heart,
+                  title: "Crafted With Care",
+                  desc: "Every pair receives detailed attention, safe products, gentle handling, and quality inspection before delivery."
+                }
+              ].map((card, idx) => {
+                const IconComponent = card.icon;
+                return (
+                  <div 
+                    key={idx}
+                    className="group relative rounded-[2rem] border border-slate-200 bg-white p-8 shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl hover:border-[#c89b3c]/60"
+                  >
+                    <div className="mb-6 grid h-14 w-14 place-items-center rounded-2xl bg-[#fffdf8] border border-[#c89b3c]/30 text-[#0e2a5a] shadow-sm transition-transform duration-500 group-hover:rotate-12 group-hover:bg-[#0e2a5a] group-hover:text-white">
+                      <IconComponent className="h-7 w-7" />
+                    </div>
+                    <h3 className="font-['Cinzel'] text-xl font-bold text-[#0e2a5a]">{card.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{card.desc}</p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 5: NUMBERS STATS COUNTER */}
+        <section className="px-4 py-16 sm:px-6 lg:px-8 bg-[#0e2a5a] text-white border-b border-slate-800">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4 text-center">
+              {[
+                { number: "10,000+", label: "Pairs Delivered" },
+                { number: "98%", label: "Happy Customers" },
+                { number: "48 Hours", label: "Fast Dispatch" },
+                { number: "100%", label: "Handcrafted Quality" },
+              ].map((stat, idx) => (
+                <div key={idx} className="p-6 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md">
+                  <p className="font-['Cinzel'] text-4xl font-bold text-[#c89b3c]">{stat.number}</p>
+                  <p className="mt-2 text-xs font-bold uppercase tracking-wider text-slate-300">{stat.label}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
+
+        {/* SECTION 6: CUSTOMIZATION SHOWCASE (OPTION B) */}
+        <section className="px-4 py-20 sm:px-6 lg:px-8 bg-[#FFFDF8] border-b border-slate-200/50">
+          <div className="mx-auto max-w-7xl">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <span className="text-xs font-black uppercase tracking-[0.18em] text-[#c89b3c]">MAKE IT YOURS</span>
+              <h2 className="mt-3 font-['Cinzel'] text-3xl font-bold text-[#0e2a5a] sm:text-4xl">
+                Design a Pair as Unique as You Are
+              </h2>
+              <p className="mt-3 text-sm text-slate-600">Choose your colours, materials, and branding — we'll craft it exactly to spec.</p>
+            </div>
+            <CustomizationShowcase />
+          </div>
+        </section>
+
+        {/* SECTION 7: OUR PROMISE */}
+        <section className="px-4 py-20 sm:px-6 lg:px-8 bg-white border-b border-slate-200/60">
+          <div className="mx-auto max-w-7xl">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <span className="text-xs font-black uppercase tracking-[0.18em] text-[#c89b3c]">OUR GUARANTEE</span>
+              <h2 className="mt-3 font-['Cinzel'] text-3xl font-bold text-[#0e2a5a] sm:text-4xl">
+                Our Promise
+              </h2>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+              {[
+                "Premium Materials",
+                "Ethical Sourcing",
+                "Custom Branding",
+                "Handcrafted Quality",
+                "Comfort-First Fit",
+                "Durable Soles",
+                "Fast Dispatch",
+                "Secure Packaging",
+                "Quality Checked",
+                "Customer Satisfaction"
+              ].map((promise, idx) => (
+                <div key={idx} className="flex items-center gap-3 p-4 rounded-2xl border border-slate-200 bg-[#FFFDF8] shadow-xs hover:border-[#c89b3c] transition-all">
+                  <CheckCircle2 className="h-5 w-5 flex-none text-[#c89b3c]" />
+                  <span className="text-xs font-bold text-slate-800">{promise}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 8: VIDEO GALLERY */}
+        <VideoReelSection
+          videos={data.videos}
+          eyebrow="SEE HOW IT'S MADE"
+          title="Watch Real Craftsmanship"
+          subtitle="From design to delivery — see how every Prepasole pair is built to last."
+        />
+
+        {/* SECTION 9: TESTIMONIALS */}
+        <section className="px-4 py-20 sm:px-6 lg:px-8 bg-[#FFFDF8] border-b border-slate-200/50">
+          <div className="mx-auto max-w-7xl">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <span className="text-xs font-black uppercase tracking-[0.18em] text-[#c89b3c]">TESTIMONIALS</span>
+              <h2 className="mt-3 font-['Cinzel'] text-3xl font-bold text-[#0e2a5a] sm:text-4xl">
+                What Our Customers Say
+              </h2>
+            </div>
+            <div className="grid gap-8 md:grid-cols-3">
+              {[
+                { name: "Rohan", text: "Best quality shoes I've bought online — fit perfectly." },
+                { name: "Priya", text: "Loved the custom branding option, exactly what I wanted." },
+                { name: "Aditya", text: "Comfortable, stylish, and delivered fast." },
+              ].map((testi, idx) => (
+                <div key={idx} className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm hover:shadow-xl transition-all">
+                  <div className="flex text-amber-400 gap-1 mb-4">
+                    {"★★★★★".split("").map((star, i) => (
+                      <span key={i} className="text-lg">{star}</span>
+                    ))}
+                  </div>
+                  <p className="text-base italic text-slate-700">"{testi.text}"</p>
+                  <p className="mt-4 font-bold text-sm text-[#0e2a5a]">— {testi.name}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION 10: FAQ */}
+        <section className="px-4 py-20 sm:px-6 lg:px-8 bg-white border-b border-slate-200/60">
+          <div className="mx-auto max-w-7xl">
+            <div className="text-center max-w-3xl mx-auto mb-12">
+              <span className="text-xs font-black uppercase tracking-[0.18em] text-[#c89b3c]">FREQUENTLY ASKED QUESTIONS</span>
+              <h2 className="mt-3 font-['Cinzel'] text-3xl font-bold text-[#0e2a5a] sm:text-4xl">
+                Got Questions? We Have Answers.
+              </h2>
+            </div>
+            <AboutPageFaqAccordion />
+          </div>
+        </section>
+
       </main>
     </PageShell>
   );
@@ -2790,6 +3787,41 @@ function ServicesPage({ data }: { data: BootstrapData }) {
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [bookingService, setBookingService] = useState<Service | null>(null);
+
+  const requestGeneralBulkQuote = () => {
+    setBookingService({
+      id: 999,
+      title: "NKB Enterprises - Bulk Footwear Order Quote",
+      category: "Bulk Quotation",
+      slug: "bulk-quote-request",
+      categoryId: 999,
+      shortDescription: "General wholesale inquiry for bulk footwear manufacturing, components, or private-label orders.",
+      fullDescription: "Request a custom bulk price quote directly from NKB Enterprises.",
+      startingPrice: 0,
+      priceUnit: "custom quote",
+      discountPrice: 0,
+      coverImage: "/assets/b2b_formal_shoes_factory.png",
+      images: [],
+      videoType: "none",
+      youtubeUrl: "",
+      localVideoUrl: "",
+      benefits: [],
+      processSteps: [],
+      suitableFor: [],
+      toolsUsed: [],
+      estimatedTime: "Fast Response",
+      serviceAreas: ["Pan-India & Global"],
+      faqs: [],
+      seoTitle: "Request Bulk Quote",
+      seoDescription: "",
+      seoKeywords: "",
+      isFeatured: true,
+      isActive: true,
+      createdAt: "",
+      updatedAt: ""
+    });
+  };
+
   const categories = useMemo(() => ["All", ...Array.from(new Set(data.services.map((service) => service.category)))], [data.services]);
   const services = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -2804,29 +3836,73 @@ function ServicesPage({ data }: { data: BootstrapData }) {
     <PageShell data={data}>
       <main>
         <PageHero
-          eyebrow="Services"
-          title="All marble polishing, floor cleaning, and stone care services"
-          subtitle="Browse professional services for residential and commercial floors, then open any service detail page for process, benefits, FAQs, and booking options."
-          imageUrl={data.services[0]?.coverImage}
+          eyebrow="BULK MANUFACTURING & SUPPLY"
+          title="NKB Enterprises — Bulk Footwear & Component Manufacturing"
+          subtitle="NKB Enterprises manufactures and supplies footwear, components, and private-label collections at scale for corporates, retailers, distributors, schools, and institutions."
+          imageUrl="/assets/b2b_formal_shoes_factory.png"
         />
-        <section className="px-4 py-14 sm:px-6 lg:px-8">
+
+        {/* OUR BULK ORDER SERVICES SECTION */}
+        <section className="bg-[#f7f9fb] px-4 py-16 sm:px-6 lg:px-8 border-b border-slate-200/60">
           <div className="mx-auto max-w-7xl">
+            {/* Section Header: Eyebrow + Heading + Subheading + Top-Right CTA Button */}
+            <div className="mb-12 flex flex-col gap-6 md:flex-row md:items-end md:justify-between border-b border-slate-200/80 pb-8">
+              <div className="max-w-3xl">
+                <span className="inline-flex rounded-full bg-[#fffaf0] border border-[#f5e6cc] px-3.5 py-1 text-xs font-black uppercase tracking-[0.16em] text-[#805f13] shadow-xs">
+                  BULK ORDERS
+                </span>
+                <h2 className="mt-3 font-['Cinzel'] text-3xl font-bold tracking-tight text-[#092b5c] sm:text-4xl">
+                  NKB Enterprises — Bulk Shoe Orders
+                </h2>
+                <p className="mt-3 text-base leading-7 text-slate-600">
+                  NKB Enterprises manufactures and supplies footwear, components, and private-label collections at scale for corporates, retailers, distributors, schools, and institutions.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={requestGeneralBulkQuote}
+                className="inline-flex flex-none items-center justify-center gap-2.5 rounded-full bg-[#0d3e83] hover:bg-[#092b5c] px-6 py-3.5 text-sm font-bold text-white shadow-md hover:shadow-lg transition-all hover:scale-105"
+              >
+                <span>Request Bulk Quote</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            {/* Filter & Search Bar */}
             <div className="mb-8 grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:grid-cols-[1fr_auto]">
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search services" className="rounded-xl border border-slate-200 px-4 py-3 font-semibold outline-none focus:border-[#0d3e83]" />
+              <input
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search bulk manufacturing services..."
+                className="rounded-xl border border-slate-200 px-4 py-3 font-semibold outline-none focus:border-[#0d3e83]"
+              />
               <div className="flex gap-2 overflow-x-auto">
                 {categories.map((item) => (
-                  <button key={item} type="button" onClick={() => setCategory(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold ${category === item ? "bg-[#0d3e83] text-white" : "bg-slate-100 text-slate-700"}`}>
+                  <button
+                    key={item}
+                    type="button"
+                    onClick={() => setCategory(item)}
+                    className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-all ${
+                      category === item ? "bg-[#0d3e83] text-white shadow-sm" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                    }`}
+                  >
                     {item}
                   </button>
                 ))}
               </div>
             </div>
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+            {/* 3x2 Grid of 6 Bulk Service Cards */}
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
               {services.map((service) => (
                 <ServiceBookingCard key={service.id} service={service} onBook={setBookingService} />
               ))}
             </div>
-            {!services.length && <p className="mt-8 rounded-2xl bg-white p-8 text-center font-semibold text-slate-500">No services found.</p>}
+            {!services.length && (
+              <p className="mt-8 rounded-2xl bg-white p-8 text-center font-semibold text-slate-500">
+                No bulk manufacturing services matched your query.
+              </p>
+            )}
           </div>
         </section>
       </main>
@@ -2836,86 +3912,144 @@ function ServicesPage({ data }: { data: BootstrapData }) {
 }
 
 function ProductsPage({ data }: { data: BootstrapData }) {
+  const [genderFilter, setGenderFilter] = useState("All");
   const [category, setCategory] = useState("All");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("featured");
-  const categories = useMemo(() => ["All", ...Array.from(new Set(data.products.map((product) => product.category)))], [data.products]);
+
+  // Exclude cleaner sprays and waxes (id 1 to 6) so ONLY actual shoes are listed
+  const shoeProductsOnly = useMemo(() => {
+    return data.products.filter((p) => p.id >= 7 || (!p.category.toLowerCase().includes("cleaner") && !p.category.toLowerCase().includes("spray") && !p.category.toLowerCase().includes("polish") && !p.category.toLowerCase().includes("kit") && !p.category.toLowerCase().includes("waterproofing")));
+  }, [data.products]);
+
+  const categories = useMemo(() => {
+    return ["All", ...Array.from(new Set(shoeProductsOnly.map((product) => product.category)))];
+  }, [shoeProductsOnly]);
+
   const products = useMemo(() => {
     const needle = query.trim().toLowerCase();
-    const rows = data.products.filter((product) => {
+    const rows = shoeProductsOnly.filter((product) => {
+      const nameCat = `${product.name} ${product.category} ${product.shortDescription}`.toLowerCase();
+      
+      let matchesGender = true;
+      if (genderFilter === "Men") {
+        matchesGender = nameCat.includes("men") || nameCat.includes("oxford") || nameCat.includes("derby") || nameCat.includes("loafer") || nameCat.includes("boot") || !nameCat.includes("women");
+      } else if (genderFilter === "Women") {
+        matchesGender = nameCat.includes("women") || nameCat.includes("lady") || nameCat.includes("heel") || nameCat.includes("flat");
+      } else if (genderFilter === "Custom/Bulk") {
+        matchesGender = nameCat.includes("custom") || nameCat.includes("bulk") || nameCat.includes("b2b");
+      }
+
       const matchesCategory = category === "All" || product.category === category;
       const matchesQuery = !needle || `${product.name} ${product.sku} ${product.category}`.toLowerCase().includes(needle);
-      return matchesCategory && matchesQuery;
+      return matchesGender && matchesCategory && matchesQuery;
     });
+
     return [...rows].sort((a, b) => {
       if (sort === "price-low") return a.discountPrice - b.discountPrice;
       if (sort === "price-high") return b.discountPrice - a.discountPrice;
       if (sort === "stock") return b.stock - a.stock;
       return Number(b.isFeatured) - Number(a.isFeatured);
     });
-  }, [category, data.products, query, sort]);
+  }, [category, genderFilter, query, shoeProductsOnly, sort]);
 
   return (
     <PageShell data={data}>
       <main>
         <PageHero
-          eyebrow="Products"
-          title="Cleaning and floor care products"
-          subtitle="Shop floor cleaner, marble cleaner, granite cleaner, tile cleaner, mosaic cleaner, and heavy-duty cleaning products with live stock and checkout."
-          imageUrl={data.products[0]?.coverImage}
+          eyebrow="FOOTWEAR CATALOG"
+          title="Premium Handcrafted Footwear Collection"
+          subtitle="Shop Men's & Women's Luxury Leather Shoes, Formal Oxfords, Casual Sneakers, and Custom Branded Footwear."
+          imageUrl="https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=85"
         />
-        <section className="px-4 py-14 sm:px-6 lg:px-8">
+
+        <section className="px-4 py-14 sm:px-6 lg:px-8 bg-[#FFFDF8]">
           <div className="mx-auto max-w-7xl">
-            <div className="mb-8 grid gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm lg:grid-cols-[1fr_auto_auto]">
-              <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search products or SKU" className="rounded-xl border border-slate-200 px-4 py-3 font-semibold outline-none focus:border-[#0d3e83]" />
-              <select value={sort} onChange={(event) => setSort(event.target.value)} className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-semibold outline-none focus:border-[#0d3e83]">
-                <option value="featured">Featured first</option>
-                <option value="price-low">Price: low to high</option>
-                <option value="price-high">Price: high to low</option>
-                <option value="stock">Stock: high to low</option>
-              </select>
-              <div className="flex max-w-full gap-2 overflow-x-auto">
-                {categories.map((item) => (
-                  <button key={item} type="button" onClick={() => setCategory(item)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold ${category === item ? "bg-[#0d3e83] text-white" : "bg-slate-100 text-slate-700"}`}>
-                    {item}
-                  </button>
-                ))}
+            {/* Filter Bar */}
+            <div className="mb-10 grid gap-6 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+              {/* Gender Section Pills */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-400">Department:</span>
+                  {[
+                    { label: "All Footwear", val: "All" },
+                    { label: "Men's Collection", val: "Men" },
+                    { label: "Women's Collection", val: "Women" },
+                    { label: "Custom / B2B Bulk", val: "Custom/Bulk" },
+                  ].map((tab) => (
+                    <button
+                      key={tab.val}
+                      type="button"
+                      onClick={() => setGenderFilter(tab.val)}
+                      className={`rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                        genderFilter === tab.val
+                          ? "bg-[#0e2a5a] text-[#c89b3c] shadow-md"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-3">
+                  <span className="text-xs font-black uppercase tracking-wider text-slate-400">Sort By:</span>
+                  <select
+                    value={sort}
+                    onChange={(event) => setSort(event.target.value)}
+                    className="rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-bold text-slate-700 outline-none focus:border-[#c89b3c]"
+                  >
+                    <option value="featured">Featured First</option>
+                    <option value="price-low">Price: Low to High</option>
+                    <option value="price-high">Price: High to Low</option>
+                    <option value="stock">In Stock First</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* Category Pills & Search Input */}
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center justify-between">
+                <div className="flex max-w-full gap-2 overflow-x-auto py-1">
+                  {categories.map((item) => (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => setCategory(item)}
+                      className={`whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold transition-all cursor-pointer ${
+                        category === item
+                          ? "bg-[#c89b3c] text-slate-950 shadow-sm"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {item}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="w-full sm:w-72">
+                  <input
+                    value={query}
+                    onChange={(event) => setQuery(event.target.value)}
+                    placeholder="Search shoes by name or style..."
+                    className="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-semibold outline-none focus:border-[#c89b3c]"
+                  />
+                </div>
               </div>
             </div>
-            <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+
+            {/* Footwear Products Grid */}
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((product) => (
-                <article key={product.id} className="gauranitai-card-shine overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                  <div className="aspect-[16/10] bg-cover bg-center" style={{ backgroundImage: `url(${product.coverImage})` }} />
-                  <div className="p-6">
-                    <div className="mb-3 flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-xs font-bold uppercase tracking-[0.12em] text-slate-400">{product.category}</p>
-                        <p className="mt-1 text-xs font-bold text-slate-400">{product.sku}</p>
-                      </div>
-                      <div className="text-right">
-                        <p className="text-xs font-bold text-slate-400 line-through">{money(product.mainPrice)}</p>
-                        <p className="text-base font-black text-[#0d3e83]">{money(product.discountPrice)}</p>
-                      </div>
-                    </div>
-                    <h2 className="text-lg font-bold text-slate-900">{product.name}</h2>
-                    <p className="mt-3 min-h-[72px] text-sm leading-6 text-slate-600">{product.shortDescription}</p>
-                    <div className="mt-4 flex items-center justify-between gap-3 text-sm">
-                      <span className={`font-bold ${product.stock > 0 ? "text-emerald-700" : "text-red-600"}`}>{product.stock > 0 ? `In stock: ${product.stock}` : "Out of stock"}</span>
-                      <span className="font-bold text-slate-500">{product.unit}</span>
-                    </div>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      <button type="button" disabled={product.stock <= 0} onClick={() => addToCart(product.id)} className="inline-flex items-center gap-2 rounded-full bg-[#0d3e83] px-4 py-2 text-sm font-bold text-white disabled:bg-slate-300">
-                        <ShoppingCart className="h-4 w-4" /> Add to cart
-                      </button>
-                      <a href={`/products/${product.slug}`} className="inline-flex items-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-bold text-[#0d3e83]">
-                        Details <ArrowRight className="h-4 w-4" />
-                      </a>
-                    </div>
-                  </div>
-                </article>
+                <ProductCollectionCard key={product.id} product={product} />
               ))}
             </div>
-            {!products.length && <p className="mt-8 rounded-2xl bg-white p-8 text-center font-semibold text-slate-500">No products found.</p>}
+
+            {!products.length && (
+              <div className="mt-8 rounded-3xl bg-white p-12 text-center border border-slate-200 shadow-xs">
+                <p className="text-lg font-bold text-[#0e2a5a]">No footwear matching your search filters.</p>
+                <p className="mt-2 text-sm text-slate-500">Try changing your category or search keywords above.</p>
+              </div>
+            )}
           </div>
         </section>
       </main>
@@ -3012,9 +4146,9 @@ function BlogsPage({ data }: { data: BootstrapData }) {
     <PageShell data={data}>
       <main>
         <PageHero
-          eyebrow="Blogs"
-          title="Floor care guides and cleaning tips"
-          subtitle="Read simple, useful guides about marble polishing, floor cleaning, granite care, tile cleaning, and product maintenance."
+          eyebrow="FOOTWEAR INSIGHTS"
+          title="Footwear Guides & Shoe Care Tips"
+          subtitle="Read expert footwear buying guides, leather shoe maintenance tips, sneaker care advice, and bulk footwear ordering specs for Mumbai."
           imageUrl={data.blogs[0]?.featuredImage}
         />
         <section className="px-4 py-14 sm:px-6 lg:px-8">
@@ -3026,7 +4160,7 @@ function BlogsPage({ data }: { data: BootstrapData }) {
                   <input
                     value={query}
                     onChange={(event) => setQuery(event.target.value)}
-                    placeholder="Search marble polishing, floor cleaner, Mumbai, granite, tile..."
+                    placeholder="Search leather shoes, oxfords, sneakers, Vile Parle, Palghar, bulk..."
                     className="min-w-0 flex-1 py-3 font-semibold outline-none placeholder:text-slate-400"
                   />
                   {query && (
@@ -3191,8 +4325,8 @@ function ContactLeadForm({ data }: { data: BootstrapData }) {
         <TextInput label="Address / Area" value={form.address} onChange={(value) => setForm({ ...form, address: value })} />
         {form.requirementType === "Service" && (
           <>
-            <TextInput label="Floor Type" value={form.floorType} onChange={(value) => setForm({ ...form, floorType: value })} />
-            <TextInput label="Approx Area (Sq Ft)" value={form.approxAreaSqFt} onChange={(value) => setForm({ ...form, approxAreaSqFt: value })} />
+            <TextInput label="Shoe Type / Material" value={form.floorType} onChange={(value) => setForm({ ...form, floorType: value })} />
+            <TextInput label="Number of Pairs" value={form.approxAreaSqFt} onChange={(value) => setForm({ ...form, approxAreaSqFt: value })} />
             <TextInput label="Preferred Date" value={form.preferredDate} onChange={(value) => setForm({ ...form, preferredDate: value })} />
             <TextInput label="Preferred Time" value={form.preferredTime} onChange={(value) => setForm({ ...form, preferredTime: value })} />
             <TextInput label="Photo / Video Link (Optional)" value={form.attachmentUrl} onChange={(value) => setForm({ ...form, attachmentUrl: value })} />
@@ -3218,13 +4352,13 @@ function ContactPage({ data }: { data: BootstrapData }) {
         <PageHero
           eyebrow="Contact"
           title="Book service or enquire about products"
-          subtitle="Share your requirement, floor type, location, and product need. The Gauranitai team will respond with suitable guidance."
+          subtitle="Share your requirement, floor type, location, and product need. The Prepasole team will respond with suitable guidance."
           imageUrl={data.gallery[0]?.imageUrl || data.banners[0]?.imageUrl}
         />
         <section className="px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.8fr_1.2fr]">
             <div className="rounded-3xl bg-[#092b5c] p-6 text-white">
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#f4d883]">Gauranitai Contact</p>
+              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#f4d883]">Prepasole Contact</p>
               <div className="mt-6 grid gap-4">
                 <a href={phoneLink(data.settings)} className="rounded-2xl bg-white/10 p-4 font-bold text-white">{data.settings.contact.phone}</a>
                 <a href={whatsappLink(data.settings)} className="rounded-2xl bg-emerald-500 p-4 font-bold text-white">WhatsApp Now</a>
@@ -3289,7 +4423,7 @@ function MyAccountPage({ data }: { data: BootstrapData }) {
           });
           rememberCustomer(restored.customer);
           setCustomer(restored.customer);
-          window.dispatchEvent(new Event("gauranitai-customer-updated"));
+          window.dispatchEvent(new Event("prepasole-customer-updated"));
           await loadOrders();
         }
       })
@@ -3315,7 +4449,7 @@ function MyAccountPage({ data }: { data: BootstrapData }) {
         phone: value.customer.phone || current.phone,
         email: value.customer.email || current.email,
       }));
-      window.dispatchEvent(new Event("gauranitai-customer-updated"));
+      window.dispatchEvent(new Event("prepasole-customer-updated"));
       await loadOrders();
     } catch (err: any) {
       setMessage(err.message || "Login failed");
@@ -3327,7 +4461,7 @@ function MyAccountPage({ data }: { data: BootstrapData }) {
     rememberCustomer(null);
     setCustomer(null);
     setOrders([]);
-    window.dispatchEvent(new Event("gauranitai-customer-updated"));
+    window.dispatchEvent(new Event("prepasole-customer-updated"));
     setMessage("Logged out.");
   }
 
@@ -3570,7 +4704,7 @@ function CustomerChatWidget() {
       {open ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-3 shadow-2xl shadow-blue-950/15">
           <div className="mb-2 flex items-center justify-between px-2">
-            <p className="text-sm font-black text-slate-900">Gauranitai Support</p>
+            <p className="text-sm font-black text-slate-900">Prepasole Support</p>
             <button type="button" onClick={() => setOpen(false)} className="grid h-8 w-8 place-items-center rounded-full bg-slate-100 text-slate-600" aria-label="Close chat">
               <X className="h-4 w-4" />
             </button>
@@ -3634,24 +4768,28 @@ function ProductReviewForm({ order, productId, productName }: { order: Order; pr
 function CartPage({ data }: { data: BootstrapData }) {
   const [items, setItems] = useState<LocalCartItem[]>(readCart());
   const cartRows = items
-    .map((item) => ({ item, product: data.products.find((product) => product.id === item.productId) }))
-    .filter((row): row is { item: LocalCartItem; product: Product } => !!row.product);
-  const subtotal = cartRows.reduce((sum, row) => sum + row.product.discountPrice * row.item.quantity, 0);
+    .map((item) => {
+      const product = data.products.find((product) => product.id === item.productId);
+      const variant = product?.variants?.find((v) => v.id === item.variantId);
+      return { item, product, variant };
+    })
+    .filter((row): row is { item: LocalCartItem; product: Product; variant: ProductVariant | undefined } => !!row.product);
+  const subtotal = cartRows.reduce((sum, row) => sum + (row.variant?.priceOverride ?? row.product.discountPrice) * row.item.quantity, 0);
   const deliverySettings = data.settings.taxDelivery;
   const lowerDeliverySlab = deliverySlabStart(deliverySettings);
   const estimatedDelivery = estimatedDeliveryCharge(subtotal, deliverySettings);
 
-  function updateQuantity(productId: number, quantity: number, maxQuantity?: number) {
+  function updateQuantity(productId: number, variantId: number | undefined, quantity: number, maxQuantity?: number) {
     const safeQuantity = clampQuantity(quantity, 1, maxQuantity);
     const next = items
-      .map((item) => (item.productId === productId ? { ...item, quantity: safeQuantity } : item))
+      .map((item) => (item.productId === productId && item.variantId === variantId ? { ...item, quantity: safeQuantity } : item))
       .filter((item) => item.quantity > 0);
     setItems(next);
     writeCart(next);
   }
 
-  function remove(productId: number) {
-    const next = items.filter((item) => item.productId !== productId);
+  function remove(productId: number, variantId: number | undefined) {
+    const next = items.filter((item) => !(item.productId === productId && item.variantId === variantId));
     setItems(next);
     writeCart(next);
   }
@@ -3662,20 +4800,20 @@ function CartPage({ data }: { data: BootstrapData }) {
         <SectionHeading eyebrow="Cart" title="Review cleaning products before checkout" />
         <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
           <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            {cartRows.map(({ item, product }) => (
-              <div key={product.id} className="flex flex-col gap-4 border-b border-slate-100 py-5 last:border-b-0 md:flex-row md:items-center md:justify-between">
+            {cartRows.map(({ item, product, variant }) => (
+              <div key={`${product.id}-${item.variantId || 'base'}`} className="flex flex-col gap-4 border-b border-slate-100 py-5 last:border-b-0 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-start gap-4">
                   <img src={product.coverImage} alt={product.imageAltText} className="h-24 w-24 rounded-2xl object-cover" />
                   <div>
-                    <p className="font-black text-slate-900">{product.name}</p>
-                    <p className="mt-1 text-sm text-slate-500">{product.sku} | {product.unit} | Stock {product.stock}</p>
-                    <p className="mt-2 text-sm"><span className="line-through text-slate-400">{money(product.mainPrice)}</span> <span className="font-black text-[#0d3e83]">{money(product.discountPrice)}</span></p>
-                    <p className="mt-1 text-sm text-slate-500">GST estimate: {money(product.discountPrice * item.quantity * (product.gstPercentage / 100))}</p>
+                    <p className="font-black text-slate-900">{product.name} {variant && <span className="text-[#0d3e83]">({variant.sizeLabel})</span>}</p>
+                    <p className="mt-1 text-sm text-slate-500">{variant?.sku || product.sku} | {variant?.sizeLabel || product.unit} | Stock {variant ? variant.stockQuantity : product.stock}</p>
+                    <p className="mt-2 text-sm"><span className="line-through text-slate-400">{money(product.mainPrice)}</span> <span className="font-black text-[#0d3e83]">{money(variant?.priceOverride ?? product.discountPrice)}</span></p>
+                    <p className="mt-1 text-sm text-slate-500">GST estimate: {money((variant?.priceOverride ?? product.discountPrice) * item.quantity * (product.gstPercentage / 100))}</p>
                   </div>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <QuantityStepper value={item.quantity} max={product.stock} onChange={(quantity) => updateQuantity(product.id, quantity, product.stock)} ariaLabel={`${product.name} quantity`} />
-                  <button type="button" onClick={() => remove(product.id)} className="rounded-full bg-red-50 px-4 py-2 text-sm font-bold text-red-600">Remove</button>
+                  <QuantityStepper value={item.quantity} max={variant ? variant.stockQuantity : product.stock} onChange={(quantity) => updateQuantity(product.id, item.variantId, quantity, variant ? variant.stockQuantity : product.stock)} ariaLabel={`${product.name} quantity`} />
+                  <button type="button" onClick={() => remove(product.id, item.variantId)} className="rounded-full bg-red-50 px-4 py-2 text-sm font-bold text-red-600">Remove</button>
                 </div>
               </div>
             ))}
@@ -3754,7 +4892,7 @@ function CheckoutPage({ data }: { data: BootstrapData }) {
           });
           rememberCustomer(restored.customer);
           setCustomer(restored.customer);
-          window.dispatchEvent(new Event("gauranitai-customer-updated"));
+          window.dispatchEvent(new Event("prepasole-customer-updated"));
         }
       })
       .catch(() => {
@@ -3787,7 +4925,7 @@ function CheckoutPage({ data }: { data: BootstrapData }) {
       });
       rememberCustomer(value.customer);
       setCustomer(value.customer);
-      window.dispatchEvent(new Event("gauranitai-customer-updated"));
+      window.dispatchEvent(new Event("prepasole-customer-updated"));
       setMessage("Login verified. You can place the order now.");
     } catch (err: any) {
       setMessage(err.message || "Login failed");
@@ -3950,14 +5088,14 @@ function VideosPage({ data }: { data: BootstrapData }) {
         <VideoReelSection
           videos={data.videos}
           eyebrow="Video Library"
-          title="Watch Gauranitai service and product demos"
+          title="Watch Prepasole service and product demos"
           subtitle="YouTube links added from admin are automatically converted into clean video thumbnails and watch cards."
           actionHref=""
           actionText=""
         />
         <section className="px-4 pb-16 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-7xl">
-            <SectionHeading eyebrow="All Videos" title="YouTube demos, product usage and floor care process" />
+            <SectionHeading eyebrow="All Videos" title="YouTube demos, product usage and shoe restoration process" />
             <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
               {data.videos.map((video) => (
                 <article key={video.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
@@ -3972,7 +5110,7 @@ function VideosPage({ data }: { data: BootstrapData }) {
                     <p className="font-black text-slate-900">{video.title}</p>
                     <p className="mt-2 text-sm leading-6 text-slate-500">{video.description}</p>
                     <p className="mt-3 rounded-xl bg-[#f7f9fb] p-3 text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
-                      {video.relatedProduct || video.relatedService || "Gauranitai Video"}
+                      {video.relatedProduct || video.relatedService || "Prepasole Video"}
                     </p>
                     {video.videoUrl ? (
                       <a href={videoWatchUrl(video)} target="_blank" rel="noreferrer" className="mt-4 inline-flex rounded-full bg-[#0d3e83] px-4 py-2 text-sm font-bold text-white">Open YouTube video</a>
@@ -4027,7 +5165,7 @@ function PolicyPage({ data, type }: { data: BootstrapData; type: string }) {
       { title: "Service Booking Terms", points: ["Service prices and results depend on floor type, area size, current condition, stains, scratches, access, furniture movement, and site inspection.", "Marble polishing, crystallization, restoration, and deep cleaning results can vary based on previous chemical use, stone age, and damage level.", "Customers should provide accurate location, floor photos, area details, and access timing before booking."] },
       { title: "Product Purchase Terms", points: ["Product prices, stock, taxes, delivery charges, and offers may change from time to time.", "Use floor cleaner only as instructed. Do not mix with bleach, acid, or unknown chemicals.", "Test cleaning product on a hidden area when the surface is sensitive, old, or previously treated."] },
       { title: "Customer Responsibility", points: ["Remove delicate items before service work where possible.", "Keep children, pets, and unrelated visitors away from wet or active work areas.", "Check the work and ask maintenance questions during handover."] },
-      { title: "Limitation", points: ["Gauranitai is not responsible for pre-existing stone damage, hidden cracks, weak joints, or results affected by previous improper chemical treatment.", "Support is provided through the contact details shown on this website."] },
+      { title: "Limitation", points: ["Prepasole is not responsible for pre-existing stone damage, hidden cracks, weak joints, or results affected by previous improper chemical treatment.", "Support is provided through the contact details shown on this website."] },
     ],
     refund: [
       { title: "Product Refunds", points: ["Refund or replacement requests are reviewed for damaged, wrong, or genuine product issues.", "Opened or heavily used cleaning products may not be eligible unless there is a verified quality issue.", "Customers should share order details, photos, and issue description quickly after delivery."] },
@@ -4045,7 +5183,7 @@ function PolicyPage({ data, type }: { data: BootstrapData; type: string }) {
         <PageHero
           eyebrow="Policy"
           title={titles[type] || "Policy"}
-          subtitle={`This page explains how Gauranitai handles ${titles[type]?.toLowerCase() || "policy"} matters for cleaning products, floor cleaning services, marble polishing bookings, customer support, orders, and communication.`}
+          subtitle={`This page explains how Prepasole handles ${titles[type]?.toLowerCase() || "policy"} matters for cleaning products, floor cleaning services, marble polishing bookings, customer support, orders, and communication.`}
           imageUrl={data.banners[0]?.imageUrl}
         />
         <section className="px-4 py-14 sm:px-6 lg:px-8">
@@ -4096,7 +5234,7 @@ function SitemapPage({ data }: { data: BootstrapData }) {
       title: "Main Pages",
       links: [
         ["Home", "/", "Homepage hero, services, products, videos, blogs, FAQ, and contact."],
-        ["About Us", "/about-us", "Company profile and Gauranitai service positioning."],
+        ["About Us", "/about-us", "Company profile and Prepasole service positioning."],
         ["Services", "/services", "All marble polishing, floor cleaning, and stone care services."],
         ["Products", "/products", "Lizonex floor cleaner product listing."],
         ["Blogs", "/blogs", "Long-form SEO floor care guides."],
@@ -4144,7 +5282,7 @@ function SitemapPage({ data }: { data: BootstrapData }) {
       <main>
         <PageHero
           eyebrow="Sitemap"
-          title="All Gauranitai website links"
+          title="All Prepasole website links"
           subtitle="Browse every public page in one clean place, including services, products, blogs, media, policy pages, and the search-engine XML sitemap."
           imageUrl={data.banners[2]?.imageUrl || data.banners[0]?.imageUrl}
         />
@@ -4217,6 +5355,7 @@ function DetailPage({ data, detail }: { data: BootstrapData; detail: { type: str
   const mediaUrl = row.coverImage || row.featuredImage || row.images?.[0]?.url || "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1400&q=85";
   const [quantity, setQuantity] = useState(1);
   const [activeImageIndex, setActiveImageIndex] = useState(0);
+  const [selectedVariantId, setSelectedVariantId] = useState<number | null>(detail.type === "products" && (row as Product).variants?.length ? (row as Product).variants[0].id : null);
   const galleryImages = (row.images || []).length ? row.images : [{ id: 0, url: mediaUrl, title, altText: title, caption: title }];
   const hasVideo = Boolean(row.youtubeUrl || row.localVideoUrl);
   const productReviews = detail.type === "products" ? data.reviews.filter((review) => review.productId === row.id && review.status === "Published") : [];
@@ -4227,7 +5366,7 @@ function DetailPage({ data, detail }: { data: BootstrapData; detail: { type: str
       : [];
 
   function buyNow() {
-    addToCart(row.id, quantity);
+    addToCart(row.id, quantity, selectedVariantId || undefined);
     window.location.href = "/checkout";
   }
 
@@ -4239,6 +5378,9 @@ function DetailPage({ data, detail }: { data: BootstrapData; detail: { type: str
     const product = row as Product;
     const activeImage = galleryImages[activeImageIndex]?.url || mediaUrl;
     const highlights = (product.benefits?.length ? product.benefits : product.suitableSurfaces || []).slice(0, 4);
+    const currentVariant = product.variants?.find((v) => v.id === selectedVariantId) || null;
+    const currentPrice = currentVariant?.priceOverride ?? product.discountPrice;
+    const currentStock = currentVariant ? currentVariant.stockQuantity : product.stock;
 
     return (
       <div className="min-h-screen bg-white text-slate-900">
@@ -4282,7 +5424,7 @@ function DetailPage({ data, detail }: { data: BootstrapData; detail: { type: str
                         className={`h-24 w-24 flex-none overflow-hidden rounded-2xl border bg-white ${activeImageIndex === index ? "border-[#0d3e83] ring-2 ring-[#0d3e83]/20" : "border-slate-200"}`}
                         aria-label={`Show product image ${index + 1}`}
                       >
-                        <img src={item.url} alt={item.altText || title} className="h-full w-full object-cover" />
+                        <img src={item.url} alt={item.caption || item.title} className="h-full w-full object-cover" />
                       </button>
                     ))}
                   </div>
@@ -4310,35 +5452,68 @@ function DetailPage({ data, detail }: { data: BootstrapData; detail: { type: str
                 )}
 
                 <div className="mt-7 grid gap-3 rounded-3xl bg-[#f7f9fb] p-5 sm:grid-cols-2">
-                  <Info label="SKU" value={product.sku} />
-                  <Info label="Stock" value={product.stock > 0 ? `${product.stock} ${product.unit}` : "Out of stock"} />
+                  <Info label="SKU" value={currentVariant?.sku || product.sku} />
+                  <Info 
+                    label="Stock" 
+                    value={
+                      <span className="flex items-center gap-2">
+                        {currentStock > 0 ? `${currentStock} ${product.unit}` : "Out of stock"}
+                        {currentStock > 0 && currentStock <= 20 && (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-black text-amber-800 animate-pulse">
+                            ⚠️ Low Stock
+                          </span>
+                        )}
+                      </span>
+                    } 
+                  />
                   <Info label="MRP" value={money(product.mainPrice)} />
-                  <Info label="Discount Price" value={money(product.discountPrice)} />
+                  <Info label="Discount Price" value={money(currentPrice)} />
                   <Info label="GST" value={`${product.gstPercentage}%`} />
-                  <Info label="Final Estimate" value={money(product.finalPayablePrice)} />
+                  <Info label="Final Estimate" value={money(currentPrice * (1 + product.gstPercentage / 100) + product.deliveryCharge)} />
                 </div>
 
                 <div className="mt-7">
                   <p className="mb-3 text-sm font-black text-slate-900">Pack Size</p>
                   <div className="grid gap-3 sm:grid-cols-3">
-                    <div className="rounded-2xl border-2 border-[#0d3e83] bg-white p-4 text-center">
-                      <p className="text-lg font-black text-slate-900">{product.packSize || product.unit}</p>
-                      <p className="mt-1 text-sm font-black text-[#0d3e83]">{money(product.discountPrice)}</p>
-                    </div>
+                    {product.variants?.length ? (
+                      product.variants.filter((v) => v.isEnabled).map((variant) => {
+                        const isLowVariant = variant.stockQuantity > 0 && variant.stockQuantity <= 20;
+                        return (
+                          <button
+                            key={variant.id}
+                            onClick={() => setSelectedVariantId(variant.id)}
+                            className={`rounded-2xl border-2 p-4 text-center transition-colors relative ${selectedVariantId === variant.id ? "border-[#0d3e83] bg-white" : "border-slate-200 bg-[#fbfcfe] hover:border-[#0d3e83]"}`}
+                          >
+                            {isLowVariant && (
+                              <span className="absolute top-2 right-2 text-[9px] font-bold text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200 animate-pulse">
+                                Low Stock
+                              </span>
+                            )}
+                            <p className="text-lg font-black text-slate-900 mt-2">{variant.sizeLabel}</p>
+                            <p className={`mt-1 text-sm font-black ${selectedVariantId === variant.id ? "text-[#0d3e83]" : "text-slate-500"}`}>{money(variant.priceOverride ?? product.discountPrice)}</p>
+                          </button>
+                        );
+                      })
+                    ) : (
+                      <div className="rounded-2xl border-2 border-[#0d3e83] bg-white p-4 text-center">
+                        <p className="text-lg font-black text-slate-900">{product.packSize || product.unit}</p>
+                        <p className="mt-1 text-sm font-black text-[#0d3e83]">{money(product.discountPrice)}</p>
+                      </div>
+                    )}
                   </div>
                 </div>
 
                 <div className="mt-7 grid min-w-0 gap-3 sm:grid-cols-[170px_minmax(190px,1fr)_minmax(130px,0.8fr)]">
-                  <QuantityStepper value={quantity} max={product.stock} onChange={setQuantity} ariaLabel={`${product.name} quantity`} className="h-14 rounded-full" />
+                  <QuantityStepper value={quantity} max={currentStock} onChange={setQuantity} ariaLabel={`${product.name} quantity`} className="h-14 rounded-full" />
                   <button
                     type="button"
-                    disabled={product.stock <= 0}
-                    onClick={() => addToCart(product.id, quantity)}
+                    disabled={currentStock <= 0}
+                    onClick={() => addToCart(product.id, quantity, selectedVariantId || undefined)}
                     className="inline-flex h-14 min-w-0 items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[#0d3e83] px-6 text-sm font-black text-white disabled:bg-slate-300"
                   >
                     <ShoppingCart className="h-5 w-5" /> Add to cart
                   </button>
-                  <button type="button" disabled={product.stock <= 0} onClick={buyNow} className="inline-flex h-14 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-slate-950 px-6 text-sm font-black text-white disabled:bg-slate-300">
+                  <button type="button" disabled={currentStock <= 0} onClick={buyNow} className="inline-flex h-14 min-w-0 items-center justify-center whitespace-nowrap rounded-full bg-slate-950 px-6 text-sm font-black text-white disabled:bg-slate-300">
                     Buy Now
                   </button>
                 </div>
@@ -4464,9 +5639,9 @@ function DetailPage({ data, detail }: { data: BootstrapData; detail: { type: str
             )}
             {detail.type === "services" && (
               <div className="mt-6 grid gap-3 rounded-2xl bg-[#f7f9fb] p-5 sm:grid-cols-3">
-                <Info label="Starting price" value={row.startingPrice ? `${money(row.startingPrice)} ${row.priceUnit}` : "Request quote"} />
-                <Info label="Estimated time" value={row.estimatedTime || "Depends on area"} />
-                <Info label="Featured" value={row.isFeatured ? "Yes" : "No"} />
+                <Info label="Pricing Model" value={row.startingPrice && row.startingPrice > 0 ? `${money(row.startingPrice)} ${row.priceUnit}` : (row.moq ? `${row.moq} (Custom B2B Quote)` : "Custom B2B Quote")} />
+                <Info label="Estimated Production" value={row.estimatedTime || "15-25 business days"} />
+                <Info label="Bulk Supply" value="Pan-India & International Export" />
               </div>
             )}
             <div className="mt-8 prose max-w-none text-slate-700">
@@ -4611,11 +5786,11 @@ function DetailPage({ data, detail }: { data: BootstrapData; detail: { type: str
   );
 }
 
-function Info({ label, value }: { label: string; value: string }) {
+function Info({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-400">{label}</p>
-      <p className="mt-1 font-black text-[#0d3e83]">{value}</p>
+      <div className="mt-1 font-black text-[#0d3e83]">{value}</div>
     </div>
   );
 }
@@ -4672,13 +5847,18 @@ const adminModules: Array<{ id: AdminModule; label: string }> = [
   { id: "banners", label: "Banners" },
   { id: "gallery", label: "Gallery" },
   { id: "videos", label: "Videos" },
+  { id: "video-reels", label: "Video Reels" },
   { id: "coupons", label: "Coupons / Offers" },
+  { id: "homepage-tiles", label: "Homepage Tiles" },
+  { id: "collections", label: "Collections" },
+  { id: "homepage-sections", label: "Homepage Sections" },
+  { id: "homepage-about", label: "Home - About Section" },
   { id: "settings", label: "Settings" },
   { id: "adminUsers", label: "Admin Users" },
 ];
 
 function AdminLogin({ onLogin }: { onLogin: (user: any) => void }) {
-  const [email, setEmail] = useState("admin@gauranitai.com");
+  const [email, setEmail] = useState("admin@prepasole.com");
   const [password, setPassword] = useState("admin123");
   const [message, setMessage] = useState("");
 
@@ -4698,15 +5878,15 @@ function AdminLogin({ onLogin }: { onLogin: (user: any) => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f4f7fb] px-4">
       <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 shadow-xl shadow-blue-950/5">
-        <img src={logoImage} alt="Gauranitai logo" className="mx-auto h-20 w-20 rounded-full object-contain" />
-        <h1 className="mt-5 text-center font-['Cinzel'] text-3xl font-semibold text-[#092b5c]">Gauranitai Admin</h1>
+        <img src={logoImage} alt="Prepasole logo" className="mx-auto h-20 w-20 rounded-full object-contain" />
+        <h1 className="mt-5 text-center font-['Cinzel'] text-3xl font-semibold text-[#092b5c]">Prepasole Admin</h1>
         <p className="mt-2 text-center text-sm text-slate-500">Protected admin panel for products, services, orders, leads, CMS and settings.</p>
         <div className="mt-6 grid gap-4">
           <TextInput label="Email" value={email} onChange={setEmail} />
           <TextInput label="Password" value={password} onChange={setPassword} />
           <button onClick={login} className="rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white">Login</button>
         </div>
-        <p className="mt-4 rounded-xl bg-[#fffaf0] p-3 text-xs font-bold text-[#805f13]">Development login: admin@gauranitai.com / admin123</p>
+        <p className="mt-4 rounded-xl bg-[#fffaf0] p-3 text-xs font-bold text-[#805f13]">Development login: admin@prepasole.com / admin123</p>
         {message && <p className="mt-3 text-sm font-semibold text-[#0d3e83]">{message}</p>}
       </div>
     </div>
@@ -4716,6 +5896,9 @@ function AdminLogin({ onLogin }: { onLogin: (user: any) => void }) {
 function adminEndpoint(module: AdminModule) {
   if (module === "product-categories" || module === "service-categories") return "categories";
   if (module === "product-enquiries" || module === "service-bookings") return "leads";
+  if (module === "homepage-tiles") return "homepageTiles";
+  if (module === "homepage-sections" || module === "homepage-about") return "homepageSectionSettings";
+  if (module === "video-reels") return "videoReels";
   return module;
 }
 
@@ -4862,9 +6045,9 @@ function AdminApp() {
     <div className="min-h-screen bg-[#f4f7fb] text-slate-900">
       <aside className="fixed inset-y-0 left-0 hidden h-dvh w-72 flex-col overflow-y-auto overscroll-contain border-r border-slate-200 bg-white p-5 lg:flex">
         <a href="/" className="flex flex-none items-center gap-3">
-          <img src={logoImage} alt="Gauranitai logo" className="h-12 w-12 rounded-full object-contain" />
+          <img src={logoImage} alt="Prepasole logo" className="h-12 w-12 rounded-full object-contain" />
           <div>
-            <p className="font-['Cinzel'] text-xl font-semibold tracking-normal text-[#0d3e83]">Gauranitai</p>
+            <p className="font-['Cinzel'] text-xl font-semibold tracking-normal text-[#0d3e83]">Prepasole</p>
             <p className="text-xs font-semibold text-slate-500">Admin Panel</p>
           </div>
         </a>
@@ -4881,7 +6064,7 @@ function AdminApp() {
         <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 px-4 py-4 backdrop-blur sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <img src={logoImage} alt="Gauranitai logo" className="h-11 w-11 rounded-full object-contain lg:hidden" />
+              <img src={logoImage} alt="Prepasole logo" className="h-11 w-11 rounded-full object-contain lg:hidden" />
               <div>
                 <p className="text-sm font-bold uppercase tracking-[0.16em] text-[#c9a24a]">Admin Panel</p>
                 <h1 className="font-['Cinzel'] text-2xl font-semibold tracking-normal text-[#092b5c] sm:text-3xl">
@@ -4941,8 +6124,16 @@ function orderItemCount(order: Partial<Order>) {
 }
 
 function sameCustomerOrders(order: Order, orders: Order[]) {
-  const phone = order.phone.replace(/\D/g, "");
-  return orders.filter((row) => row.id !== order.id && (row.phone.replace(/\D/g, "") === phone || row.email.toLowerCase() === order.email.toLowerCase()));
+  const phone = (order.phone || "").replace(/\D/g, "");
+  const email = (order.email || "").toLowerCase();
+  return orders.filter((row) => {
+    if (row.id === order.id) return false;
+    const rowPhone = (row.phone || "").replace(/\D/g, "");
+    const rowEmail = (row.email || "").toLowerCase();
+    const phoneMatch = phone && rowPhone && rowPhone === phone;
+    const emailMatch = email && rowEmail && rowEmail === email;
+    return phoneMatch || emailMatch;
+  });
 }
 
 function OrderDetailPanel({ order, orders }: { order: Order; orders: Order[] }) {
@@ -6020,16 +7211,29 @@ function AdminBannerCMS({
     setMessage("");
   }
 
-  async function uploadBannerImage(files: FileList | null) {
+  async function uploadDesktopImage(files: FileList | null) {
     const file = files?.[0];
     if (!file) return;
-    setMessage("Uploading banner image...");
+    setMessage("Uploading desktop banner image...");
     try {
       const url = await uploadAdminImage(file);
       setForm({ ...form, imageUrl: url });
-      setMessage("Banner image uploaded.");
+      setMessage("Desktop banner image uploaded.");
     } catch (err: any) {
-      setMessage(err.message || "Banner image upload failed");
+      setMessage(err.message || "Desktop banner image upload failed");
+    }
+  }
+
+  async function uploadMobileImage(files: FileList | null) {
+    const file = files?.[0];
+    if (!file) return;
+    setMessage("Uploading mobile banner image...");
+    try {
+      const url = await uploadAdminImage(file);
+      setForm({ ...form, mobileImageUrl: url });
+      setMessage("Mobile banner image uploaded.");
+    } catch (err: any) {
+      setMessage(err.message || "Mobile banner image upload failed");
     }
   }
 
@@ -6046,20 +7250,38 @@ function AdminBannerCMS({
           </button>
         </div>
 
-        <div className="mt-5 overflow-hidden rounded-3xl border border-slate-200 bg-[#f7f9fb]">
-          {form.imageUrl ? (
-            <img src={form.imageUrl} alt="Banner preview" className="aspect-[16/7] w-full object-cover" />
-          ) : (
-            <div className="flex aspect-[16/7] items-center justify-center text-sm font-bold text-slate-400">Banner preview</div>
-          )}
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-[#f7f9fb]">
+            {form.imageUrl ? (
+              <img src={form.imageUrl} alt="Desktop Banner preview" className="aspect-[16/9] w-full object-cover" />
+            ) : (
+              <div className="flex aspect-[16/9] items-center justify-center text-xs font-bold text-slate-400 p-6 text-center">Desktop Banner preview (16:9)</div>
+            )}
+          </div>
+          <div className="overflow-hidden rounded-3xl border border-slate-200 bg-[#f7f9fb]">
+            {form.mobileImageUrl ? (
+              <img src={form.mobileImageUrl} alt="Mobile Banner preview" className="aspect-[9/16] h-40 mx-auto object-cover" />
+            ) : (
+              <div className="flex h-40 items-center justify-center text-xs font-bold text-slate-400 p-6 text-center">Mobile Banner preview (9:16)</div>
+            )}
+          </div>
         </div>
 
         <div className="mt-5 grid gap-4">
-          <label className="grid min-w-0 gap-2 text-sm font-bold text-slate-700">
-            Banner Image Upload
-            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => uploadBannerImage(event.target.files)} className="block w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs text-slate-500 file:mr-3 file:max-w-full file:rounded-full file:border-0 file:bg-[#0d3e83] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" />
+          <label className="grid min-w-0 gap-1.5 text-sm font-bold text-slate-700">
+            Desktop Banner (1920×1080)
+            <span className="text-xs font-normal text-slate-450">Recommended dimensions: 1920x1080 px for wide screens</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => uploadDesktopImage(event.target.files)} className="block w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs text-slate-500 file:mr-3 file:max-w-full file:rounded-full file:border-0 file:bg-[#0d3e83] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" />
           </label>
-          <TextInput label="Image URL" value={form.imageUrl || ""} onChange={(value) => setForm({ ...form, imageUrl: value })} />
+          <TextInput label="Desktop Image URL" value={form.imageUrl || ""} onChange={(value) => setForm({ ...form, imageUrl: value })} />
+          
+          <label className="grid min-w-0 gap-1.5 text-sm font-bold text-slate-700">
+            Mobile Banner (1080×1920)
+            <span className="text-xs font-normal text-slate-450">Recommended dimensions: 1080x1920 px for mobile viewports</span>
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" onChange={(event) => uploadMobileImage(event.target.files)} className="block w-full min-w-0 max-w-full truncate rounded-xl border border-slate-200 bg-white px-3 py-3 text-xs text-slate-500 file:mr-3 file:max-w-full file:rounded-full file:border-0 file:bg-[#0d3e83] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white" />
+          </label>
+          <TextInput label="Mobile Image URL" value={form.mobileImageUrl || ""} onChange={(value) => setForm({ ...form, mobileImageUrl: value })} />
+
           <TextInput label="Title" value={form.title || ""} onChange={(value) => setForm({ ...form, title: value })} />
           <label className="grid gap-2 text-sm font-bold text-slate-700">
             Subtitle
@@ -6128,6 +7350,163 @@ function AdminBannerCMS({
   );
 }
 
+function AdminHomeAboutEditor({
+  rows,
+  saveRow,
+  setForm,
+  form,
+}: {
+  rows: any[];
+  saveRow: () => void;
+  setForm: (val: any) => void;
+  form: Record<string, string>;
+}) {
+  const aboutRow = rows.find((r) => r.sectionKey === "about") || {
+    id: 4,
+    sectionKey: "about",
+    title: "Professional shoe care and footwear that lasts.",
+    subtitle: "ABOUT PREPASOLE",
+    content: "Prepasole provides professional shoe cleaning, polishing, restoration, and footwear care products. Our mission is to engineer high-grade shoe care solutions built for comfort, shine, and longevity while delivering expert care techniques across every material.",
+    videoUrl: "https://youtu.be/ke4P3xLM16o?si=KY_Yub3bZaX6MwiZ",
+    features: [
+      "Proper Craftsmanship Techniques",
+      "Certified High-Grade Materials",
+      "Complete Care For Every Shoe Type",
+      "100% Quality & Service Guarantee"
+    ],
+    isEnabled: true
+  };
+
+  useEffect(() => {
+    if (aboutRow) {
+      setForm({
+        id: String(aboutRow.id || ""),
+        sectionKey: "about",
+        title: aboutRow.title || "Professional shoe care and footwear that lasts.",
+        subtitle: (aboutRow.subtitle || "ABOUT PREPASOLE").replace(/& NKB ENTERPRISES/gi, "").replace(/✨/gi, "").trim(),
+        content: aboutRow.content || "Prepasole provides professional shoe cleaning, polishing, restoration, and footwear care products. Our mission is to engineer high-grade shoe care solutions built for comfort, shine, and longevity while delivering expert care techniques across every material.",
+        videoUrl: aboutRow.videoUrl || "https://youtu.be/ke4P3xLM16o?si=KY_Yub3bZaX6MwiZ",
+        features: Array.isArray(aboutRow.features) ? aboutRow.features.map((f: string) => f.replace(/^([^\s\w\d]+)\s*/, "").trim()).join("\n") : (aboutRow.features || ""),
+        isEnabled: String(aboutRow.isEnabled !== false),
+      });
+    }
+  }, [rows]);
+
+  const update = (key: string, value: string) => {
+    setForm((prev: any) => ({ ...prev, [key]: value }));
+  };
+
+  return (
+    <div className="mx-auto max-w-4xl space-y-8 rounded-3xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xl shadow-blue-950/5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-6">
+        <div>
+          <span className="inline-flex rounded-full bg-[#fffaf0] border border-[#f5e6cc] px-3 py-1 text-xs font-black uppercase tracking-[0.16em] text-[#805f13]">
+            CMS MANAGER
+          </span>
+          <h2 className="mt-2 font-['Cinzel'] text-2xl font-bold text-[#092b5c]">
+            Homepage - About Section Settings
+          </h2>
+          <p className="mt-1 text-xs text-slate-500">
+            Edit the brand motto, tagline, feature highlights with emojis, and embedded video URL shown on the homepage.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={saveRow}
+          className="inline-flex items-center gap-2 rounded-full bg-[#0d3e83] hover:bg-[#092c5d] px-6 py-3 text-xs font-bold text-white shadow-md transition-all cursor-pointer"
+        >
+          <Save className="h-4 w-4" />
+          <span>Save About Section</span>
+        </button>
+      </div>
+
+      <div className="grid gap-6 sm:grid-cols-2">
+        <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 sm:col-span-2">
+          <span>Subtitle / Eyebrow Badge</span>
+          <input
+            type="text"
+            className="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium outline-none focus:border-[#0d3e83] focus:bg-white"
+            value={form.subtitle || ""}
+            onChange={(e) => update("subtitle", e.target.value)}
+            placeholder="e.g. ABOUT PREPASOLE & NKB ENTERPRISES"
+          />
+        </label>
+
+        <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 sm:col-span-2">
+          <span>Main Section Heading</span>
+          <input
+            type="text"
+            className="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium outline-none focus:border-[#0d3e83] focus:bg-white"
+            value={form.title || ""}
+            onChange={(e) => update("title", e.target.value)}
+            placeholder="e.g. Professional shoe care and footwear that lasts."
+          />
+        </label>
+
+        <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 sm:col-span-2">
+          <span>Brand Motto / Description Paragraph</span>
+          <textarea
+            rows={4}
+            className="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium outline-none focus:border-[#0d3e83] focus:bg-white"
+            value={form.content || ""}
+            onChange={(e) => update("content", e.target.value)}
+            placeholder="Explain brand motto and manufacturing care mission..."
+          />
+        </label>
+
+        <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 sm:col-span-2">
+          <span>YouTube Video URL</span>
+          <input
+            type="text"
+            className="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium outline-none focus:border-[#0d3e83] focus:bg-white"
+            value={form.videoUrl || ""}
+            onChange={(e) => update("videoUrl", e.target.value)}
+            placeholder="e.g. https://www.youtube.com/watch?v=qCFYvlHkDcE"
+          />
+          <span className="text-[11px] text-slate-400 font-normal">
+            Supports any YouTube video URL, YouTube Shorts link, or embed link.
+          </span>
+        </label>
+
+        <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-slate-700 sm:col-span-2">
+          <span>Feature Cards (One per line, include emojis!)</span>
+          <textarea
+            rows={5}
+            className="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium outline-none focus:border-[#0d3e83] focus:bg-white font-mono text-xs"
+            value={form.features || ""}
+            onChange={(e) => update("features", e.target.value)}
+            placeholder="👟 Proper Craftsmanship Techniques&#10;⚡ Certified High-Grade Materials&#10;🛡️ Complete Care For Every Shoe Type&#10;💎 100% Quality & Service Guarantee"
+          />
+        </label>
+
+        <label className="grid gap-2 text-xs font-bold uppercase tracking-wider text-slate-700">
+          <span>Section Status</span>
+          <select
+            className="rounded-xl border border-slate-200 bg-slate-50/50 px-4 py-3 text-sm font-medium outline-none focus:border-[#0d3e83] focus:bg-white"
+            value={form.isEnabled || "true"}
+            onChange={(e) => update("isEnabled", e.target.value)}
+          >
+            <option value="true">Enabled (Visible on Homepage)</option>
+            <option value="false">Disabled (Hidden)</option>
+          </select>
+        </label>
+      </div>
+
+      <div className="pt-4 border-t border-slate-100 flex justify-end">
+        <button
+          type="button"
+          onClick={saveRow}
+          className="inline-flex items-center gap-2 rounded-full bg-[#0d3e83] hover:bg-[#092c5d] px-8 py-3 text-sm font-bold text-white shadow-md transition-all cursor-pointer"
+        >
+          <Save className="h-4 w-4" />
+          <span>Save About Section</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function AdminModuleView(props: {
   active: AdminModule;
   rows: any[];
@@ -6143,6 +7522,10 @@ function AdminModuleView(props: {
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [localMessage, setLocalMessage] = useState("");
   const [productFormOpen, setProductFormOpen] = useState(false);
+
+  if (active === "homepage-about") {
+    return <AdminHomeAboutEditor rows={rows} saveRow={saveRow} setForm={setForm} form={form} />;
+  }
   const exportLinks: Partial<Record<AdminModule, Array<{ label: string; href: string }>>> = {
     products: [
       { label: "Export Products CSV", href: "/api/admin/products/export.csv" },
@@ -6367,12 +7750,24 @@ function AdminModuleView(props: {
                 </div>
               </div>
             )}
-            {active === "products" && <ProductImageUploadPanel form={form} setForm={setForm} setMessage={setLocalMessage} />}
-            <DynamicForm active={active} form={form} setForm={setForm} />
-            <button onClick={saveRow} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white">
-              <Save className="h-4 w-4" /> Save
-            </button>
-            {localMessage && <p className="mt-4 rounded-xl bg-[#fffaf0] p-3 text-sm font-bold text-[#805f13]">{localMessage}</p>}
+            {active === "products" ? (
+              <ProductFormPanel
+                form={form}
+                setForm={setForm}
+                saveRow={saveRow}
+                editingId={editingId}
+                localMessage={localMessage}
+                setLocalMessage={setLocalMessage}
+              />
+            ) : (
+              <>
+                <DynamicForm active={active} form={form} setForm={setForm} />
+                <button onClick={saveRow} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white">
+                  <Save className="h-4 w-4" /> Save
+                </button>
+                {localMessage && <p className="mt-4 rounded-xl bg-[#fffaf0] p-3 text-sm font-bold text-[#805f13]">{localMessage}</p>}
+              </>
+            )}
           </>
         )}
       </div>
@@ -6394,7 +7789,7 @@ function AdminModuleView(props: {
           {rows.map((row) => (
             <div key={row.id} className="flex flex-col gap-3 border-b border-slate-100 p-4 last:border-b-0 md:flex-row md:items-center md:justify-between">
               <div>
-                <p className="font-bold text-slate-900">{row.orderNumber || row.leadNumber || row.jobTitle || row.title || row.name || row.question || row.customerName || row.companyName || row.code || `Item #${row.id}`}</p>
+                <p className="font-bold text-slate-900">{row.orderNumber || row.leadNumber || row.jobTitle || row.title || row.name || row.question || row.customerName || row.companyName || row.code || row.labelText || row.sectionKey || `Item #${row.id}`}</p>
                 <p className="mt-1 text-sm text-slate-500">{row.category || row.sku || row.phone || row.email || row.serviceUsed || row.type || row.status || row.orderStatus}</p>
                 {row.resumeUrl && (
                   <a href={row.resumeUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-sm font-bold text-[#0d3e83] underline underline-offset-4">
@@ -6426,6 +7821,9 @@ const adminFieldLabels: Record<string, string> = {
   deliveryChargeAbove500: "Delivery charge after slab amount",
   freeDeliveryAbove: "Free delivery from amount",
   minimumOrderAmount: "Delivery slab amount",
+  highlights: "Product Highlights (4 bullet points, one per line)",
+  isPlaceholderImage: "Is AI Placeholder Image",
+  mobileImageUrl: "Mobile Banner Image (1080×1920)",
 };
 
 function adminFieldLabel(field: string) {
@@ -6518,11 +7916,1397 @@ function AdminImageInput({
   );
 }
 
+// --- PRODUCT FORM REDESIGN COMPONENTS ---
+
+function isFootwearCategory(categoryName: string): boolean {
+  if (!categoryName) return false;
+  const name = categoryName.toLowerCase();
+  const nonFootwearKeywords = ["kit", "spray", "polish", "shine", "waterproof", "cream", "brush", "eraser", "shield", "cleaner"];
+  const matchesNonFootwear = nonFootwearKeywords.some(keyword => name.includes(keyword));
+  if (matchesNonFootwear) return false;
+  
+  const footwearKeywords = ["shoe", "sneaker", "sandal", "slipper", "boot", "footwear", "heel", "loafers", "clogs"];
+  const matchesFootwear = footwearKeywords.some(keyword => name.includes(keyword));
+  
+  const footwearCategoriesList = [
+    "casual shoes", "leather shoes", "sports shoes", "sneakers", "formal shoes", 
+    "sandals & slippers", "kids' shoes", "bulk / corporate orders"
+  ];
+  return footwearCategoriesList.includes(name) || (matchesFootwear && !matchesNonFootwear);
+}
+
+function generateSKU(name: string, category: string, unit: string) {
+  if (!name) return "";
+  const catAbbr = (category || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 4) || "SHOE";
+  const nameSlug = (name || "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "-")
+    .split("-")
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("-");
+  const sizeUnit = (unit || "1-PAIR")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  return `${catAbbr}-${nameSlug}-${sizeUnit}`;
+}
+
+const AVAILABLE_COLORS = [
+  { name: "Black", hex: "#000000" },
+  { name: "White", hex: "#FFFFFF" },
+  { name: "Brown", hex: "#8B4513" },
+  { name: "Tan", hex: "#D2B48C" },
+  { name: "Navy", hex: "#000080" },
+  { name: "Grey", hex: "#808080" },
+  { name: "Cherry", hex: "#800020" },
+  { name: "Neutral", hex: "#F5F5DC" },
+];
+
+const hsnCodes = [
+  { code: "6403", label: "Leather Footwear (Rubber/Leather soles & leather uppers)" },
+  { code: "6404", label: "Textile Footwear (Rubber/Leather soles & textile uppers)" },
+  { code: "6402", label: "Other Footwear (Rubber/Plastic uppers & soles)" },
+  { code: "6401", label: "Waterproof Footwear" },
+  { code: "6405", label: "Other Footwear (Miscellaneous)" },
+  { code: "6406", label: "Footwear Parts (Uppers, Soles, Inner soles)" },
+  { code: "3405", label: "Shoe Polishes, Creams, and Restorers" },
+  { code: "3809", label: "Waterproofing and Finishing Agents" },
+];
+
+function CategorySelect({
+  value,
+  onChange,
+  categories,
+  onCategoryCreated,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  categories: any[];
+  onCategoryCreated: (newCat: any) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
+
+  const filtered = categories.filter((cat) =>
+    cat.name.toLowerCase().includes(query.toLowerCase())
+  );
+
+  const exactMatch = categories.find(
+    (cat) => cat.name.toLowerCase() === query.trim().toLowerCase()
+  );
+
+  const handleCreateNew = async () => {
+    const trimmed = query.trim();
+    if (!trimmed) return;
+    try {
+      const newCat = await api<any>("/api/admin/categories", {
+        method: "POST",
+        body: JSON.stringify({
+          name: trimmed,
+          type: "product",
+          description: `${trimmed} category created inline.`,
+          isActive: true,
+        }),
+      });
+      onCategoryCreated(newCat);
+      onChange(newCat.name);
+      setQuery("");
+      setIsOpen(false);
+    } catch (err: any) {
+      alert(err.message || "Failed to create category");
+    }
+  };
+
+  return (
+    <div ref={containerRef} className="relative">
+      <div className="flex gap-2">
+        <input
+          type="text"
+          className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+          placeholder="Search or select category..."
+          value={isOpen ? query : value}
+          onChange={(e) => {
+            setQuery(e.target.value);
+            setIsOpen(true);
+          }}
+          onFocus={() => {
+            setQuery("");
+            setIsOpen(true);
+          }}
+        />
+        {isOpen && (
+          <button
+            type="button"
+            onClick={() => setIsOpen(false)}
+            className="rounded-xl border border-slate-200 bg-slate-50 px-3 hover:bg-slate-100"
+          >
+            <X className="h-4 w-4 text-slate-500" />
+          </button>
+        )}
+      </div>
+      {isOpen && (
+        <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-xl border border-slate-200 bg-white p-1 shadow-lg">
+          {filtered.map((cat) => (
+            <button
+              key={cat.id}
+              type="button"
+              className="w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-slate-100 focus:bg-slate-100"
+              onClick={() => {
+                onChange(cat.name);
+                setIsOpen(false);
+              }}
+            >
+              {cat.name}
+            </button>
+          ))}
+          {query.trim() && !exactMatch && (
+            <button
+              type="button"
+              className="w-full rounded-lg px-3 py-2 text-left text-sm text-[#0d3e83] font-bold hover:bg-[#f0f5fa] focus:bg-[#f0f5fa]"
+              onClick={handleCreateNew}
+            >
+              + Create new category: "{query.trim()}"
+            </button>
+          )}
+          {filtered.length === 0 && !query.trim() && (
+            <p className="p-3 text-center text-xs text-slate-400">No categories found</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function HsnCodeSelect({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+}) {
+  const [isCustom, setIsCustom] = useState(() => {
+    if (!value) return false;
+    return !hsnCodes.some((h) => h.code === value);
+  });
+
+  return (
+    <div className="grid gap-2 min-w-0">
+      <select
+        className="w-full max-w-full truncate rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+        value={isCustom ? "custom" : value}
+        onChange={(e) => {
+          const val = e.target.value;
+          if (val === "custom") {
+            setIsCustom(true);
+            onChange("");
+          } else {
+            setIsCustom(false);
+            onChange(val);
+          }
+        }}
+      >
+        <option value="">Select HSN Code...</option>
+        {hsnCodes.map((h) => (
+          <option key={h.code} value={h.code}>
+            {h.code} - {h.label}
+          </option>
+        ))}
+        <option value="custom">Other / Enter Custom HSN Code</option>
+      </select>
+      {isCustom && (
+        <input
+          type="text"
+          className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+          placeholder="Enter Custom 4 to 8-digit HSN Code..."
+          value={value}
+          onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ""))}
+        />
+      )}
+    </div>
+  );
+}
+
+function TagInput({
+  value,
+  onChange,
+  placeholder,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  placeholder: string;
+}) {
+  const [input, setInput] = useState("");
+  
+  const tags: string[] = useMemo(() => {
+    if (!value) return [];
+    try {
+      if (value.startsWith("[")) {
+        return JSON.parse(value);
+      }
+    } catch (e) {}
+    return value.split("\n").filter(Boolean);
+  }, [value]);
+
+  const handleAdd = () => {
+    const trimmed = input.trim();
+    if (trimmed && !tags.includes(trimmed)) {
+      const nextTags = [...tags, trimmed];
+      onChange(JSON.stringify(nextTags));
+      setInput("");
+    }
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      handleAdd();
+    }
+  };
+
+  const handleRemove = (tag: string) => {
+    const nextTags = tags.filter((t) => t !== tag);
+    onChange(JSON.stringify(nextTags));
+  };
+
+  return (
+    <div className="grid gap-2">
+      <div className="flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-2">
+        {tags.map((tag) => (
+          <span
+            key={tag}
+            className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-bold text-slate-800"
+          >
+            {tag}
+            <button
+              type="button"
+              onClick={() => handleRemove(tag)}
+              className="text-slate-400 hover:text-slate-600"
+            >
+              <X className="h-3 w-3" />
+            </button>
+          </span>
+        ))}
+        <input
+          type="text"
+          className="flex-1 min-w-32 bg-transparent px-2 py-1 text-sm outline-none"
+          placeholder={placeholder}
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          onBlur={handleAdd}
+        />
+      </div>
+      <p className="text-xs text-slate-400 font-medium">Type and press Enter to add a tag.</p>
+    </div>
+  );
+}
+
+function SerpPreview({
+  title,
+  description,
+  slug,
+}: {
+  title: string;
+  description: string;
+  slug: string;
+}) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-4 shadow-sm">
+      <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Google Search Result Preview</p>
+      <div className="mt-3">
+        <p className="text-xs text-[#202124] truncate">https://prepasole.com/products/{slug || "product-slug"}</p>
+        <h3 className="mt-1 text-lg font-medium text-[#1a0dab] hover:underline cursor-pointer leading-tight truncate">
+          {title || "Please enter SEO Title"}
+        </h3>
+        <p className="mt-1 text-sm text-[#4d5156] leading-relaxed line-clamp-2">
+          {description || "Please enter SEO Description to see how it will appear in search results."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function CharCount({
+  value,
+  min,
+  max,
+}: {
+  value: string;
+  min: number;
+  max: number;
+}) {
+  const count = (value || "").length;
+  const isGood = count >= min && count <= max;
+  const isOver = count > max;
+  
+  let color = "text-slate-400";
+  if (isGood) color = "text-green-600";
+  else if (isOver) color = "text-red-600";
+
+  return (
+    <span className={`text-[11px] font-semibold ${color}`}>
+      {count} characters {isGood ? "(Optimal Length)" : isOver ? "(Too Long)" : `(Recommended: ${min}-${max})`}
+    </span>
+  );
+}
+
+function ToggleSwitch({
+  checked,
+  onChange,
+  label,
+  description,
+}: {
+  checked: boolean;
+  onChange: (val: boolean) => void;
+  label: string;
+  description?: string;
+}) {
+  return (
+    <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-100 p-4 hover:bg-slate-50 transition-colors">
+      <div className="grid gap-1">
+        <span className="text-sm font-bold text-slate-900">{label}</span>
+        {description && <span className="text-xs font-semibold text-slate-500">{description}</span>}
+      </div>
+      <button
+        type="button"
+        onClick={() => onChange(!checked)}
+        className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
+          checked ? "bg-[#0d3e83]" : "bg-slate-200"
+        }`}
+      >
+        <span
+          className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+            checked ? "translate-x-5" : "translate-x-0"
+          }`}
+        />
+      </button>
+    </div>
+  );
+}
+
+function ProductFormPanel({
+  form,
+  setForm,
+  saveRow,
+  editingId,
+  localMessage,
+  setLocalMessage,
+}: {
+  form: Record<string, string>;
+  setForm: (value: Record<string, string>) => void;
+  saveRow: () => void;
+  editingId: number | null;
+  localMessage: string;
+  setLocalMessage: (val: string) => void;
+}) {
+  const [activeTab, setActiveTab] = useState("basic");
+  const update = (key: string, value: string) => setForm({ ...form, [key]: value });
+
+  // Get categories from API
+  const [categories, setCategories] = useState<any[]>([]);
+  useEffect(() => {
+    api<any[]>("/api/admin/categories")
+      .then((data) => setCategories(data.filter((c) => c.type === "product")))
+      .catch((err) => console.error(err));
+  }, []);
+
+  const handleCategoryCreated = (newCat: any) => {
+    setCategories((current) => [...current, newCat]);
+  };
+
+  // Snapshot for dirty state tracking
+  const [initialSnapshot, setInitialSnapshot] = useState("");
+  useEffect(() => {
+    if (editingId) {
+      setInitialSnapshot(JSON.stringify(form));
+    } else {
+      setInitialSnapshot(JSON.stringify(defaultForm("products")));
+    }
+  }, [editingId, form.id]);
+
+  const isDirty = initialSnapshot && JSON.stringify(form) !== initialSnapshot;
+
+  const handleCategoryChange = (val: string) => {
+    const nextIsFootwear = isFootwearCategory(val);
+    setForm({
+      ...form,
+      category: val,
+      hasVariants: nextIsFootwear ? "true" : "false",
+      hsnCode: nextIsFootwear ? "6403" : "3405",
+    });
+  };
+
+  // SKU auto generation trigger
+  const handleRegenSku = () => {
+    const nextSku = generateSKU(form.name, form.category, form.unit);
+    update("sku", nextSku);
+  };
+
+  // SEO auto generation trigger
+  const handleRegenSeo = () => {
+    const title = form.name ? `${form.name} | Prepasole Shoe Care` : "";
+    const desc = form.shortDescription ? `${form.shortDescription} Buy premium shoe care from Prepasole.` : "";
+    const keywords = form.name && form.category ? `${form.name.toLowerCase()}, ${form.category.toLowerCase()}, prepasole, shoe care` : "";
+    setForm({
+      ...form,
+      seoTitle: title,
+      seoDescription: desc,
+      seoKeywords: keywords,
+    });
+  };
+
+  // Media Tab URL parsing
+  const galleryUrls = useMemo(() => splitLines(form.imageUrls), [form.imageUrls]);
+
+  // Cover & Gallery upload validation & trigger
+  const [uploadError, setUploadError] = useState("");
+  
+  const uploadCover = async (files: FileList | null) => {
+    const file = files?.[0];
+    if (!file) return;
+    setUploadError("");
+    
+    // validation
+    if (file.size > 5 * 1024 * 1024) {
+      setUploadError("Cover Image Error: File size exceeds 5MB limit.");
+      return;
+    }
+    if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+      setUploadError("Cover Image Error: Invalid format. Only PNG, JPG, WEBP, and GIF are allowed.");
+      return;
+    }
+
+    setLocalMessage("Uploading cover image...");
+    try {
+      const url = await uploadAdminImage(file);
+      setForm({ ...form, coverImage: url });
+      setLocalMessage("Cover image uploaded.");
+    } catch (err: any) {
+      setLocalMessage(err.message || "Cover image upload failed");
+    }
+  };
+
+  const uploadGallery = async (files: FileList | null) => {
+    const selectedFiles = Array.from(files || []);
+    if (!selectedFiles.length) return;
+    setUploadError("");
+
+    // validation
+    for (const file of selectedFiles) {
+      if (file.size > 5 * 1024 * 1024) {
+        setUploadError(`Gallery Error: File "${file.name}" exceeds 5MB limit.`);
+        return;
+      }
+      if (!["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type)) {
+        setUploadError(`Gallery Error: File "${file.name}" has an invalid format.`);
+        return;
+      }
+    }
+
+    setLocalMessage(`Uploading ${selectedFiles.length} gallery image${selectedFiles.length > 1 ? "s" : ""}...`);
+    try {
+      const uploadedUrls = [];
+      for (const file of selectedFiles) {
+        uploadedUrls.push(await uploadAdminImage(file));
+      }
+      const nextUrls = [...galleryUrls, ...uploadedUrls].filter(Boolean);
+      setForm({ ...form, imageUrls: nextUrls.join("\n") });
+      setLocalMessage(`${uploadedUrls.length} gallery image${uploadedUrls.length > 1 ? "s" : ""} uploaded.`);
+    } catch (err: any) {
+      setLocalMessage(err.message || "Gallery upload failed");
+    }
+  };
+
+  const removeGalleryUrl = (url: string) => {
+    setForm({ ...form, imageUrls: galleryUrls.filter((item) => item !== url).join("\n") });
+  };
+
+  const setAsCover = (url: string) => {
+    const nextGallery = galleryUrls.filter((item) => item !== url);
+    if (form.coverImage) {
+      nextGallery.push(form.coverImage);
+    }
+    setForm({
+      ...form,
+      coverImage: url,
+      imageUrls: nextGallery.filter(Boolean).join("\n"),
+    });
+  };
+
+  // Drag and Drop Gallery reorder
+  const [draggedIdx, setDraggedIdx] = useState<number | null>(null);
+
+  const handleDragStart = (idx: number) => {
+    setDraggedIdx(idx);
+  };
+
+  const handleDragOver = (e: React.DragEvent, idx: number) => {
+    e.preventDefault();
+  };
+
+  const handleDrop = (idx: number) => {
+    if (draggedIdx === null || draggedIdx === idx) return;
+    const nextUrls = [...galleryUrls];
+    const draggedItem = nextUrls[draggedIdx];
+    nextUrls.splice(draggedIdx, 1);
+    nextUrls.splice(idx, 0, draggedItem);
+    setForm({ ...form, imageUrls: nextUrls.join("\n") });
+    setDraggedIdx(null);
+  };
+
+  // Variants Parsing
+  const isFootwear = isFootwearCategory(form.category);
+  const hasVariants = form.hasVariants === "true";
+  
+  const variantAttributes = useMemo(() => {
+    try {
+      return form.variantAttributes ? JSON.parse(form.variantAttributes) : { sizes: [], colors: [] };
+    } catch (e) {
+      return { sizes: [], colors: [] };
+    }
+  }, [form.variantAttributes]);
+
+  const selectedSizes: (string | number)[] = variantAttributes.sizes || [];
+  const selectedColors: string[] = variantAttributes.colors || [];
+
+  const variantsList = useMemo(() => {
+    try {
+      return form.variants ? JSON.parse(form.variants) : [];
+    } catch (e) {
+      return [];
+    }
+  }, [form.variants]);
+
+  // Roller up stock count
+  const totalStock = useMemo(() => {
+    if (!hasVariants) return Number(form.stock || 0);
+    return variantsList.reduce((sum: number, v: any) => sum + (v.isActive ? Number(v.stock || 0) : 0), 0);
+  }, [hasVariants, form.stock, variantsList]);
+
+  // Sync stock automatically
+  useEffect(() => {
+    if (hasVariants) {
+      update("stock", String(totalStock));
+    }
+  }, [totalStock, hasVariants]);
+
+  // Combination grid generator
+  const generateVariantCombinations = (sizes: any[], colors: any[]) => {
+    const sizeList = sizes.length > 0 ? sizes : ["Default"];
+    const colorList = colors.length > 0 ? colors : ["Default"];
+    const nextVariants: any[] = [];
+    let idxCounter = 0;
+
+    for (const size of sizeList) {
+      for (const color of colorList) {
+        // Find existing
+        const existing = variantsList.find(
+          (v: any) => String(v.size) === String(size === "Default" ? "" : size) && String(v.color) === String(color === "Default" ? "" : color)
+        );
+
+        const sizeVal = size === "Default" ? "" : size;
+        const colorVal = color === "Default" ? "" : color;
+        
+        const sizeStr = sizeVal ? `-${sizeVal}` : "";
+        const colorStr = colorVal ? `-${colorVal.toUpperCase().slice(0, 3)}` : "";
+        const autoSku = `${form.sku || "SKU"}${sizeStr}${colorStr}`;
+
+        const sizeLabel = sizeVal && colorVal 
+          ? `${sizeVal} / ${colorVal}` 
+          : sizeVal 
+            ? `Size ${sizeVal}` 
+            : colorVal 
+              ? colorVal 
+              : "Default";
+
+        nextVariants.push({
+          id: existing?.id || (editingId || 0) * 100 + idxCounter + 1000,
+          productId: Number(editingId || 0),
+          sku: existing?.sku || autoSku,
+          size: sizeVal,
+          color: colorVal,
+          sizeLabel: existing?.sizeLabel || sizeLabel,
+          stock: existing?.stock !== undefined ? Number(existing.stock) : 50,
+          stockQuantity: existing?.stockQuantity !== undefined ? Number(existing.stockQuantity) : 50,
+          priceOverride: existing?.priceOverride !== undefined ? existing.priceOverride : null,
+          isActive: existing?.isActive !== undefined ? !!existing.isActive : true,
+          isEnabled: existing?.isEnabled !== undefined ? !!existing.isEnabled : true,
+        });
+        idxCounter++;
+      }
+    }
+    update("variants", JSON.stringify(nextVariants));
+  };
+
+  const handleToggleSize = (size: string | number) => {
+    const nextSizes = selectedSizes.includes(size)
+      ? selectedSizes.filter((s) => s !== size)
+      : [...selectedSizes, size];
+    const nextAttributes = { ...variantAttributes, sizes: nextSizes };
+    update("variantAttributes", JSON.stringify(nextAttributes));
+    generateVariantCombinations(nextSizes, selectedColors);
+  };
+
+  const handleToggleColor = (color: string) => {
+    const nextColors = selectedColors.includes(color)
+      ? selectedColors.filter((c) => c !== color)
+      : [...selectedColors, color];
+    const nextAttributes = { ...variantAttributes, colors: nextColors };
+    update("variantAttributes", JSON.stringify(nextAttributes));
+    generateVariantCombinations(selectedSizes, nextColors);
+  };
+
+  const handleUpdateVariant = (idx: number, key: string, val: any) => {
+    const nextVariants = [...variantsList];
+    nextVariants[idx] = {
+      ...nextVariants[idx],
+      [key]: val,
+      ...(key === "stock" ? { stockQuantity: Number(val) } : {}),
+      ...(key === "isActive" ? { isEnabled: !!val } : {}),
+    };
+    update("variants", JSON.stringify(nextVariants));
+  };
+
+  const [bulkStock, setBulkStock] = useState("");
+  const handleApplyBulkStock = () => {
+    const parsed = parseInt(bulkStock);
+    if (isNaN(parsed)) return;
+    const nextVariants = variantsList.map((v: any) => ({
+      ...v,
+      stock: parsed,
+      stockQuantity: parsed,
+    }));
+    update("variants", JSON.stringify(nextVariants));
+    setBulkStock("");
+  };
+
+  // Pricing calculations
+  const mainPriceNum = Number(form.mainPrice || 0);
+  const discountPriceNum = Number(form.discountPrice || 0);
+  const gstPercentNum = Number(form.gstPercentage || 0);
+  const deliveryChargeNum = Number(form.deliveryCharge || 0);
+
+  const priceSavings = mainPriceNum - discountPriceNum;
+  const savingsPct = mainPriceNum > 0 ? Math.round((priceSavings / mainPriceNum) * 100) : 0;
+  
+  const gstAmount = Math.round(discountPriceNum * (gstPercentNum / 100));
+  const finalPrice = discountPriceNum + gstAmount + deliveryChargeNum;
+
+  // Tabs layout configuration
+  const tabs = [
+    { id: "basic", label: "Basic Info", icon: InfoIcon },
+    { id: "media", label: "Media", icon: ImageIcon },
+    { id: "variants", label: "Variants & Inventory", icon: Layers },
+    { id: "pricing", label: "Pricing & Shipping", icon: Percent },
+    { id: "descriptions", label: "Descriptions", icon: FileText },
+    { id: "seo", label: "SEO", icon: Globe },
+    { id: "visibility", label: "Visibility & Flags", icon: SettingsIcon },
+  ];
+
+  return (
+    <div className="flex flex-col gap-6">
+      {/* Tab Navigation Rail */}
+      <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
+        <div className="flex flex-row gap-1 overflow-x-auto border-b border-slate-200 pb-2 lg:flex-col lg:border-b-0 lg:border-r lg:border-slate-100 lg:pb-0 lg:pr-4">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isSel = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-bold transition-all shrink-0 lg:shrink ${
+                  isSel
+                    ? "bg-[#0d3e83]/10 text-[#0d3e83]"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-800"
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="truncate">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab Content Area */}
+        <div className="min-w-0 space-y-5">
+          {/* TAB 1: BASIC INFO */}
+          {activeTab === "basic" && (
+            <div className="grid gap-4">
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Product Name
+                <input
+                  type="text"
+                  className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  placeholder="e.g. Premium Shoe Cleaner Spray 250ml"
+                  value={form.name || ""}
+                  onChange={(e) => update("name", e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Category
+                <CategorySelect
+                  value={form.category || ""}
+                  onChange={handleCategoryChange}
+                  categories={categories}
+                  onCategoryCreated={handleCategoryCreated}
+                />
+              </label>
+              <div className="grid gap-4 sm:grid-cols-2 min-w-0">
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  <div className="flex items-center justify-between">
+                    <span>SKU Code</span>
+                    <button
+                      type="button"
+                      onClick={handleRegenSku}
+                      className="inline-flex items-center gap-1 text-xs font-bold text-[#0d3e83] hover:underline"
+                    >
+                      <RefreshCw className="h-3 w-3" /> Auto-suggest
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                    placeholder="e.g. SHOE-CLEAN-250ML"
+                    value={form.sku || ""}
+                    onChange={(e) => update("sku", e.target.value)}
+                  />
+                  <span className="text-[11px] text-slate-400 font-semibold">Auto-generated from product name and category — edit if needed.</span>
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  HSN Code
+                  <HsnCodeSelect
+                    value={form.hsnCode || ""}
+                    onChange={(val) => update("hsnCode", val)}
+                  />
+                </label>
+              </div>
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Short Description
+                <textarea
+                  className="w-full max-w-full min-h-20 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  placeholder="e.g. Everyday deep cleaning spray for premium sneakers and leather footwear."
+                  value={form.shortDescription || ""}
+                  onChange={(e) => update("shortDescription", e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+
+          {/* TAB 2: MEDIA */}
+          {activeTab === "media" && (
+            <div className="grid gap-5">
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-4">
+                  <p className="text-sm font-bold text-slate-700">Cover Image</p>
+                  <p className="mt-0.5 text-xs text-slate-400 font-semibold mb-3">Square 1:1 ratio, min 1000x1000px, light neutral background.</p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={(e) => uploadCover(e.target.files)}
+                    className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-full file:border-0 file:bg-[#0d3e83] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white"
+                  />
+                  <div className="mt-4 flex justify-center">
+                    {form.coverImage ? (
+                      <div className="relative group h-40 w-40 rounded-xl overflow-hidden border border-slate-200 shadow-sm">
+                        <img src={form.coverImage} alt="Cover" className="h-full w-full object-cover" />
+                        <button
+                          type="button"
+                          onClick={() => update("coverImage", "")}
+                          className="absolute right-1.5 top-1.5 rounded-full bg-red-600/90 p-1.5 text-white opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                        <span className="absolute bottom-1.5 left-1.5 rounded bg-[#0d3e83] px-2 py-0.5 text-[10px] font-black text-white uppercase tracking-wider shadow">
+                          Cover
+                        </span>
+                      </div>
+                    ) : (
+                      <div className="flex h-40 w-40 items-center justify-center rounded-xl border-2 border-dashed border-slate-200 text-xs font-bold text-slate-400">
+                        No Cover Image
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-100 bg-[#f8fafc] p-4">
+                  <p className="text-sm font-bold text-slate-700">Gallery Images</p>
+                  <p className="mt-0.5 text-xs text-slate-400 font-semibold mb-3">Drag images to reorder them. The first is hover secondary preview.</p>
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    onChange={(e) => uploadGallery(e.target.files)}
+                    className="block w-full text-xs text-slate-500 file:mr-3 file:rounded-full file:border-0 file:bg-[#0d3e83] file:px-4 file:py-2 file:text-xs file:font-bold file:text-white"
+                  />
+                </div>
+              </div>
+
+              {uploadError && (
+                <p className="text-xs font-bold text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-100">{uploadError}</p>
+              )}
+
+              <div>
+                <p className="mb-2 text-xs font-black uppercase tracking-[0.14em] text-slate-400">Gallery Preview (Drag to reorder)</p>
+                <div className="grid min-w-0 gap-3 sm:grid-cols-2 2xl:grid-cols-3">
+                  {galleryUrls.map((url, idx) => (
+                    <div
+                      key={url}
+                      draggable
+                      onDragStart={() => handleDragStart(idx)}
+                      onDragOver={(e) => handleDragOver(e, idx)}
+                      onDrop={() => handleDrop(idx)}
+                      className={`relative overflow-hidden rounded-2xl border bg-white cursor-grab active:cursor-grabbing transition-all ${
+                        draggedIdx === idx ? "border-[#0d3e83] opacity-40 scale-95" : "border-slate-200 hover:border-slate-300"
+                      }`}
+                    >
+                      <img src={url} alt="Product gallery preview" className="h-28 w-full object-cover pointer-events-none" />
+                      <div className="absolute right-2 top-2 flex gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => setAsCover(url)}
+                          className="rounded-full bg-white/95 px-2 py-1 text-[10px] font-black text-[#0d3e83] shadow hover:bg-white transition-colors"
+                        >
+                          Cover
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => removeGalleryUrl(url)}
+                          className="rounded-full bg-white/95 px-2 py-1 text-[10px] font-black text-red-600 shadow hover:bg-white transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <div className="absolute bottom-2 left-2 rounded bg-black/60 px-1.5 py-0.5 text-[9px] font-bold text-white uppercase tracking-wider pointer-events-none">
+                        ☰ Drag
+                      </div>
+                    </div>
+                  ))}
+                  {!galleryUrls.length && (
+                    <div className="flex h-28 items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white text-xs font-bold text-slate-400 sm:col-span-2 2xl:col-span-3">
+                      No gallery images uploaded.
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 3: VARIANTS & INVENTORY */}
+          {activeTab === "variants" && (
+            <div className="grid gap-5">
+              <ToggleSwitch
+                checked={hasVariants}
+                onChange={(val) => update("hasVariants", String(val))}
+                label="Enable Sizes & Colors Variants"
+                description="Enable this to add sizes/colors variant combinations instead of a single flat product stock."
+              />
+
+              {hasVariants ? (
+                <>
+                  {/* SIZES */}
+                  <div className="rounded-xl border border-slate-100 bg-white p-4">
+                    <p className="text-sm font-bold text-slate-700 mb-2">Sizes Available</p>
+                    <div className="flex flex-wrap gap-2">
+                      {[5, 6, 7, 8, 9, 10, 11, 12].map((size) => {
+                        const isSel = selectedSizes.includes(size) || selectedSizes.includes(String(size));
+                        return (
+                          <button
+                            key={size}
+                            type="button"
+                            onClick={() => handleToggleSize(size)}
+                            className={`h-10 w-10 rounded-xl border text-sm font-bold transition-colors ${
+                              isSel
+                                ? "border-[#0d3e83] bg-[#0d3e83] text-white shadow-sm"
+                                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                            }`}
+                          >
+                            {size}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* COLORS */}
+                  <div className="rounded-xl border border-slate-100 bg-white p-4">
+                    <p className="text-sm font-bold text-slate-700 mb-2">Colors Available</p>
+                    <div className="flex flex-wrap gap-2">
+                      {AVAILABLE_COLORS.map((col) => {
+                        const isSel = selectedColors.includes(col.name);
+                        return (
+                          <button
+                            key={col.name}
+                            type="button"
+                            onClick={() => handleToggleColor(col.name)}
+                            className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition-all hover:scale-105 ${
+                              isSel
+                                ? "border-[#0d3e83] bg-[#0d3e83]/5 text-[#0d3e83] ring-1 ring-[#0d3e83]"
+                                : "border-slate-200 bg-white text-slate-600"
+                            }`}
+                          >
+                            <span
+                              className="h-3.5 w-3.5 rounded-full border border-slate-300 shadow-inner"
+                              style={{ backgroundColor: col.hex }}
+                            />
+                            {col.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* BULK SET & STOCK ROLLUP */}
+                  <div className="flex flex-col gap-4 rounded-xl border border-slate-100 bg-[#f8fafc] p-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="grid gap-1">
+                      <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Rollup Stock</span>
+                      <span className="text-2xl font-black text-slate-900">{totalStock} Units</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="number"
+                        className="w-32 rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold outline-none focus:border-[#0d3e83]"
+                        placeholder="Bulk Stock"
+                        value={bulkStock}
+                        onChange={(e) => setBulkStock(e.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={handleApplyBulkStock}
+                        className="rounded-xl bg-[#0d3e83] px-4 py-2 text-xs font-bold text-white hover:bg-[#092c5d] transition-colors"
+                      >
+                        Apply to All
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* TABLE */}
+                  <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+                    <table className="min-w-full divide-y divide-slate-200 text-sm">
+                      <thead className="bg-slate-50">
+                        <tr>
+                          <th className="px-4 py-3 text-left font-bold text-slate-600">Variant</th>
+                          <th className="px-4 py-3 text-left font-bold text-slate-600">SKU Code</th>
+                          <th className="px-4 py-3 text-left font-bold text-slate-600">Stock</th>
+                          <th className="px-4 py-3 text-left font-bold text-slate-600">Price Override</th>
+                          <th className="px-4 py-3 text-center font-bold text-slate-600">Active</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 bg-white">
+                        {variantsList.map((variant: any, idx: number) => (
+                          <tr key={variant.id || `${variant.size}-${variant.color}`}>
+                            <td className="px-4 py-3 font-bold text-slate-900">
+                              {variant.sizeLabel}
+                            </td>
+                            <td className="px-4 py-3">
+                              <input
+                                type="text"
+                                className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[#0d3e83]"
+                                value={variant.sku || ""}
+                                onChange={(e) => handleUpdateVariant(idx, "sku", e.target.value)}
+                              />
+                            </td>
+                            <td className="px-4 py-3">
+                              <input
+                                type="number"
+                                className="w-20 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[#0d3e83]"
+                                value={variant.stock !== undefined ? variant.stock : 0}
+                                onChange={(e) => handleUpdateVariant(idx, "stock", parseInt(e.target.value) || 0)}
+                              />
+                            </td>
+                            <td className="px-4 py-3">
+                              <input
+                                type="number"
+                                className="w-24 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[#0d3e83]"
+                                placeholder="None"
+                                value={variant.priceOverride || ""}
+                                onChange={(e) => handleUpdateVariant(idx, "priceOverride", e.target.value ? Number(e.target.value) : null)}
+                              />
+                            </td>
+                            <td className="px-4 py-3 text-center">
+                              <input
+                                type="checkbox"
+                                className="h-4.5 w-4.5 rounded border-slate-300 text-[#0d3e83] focus:ring-[#0d3e83]/30"
+                                checked={variant.isActive !== undefined ? !!variant.isActive : true}
+                                onChange={(e) => handleUpdateVariant(idx, "isActive", e.target.checked)}
+                              />
+                            </td>
+                          </tr>
+                        ))}
+                        {variantsList.length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="py-6 text-center font-semibold text-slate-400">
+                              Select sizes/colors above to generate variants.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
+                </>
+              ) : (
+                <div className="grid gap-4 min-w-0">
+                  <div className="grid gap-4 sm:grid-cols-2 min-w-0">
+                    <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                      Stock Unit / Pack Size
+                      <input
+                        type="text"
+                        className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                        placeholder="e.g. 250ml Spray or 1 Pair"
+                        value={form.unit || ""}
+                        onChange={(e) => { update("unit", e.target.value); update("packSize", e.target.value); }}
+                      />
+                    </label>
+                    <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                      Flat Stock Count
+                      <input
+                        type="number"
+                        className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                        value={form.stock || "0"}
+                        onChange={(e) => update("stock", e.target.value)}
+                      />
+                    </label>
+                  </div>
+                  <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                    Low Stock Alert Threshold
+                    <input
+                      type="number"
+                      className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                      value={form.lowStockAlert || "20"}
+                      onChange={(e) => update("lowStockAlert", e.target.value)}
+                    />
+                  </label>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* TAB 4: PRICING & SHIPPING */}
+          {activeTab === "pricing" && (
+            <div className="grid gap-4 min-w-0">
+              <div className="grid gap-4 sm:grid-cols-2 min-w-0">
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  Original Price (₹)
+                  <input
+                    type="number"
+                    className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                    value={form.mainPrice || "0"}
+                    onChange={(e) => update("mainPrice", e.target.value)}
+                  />
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  Selling Price (Discount Price) (₹)
+                  <input
+                    type="number"
+                    className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                    value={form.discountPrice || "0"}
+                    onChange={(e) => update("discountPrice", e.target.value)}
+                  />
+                </label>
+              </div>
+
+              {/* SAVINGS CHIP */}
+              {priceSavings > 0 && mainPriceNum > 0 && (
+                <div className="flex">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-green-50 px-3 py-1.5 text-xs font-bold text-green-700 border border-green-200">
+                    🎉 You Save: ₹{priceSavings} ({savingsPct}%)
+                  </span>
+                </div>
+              )}
+
+              {/* PRICING WARNING */}
+              {discountPriceNum >= mainPriceNum && mainPriceNum > 0 && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs font-bold text-amber-700">
+                  ⚠️ Warning: Selling Price should be less than the Original Price.
+                </div>
+              )}
+
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                GST Percentage Slab (%)
+                <select
+                  className="w-full max-w-full truncate rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.gstPercentage || "18"}
+                  onChange={(e) => update("gstPercentage", e.target.value)}
+                >
+                  <option value="0">0% (GST Exempted)</option>
+                  <option value="5">5% GST</option>
+                  <option value="12">12% GST</option>
+                  <option value="18">18% GST (Standard Care Slabs)</option>
+                  <option value="28">28% GST</option>
+                </select>
+              </label>
+
+              {/* PRICING BREAKDOWN */}
+              <div className="rounded-xl border border-slate-200 bg-[#f8fafc] p-4">
+                <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Live Price Breakdown</p>
+                <div className="space-y-1.5 text-sm">
+                  <div className="flex justify-between font-semibold text-slate-600">
+                    <span>Base Selling Price:</span>
+                    <span>₹{discountPriceNum}</span>
+                  </div>
+                  <div className="flex justify-between font-semibold text-slate-600">
+                    <span>GST ({gstPercentNum}%):</span>
+                    <span>+₹{gstAmount}</span>
+                  </div>
+                  <div className="flex justify-between font-semibold text-slate-600">
+                    <span>Fallback Delivery Charge:</span>
+                    <span>+₹{deliveryChargeNum}</span>
+                  </div>
+                  <div className="h-px bg-slate-200 my-2" />
+                  <div className="flex justify-between text-base font-black text-slate-900">
+                    <span>Final Payable Price:</span>
+                    <span>₹{finalPrice}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid gap-4 sm:grid-cols-2 min-w-0">
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  Fallback Delivery Charge (₹)
+                  <input
+                    type="number"
+                    className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                    value={form.deliveryCharge || "40"}
+                    onChange={(e) => update("deliveryCharge", e.target.value)}
+                  />
+                  <span className="text-[10px] text-slate-400 font-semibold">Standard shipping charge for low-amount orders.</span>
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  Delivery Slab Amount (₹)
+                  <input
+                    type="number"
+                    className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                    value={form.minimumOrderAmount || "500"}
+                    onChange={(e) => update("minimumOrderAmount", e.target.value)}
+                  />
+                  <span className="text-[10px] text-slate-400 font-semibold">Subtotal required to qualify for free shipping.</span>
+                </label>
+              </div>
+              
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Minimum Order Quantity
+                <input
+                  type="number"
+                  className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.minimumOrderQuantity || "1"}
+                  onChange={(e) => update("minimumOrderQuantity", e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+
+          {/* TAB 5: DESCRIPTIONS */}
+          {activeTab === "descriptions" && (
+            <div className="grid gap-4 min-w-0">
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Full Description
+                <textarea
+                  className="w-full max-w-full min-h-24 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.fullDescription || ""}
+                  onChange={(e) => update("fullDescription", e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Benefits (One per line)
+                <textarea
+                  className="w-full max-w-full min-h-20 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.benefits || ""}
+                  onChange={(e) => update("benefits", e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Highlights (One per line)
+                <textarea
+                  className="w-full max-w-full min-h-20 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.highlights || ""}
+                  onChange={(e) => update("highlights", e.target.value)}
+                />
+              </label>
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Usage Instructions
+                <textarea
+                  className="w-full max-w-full min-h-20 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.usageInstructions || ""}
+                  onChange={(e) => update("usageInstructions", e.target.value)}
+                />
+              </label>
+              
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Suitable Surfaces
+                <TagInput
+                  value={form.suitableSurfaces || ""}
+                  onChange={(val) => update("suitableSurfaces", val)}
+                  placeholder="Type surface (e.g. Leather) and hit Enter"
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                Safety Instructions
+                <TagInput
+                  value={form.safetyInstructions || ""}
+                  onChange={(val) => update("safetyInstructions", val)}
+                  placeholder="Type safety rule and hit Enter"
+                />
+              </label>
+
+              <div className="grid gap-4 sm:grid-cols-2 min-w-0">
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  Ingredients
+                  <textarea
+                    className="w-full max-w-full min-h-20 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                    value={form.ingredients || ""}
+                    onChange={(e) => update("ingredients", e.target.value)}
+                  />
+                </label>
+                <label className="grid gap-1.5 text-sm font-bold text-slate-700 min-w-0">
+                  Storage Instructions
+                  <textarea
+                    className="w-full max-w-full min-h-20 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                    value={form.storageInstructions || ""}
+                    onChange={(e) => update("storageInstructions", e.target.value)}
+                  />
+                </label>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: SEO */}
+          {activeTab === "seo" && (
+            <div className="grid gap-4 min-w-0">
+              <div className="flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleRegenSeo}
+                  className="inline-flex items-center gap-1 rounded-full bg-[#0d3e83]/10 px-3 py-1.5 text-xs font-bold text-[#0d3e83] hover:bg-[#0d3e83]/20"
+                >
+                  <RefreshCw className="h-3 w-3" /> Auto-generate SEO
+                </button>
+              </div>
+
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                <div className="flex justify-between">
+                  <span>SEO Title</span>
+                  <CharCount value={form.seoTitle} min={50} max={60} />
+                </div>
+                <input
+                  type="text"
+                  className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.seoTitle || ""}
+                  onChange={(e) => update("seoTitle", e.target.value)}
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                <div className="flex justify-between">
+                  <span>SEO Description</span>
+                  <CharCount value={form.seoDescription} min={120} max={160} />
+                </div>
+                <textarea
+                  className="w-full max-w-full min-h-20 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  value={form.seoDescription || ""}
+                  onChange={(e) => update("seoDescription", e.target.value)}
+                />
+              </label>
+
+              <label className="grid gap-1.5 text-sm font-bold text-slate-700">
+                SEO Keywords (Comma-separated)
+                <input
+                  type="text"
+                  className="w-full max-w-full rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]"
+                  placeholder="e.g. shoe care, shoe cleaner, prepasole"
+                  value={form.seoKeywords || ""}
+                  onChange={(e) => update("seoKeywords", e.target.value)}
+                />
+              </label>
+
+              <SerpPreview
+                title={form.seoTitle}
+                description={form.seoDescription}
+                slug={form.slug}
+              />
+            </div>
+          )}
+
+          {/* TAB 7: VISIBILITY & FLAGS */}
+          {activeTab === "visibility" && (
+            <div className="grid gap-4">
+              <ToggleSwitch
+                checked={form.isFeatured === "true"}
+                onChange={(val) => update("isFeatured", String(val))}
+                label="Featured Product"
+                description="Show this product inside the homepage Featured Products carousel."
+              />
+              <ToggleSwitch
+                checked={form.isBestSeller === "true"}
+                onChange={(val) => update("isBestSeller", String(val))}
+                label="Bestseller Badge"
+                description="Tag this product with a Bestseller label and promote it accordingly."
+              />
+              <ToggleSwitch
+                checked={form.isNewLaunch === "true"}
+                onChange={(val) => update("isNewLaunch", String(val))}
+                label="New Launch Badge"
+                description="Tag this product as a new arrival and display it in new collections."
+              />
+              <ToggleSwitch
+                checked={form.isActive === "true"}
+                onChange={(val) => update("isActive", String(val))}
+                label="Publish Status (Active)"
+                description="Enable this product to make it visible and purchasable on the storefront."
+              />
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Sticky Bottom Actions Bar */}
+      <div className="sticky bottom-0 z-10 -mx-6 -mb-6 mt-6 flex items-center justify-between border-t border-slate-200 bg-white p-4 shadow-[0_-4px_12px_rgba(0,0,0,0.05)] sm:rounded-b-2xl">
+        <div className="flex items-center gap-2">
+          {isDirty ? (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">
+              <span className="h-2 w-2 rounded-full bg-amber-500 animate-pulse" />
+              Unsaved Changes
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1.5 text-xs font-bold text-green-700">
+              <Check className="h-3 w-3" />
+              All Changes Saved
+            </span>
+          )}
+          {localMessage && (
+            <span className="text-xs font-semibold text-slate-500 line-clamp-1 max-w-[200px] sm:max-w-xs">{localMessage}</span>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={saveRow}
+          className="inline-flex items-center gap-2 rounded-full bg-[#0d3e83] px-6 py-2.5 text-sm font-bold text-white hover:bg-[#092c5d] transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-[#0d3e83]/40"
+        >
+          <Save className="h-4 w-4" />
+          Save Product
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function DynamicForm({ active, form, setForm }: { active: AdminModule; form: Record<string, string>; setForm: (value: Record<string, string>) => void }) {
   const update = (key: string, value: string) => setForm({ ...form, [key]: value });
   const fieldSets: Record<string, string[]> = {
     services: ["title", "category", "startingPrice", "priceUnit", "discountPrice", "shortDescription", "fullDescription", "benefits", "processSteps", "suitableFor", "toolsUsed", "estimatedTime", "serviceAreas", "coverImage", "imageUrls", "videoType", "youtubeUrl", "localVideoUrl", "faqItems", "seoTitle", "seoDescription", "seoKeywords", "isFeatured", "isActive"],
-    products: ["name", "category", "sku", "hsnCode", "mainPrice", "discountPrice", "gstPercentage", "deliveryCharge", "unit", "packSize", "minimumOrderAmount", "minimumOrderQuantity", "stock", "lowStockAlert", "shortDescription", "fullDescription", "benefits", "usageInstructions", "suitableSurfaces", "safetyInstructions", "ingredients", "storageInstructions", "videoType", "youtubeUrl", "localVideoUrl", "faqItems", "htmlContent", "seoTitle", "seoDescription", "seoKeywords", "isFeatured", "isBestSeller", "isNewLaunch", "isActive"],
+    products: ["name", "category", "sku", "hsnCode", "mainPrice", "discountPrice", "gstPercentage", "deliveryCharge", "unit", "packSize", "minimumOrderAmount", "minimumOrderQuantity", "stock", "lowStockAlert", "shortDescription", "fullDescription", "benefits", "highlights", "isPlaceholderImage", "usageInstructions", "suitableSurfaces", "safetyInstructions", "ingredients", "storageInstructions", "videoType", "youtubeUrl", "localVideoUrl", "faqItems", "variants", "htmlContent", "seoTitle", "seoDescription", "seoKeywords", "isFeatured", "isBestSeller", "isNewLaunch", "isActive"],
     orders: ["orderStatus", "paymentStatus", "adminNotes"],
     reviews: ["orderNumber", "productName", "customerName", "phone", "email", "rating", "review", "status", "adminNotes"],
     leads: ["name", "phone", "email", "companyName", "requirementType", "productRequired", "serviceRequired", "address", "floorType", "approxAreaSqFt", "preferredDate", "preferredTime", "source", "status", "priority", "assignedTo", "followUpDate", "adminNotes", "message"],
@@ -6532,7 +9316,7 @@ function DynamicForm({ active, form, setForm }: { active: AdminModule; form: Rec
     enquiries: ["name", "phone", "email", "serviceRequired", "productRequired", "address", "message", "status", "adminNotes"],
     faqs: ["category", "question", "answer", "displayOrder", "isActive"],
     testimonials: ["customerName", "rating", "review", "image", "serviceUsed", "location", "isActive"],
-    banners: ["title", "subtitle", "imageUrl", "ctaText", "ctaLink", "badgeText", "displayOrder", "isActive"],
+    banners: ["title", "subtitle", "imageUrl", "mobileImageUrl", "ctaText", "ctaLink", "badgeText", "displayOrder", "isActive"],
     categories: ["name", "type", "description", "image", "icon", "seoTitle", "seoDescription", "seoKeywords", "sortOrder", "isActive"],
     "product-categories": ["name", "type", "description", "image", "icon", "seoTitle", "seoDescription", "seoKeywords", "sortOrder", "isActive"],
     "service-categories": ["name", "type", "description", "image", "icon", "seoTitle", "seoDescription", "seoKeywords", "sortOrder", "isActive"],
@@ -6542,18 +9326,23 @@ function DynamicForm({ active, form, setForm }: { active: AdminModule; form: Rec
     careerJobs: ["title", "department", "location", "jobType", "salaryRange", "shortDescription", "fullDescription", "checklist", "responsibilities", "requirements", "seoTitle", "seoDescription", "seoKeywords", "status", "isActive"],
     careerApplications: ["jobTitle", "name", "phone", "email", "resumeUrl", "resumeFileName", "message", "status", "adminNotes"],
     adminUsers: ["name", "email", "role", "password", "isActive"],
+    "video-reels": ["title", "youtubeUrl", "thumbnailUrl", "isEnabled", "position"],
+    "homepage-tiles": ["labelText", "linkUrl", "imageUrl", "altText", "textColorDefault", "textColorHover", "openInNewTab", "isEnabled", "position"],
+    "homepage-sections": ["sectionKey", "title", "subtitle", "content", "videoUrl", "features", "isEnabled"],
+    collections: ["title", "handle", "isEnabled", "position", "items"],
     settings: ["brandName", "tagline", "logoUrl", "phone", "whatsappNumber", "email", "address", "googleMapLink", "instagramLink", "facebookLink", "youtubeLink", "linkedinLink", "workingHours", "codEnabled", "razorpayEnabled", "upiManualEnabled", "bankTransferEnabled", "upiId", "bankName", "accountNumber", "ifscCode", "defaultGstPercentage", "deliveryCharge", "deliveryChargeBelow500", "deliveryChargeAbove500", "freeDeliveryAbove", "minimumOrderAmount", "siteTitle", "defaultMetaDescription", "openGraphImage", "robotsTxt"],
   };
 
   return (
     <div className="grid gap-4">
       {(fieldSets[active] || []).map((field) => {
-        const isLong = ["shortDescription", "fullDescription", "benefits", "processSteps", "suitableFor", "toolsUsed", "serviceAreas", "content", "tags", "message", "adminNotes", "answer", "review", "subtitle", "safetyInstructions", "suitableSurfaces", "usageInstructions", "seoDescription", "htmlContent", "robotsTxt", "imageUrls", "faqItems", "checklist", "responsibilities", "requirements"].includes(field);
+        const isLong = ["shortDescription", "fullDescription", "benefits", "highlights", "processSteps", "suitableFor", "toolsUsed", "serviceAreas", "content", "tags", "message", "adminNotes", "answer", "review", "subtitle", "safetyInstructions", "suitableSurfaces", "usageInstructions", "seoDescription", "htmlContent", "robotsTxt", "imageUrls", "faqItems", "variants", "checklist", "responsibilities", "requirements", "items"].includes(field);
         const selectOptions = active === "orders" && field === "orderStatus" ? orderStatusOptions
           : active === "orders" && field === "paymentStatus" ? paymentStatusOptions
             : active === "careerJobs" && field === "status" ? careerJobStatusOptions
               : active === "careerApplications" && field === "status" ? careerApplicationStatusOptions
-                : null;
+              : ["isPlaceholderImage", "isFeatured", "isBestSeller", "isNewLaunch", "isActive", "isEnabled"].includes(field) ? ["true", "false"]
+              : null;
         const isSingleImage = singleAdminImageFields.has(field);
         const isMultiImage = multiAdminImageFields.has(field);
         return (
@@ -6581,18 +9370,22 @@ function DynamicForm({ active, form, setForm }: { active: AdminModule; form: Rec
 
 function defaultForm(active: AdminModule): Record<string, string> {
   if (active === "services") return { title: "", category: "Marble Polishing", startingPrice: "0", priceUnit: "custom quote", discountPrice: "0", shortDescription: "", fullDescription: "", benefits: "", processSteps: "", suitableFor: "Homes\nOffices\nSocieties", toolsUsed: "", estimatedTime: "", serviceAreas: "", coverImage: "", imageUrls: "", videoType: "none", youtubeUrl: "", localVideoUrl: "", faqItems: "", seoTitle: "", seoDescription: "", seoKeywords: "", isFeatured: "true", isActive: "true" };
-  if (active === "products") return { name: "", category: "Floor Cleaner", sku: "", hsnCode: "", mainPrice: "0", discountPrice: "0", gstPercentage: "18", deliveryCharge: "0", unit: "1L", packSize: "1L", minimumOrderAmount: "500", minimumOrderQuantity: "1", stock: "0", lowStockAlert: "20", shortDescription: "", fullDescription: "", benefits: "", usageInstructions: "", suitableSurfaces: "", safetyInstructions: "", ingredients: "", storageInstructions: "", coverImage: "", imageUrls: "", videoType: "none", youtubeUrl: "", localVideoUrl: "", faqItems: "", htmlContent: "", seoTitle: "", seoDescription: "", seoKeywords: "", isFeatured: "false", isBestSeller: "false", isNewLaunch: "false", isActive: "true" };
-  if (active === "blogs") return { title: "", category: "Floor Cleaning", shortDescription: "", content: "", author: "Gauranitai Experts", tags: "", seoTitle: "", seoDescription: "", seoKeywords: "", status: "draft" };
+  if (active === "products") return { name: "", category: "Casual Shoes", sku: "", hsnCode: "", mainPrice: "0", discountPrice: "0", gstPercentage: "18", deliveryCharge: "0", unit: "1 Pair", packSize: "1 Pair", minimumOrderAmount: "500", minimumOrderQuantity: "1", stock: "0", lowStockAlert: "20", shortDescription: "", fullDescription: "", benefits: "", highlights: "", isPlaceholderImage: "false", usageInstructions: "", suitableSurfaces: "[]", safetyInstructions: "[]", ingredients: "", storageInstructions: "", coverImage: "", imageUrls: "", videoType: "none", youtubeUrl: "", localVideoUrl: "", faqItems: "", variants: "[]", variantAttributes: '{"sizes":[],"colors":[]}', hasVariants: "false", htmlContent: "", seoTitle: "", seoDescription: "", seoKeywords: "", isFeatured: "false", isBestSeller: "false", isNewLaunch: "false", isActive: "true" };
+  if (active === "blogs") return { title: "", category: "Floor Cleaning", shortDescription: "", content: "", author: "Prepasole Experts", tags: "", seoTitle: "", seoDescription: "", seoKeywords: "", status: "draft" };
   if (active === "enquiries") return { name: "", phone: "", email: "", serviceRequired: "", productRequired: "", address: "", message: "", status: "New", adminNotes: "" };
   if (active === "leads" || active === "product-enquiries" || active === "service-bookings") return { name: "", phone: "", email: "", companyName: "", requirementType: active === "product-enquiries" ? "Product" : active === "service-bookings" ? "Service" : "General", productRequired: "", serviceRequired: "", address: "", floorType: "", approxAreaSqFt: "", preferredDate: "", preferredTime: "", source: "manual", status: "New", priority: "Medium", assignedTo: "", followUpDate: "", adminNotes: "", message: "" };
   if (active === "orders") return { orderStatus: "Pending", paymentStatus: "COD", adminNotes: "" };
   if (active === "reviews") return { orderNumber: "", productName: "", customerName: "", phone: "", email: "", rating: "5", review: "", status: "Pending", adminNotes: "" };
   if (active === "faqs") return { category: "General", question: "", answer: "", displayOrder: "0", isActive: "true" };
   if (active === "testimonials") return { customerName: "", rating: "5", review: "", image: "", serviceUsed: "", location: "", isActive: "true" };
-  if (active === "banners") return { title: "", subtitle: "", imageUrl: "", ctaText: "Book Service", ctaLink: "/contact", badgeText: "", displayOrder: "0", isActive: "true" };
+  if (active === "banners") return { title: "", subtitle: "", imageUrl: "", mobileImageUrl: "", ctaText: "Book Service", ctaLink: "/contact", badgeText: "", displayOrder: "0", isActive: "true" };
   if (active === "categories" || active === "product-categories" || active === "service-categories") return { name: "", type: active === "product-categories" ? "product" : active === "service-categories" ? "service" : "service", description: "", image: "", icon: "", seoTitle: "", seoDescription: "", seoKeywords: "", sortOrder: "0", isActive: "true" };
   if (active === "gallery") return { title: "", imageUrl: "", altText: "", caption: "", category: "Before After", sortOrder: "0", isActive: "true" };
   if (active === "videos") return { title: "", videoType: "youtube", videoUrl: "", thumbnailUrl: "", description: "", relatedProduct: "", relatedService: "", isActive: "true" };
+  if (active === "video-reels") return { title: "", youtubeUrl: "", thumbnailUrl: "", isEnabled: "true", position: "0" };
+  if (active === "homepage-tiles") return { labelText: "", linkUrl: "", imageUrl: "", altText: "", textColorDefault: "#FFFFFF", textColorHover: "#0D3E83", openInNewTab: "false", isEnabled: "true", position: "0" };
+  if (active === "homepage-sections") return { sectionKey: "", title: "", subtitle: "", content: "", videoUrl: "", features: "", isEnabled: "true" };
+  if (active === "collections") return { title: "", handle: "", isEnabled: "true", position: "0", items: "[]" };
   if (active === "coupons") return { code: "", discountType: "flat", discountValue: "0", minimumOrder: "0", maximumDiscount: "0", expiryDate: "", usageLimit: "0", isActive: "true" };
   if (active === "careerJobs") return { title: "", department: "Service Team", location: "Mumbai", jobType: "Full Time", salaryRange: "As per experience", shortDescription: "", fullDescription: "", checklist: "", responsibilities: "", requirements: "", seoTitle: "", seoDescription: "", seoKeywords: "", status: "Open", isActive: "true" };
   if (active === "careerApplications") return { jobTitle: "", name: "", phone: "", email: "", resumeUrl: "", resumeFileName: "", message: "", status: "New", adminNotes: "" };
@@ -6602,16 +9395,38 @@ function defaultForm(active: AdminModule): Record<string, string> {
 
 function rowToForm(active: AdminModule, row: any): Record<string, string> {
   if (active === "services") return { ...defaultForm(active), ...stringifyRow(row), benefits: (row.benefits || []).join("\n"), processSteps: (row.processSteps || []).join("\n"), suitableFor: (row.suitableFor || []).join("\n"), toolsUsed: (row.toolsUsed || []).join("\n"), serviceAreas: (row.serviceAreas || []).join("\n"), imageUrls: (row.images || []).map((image: any) => image.url).join("\n"), faqItems: (row.faqs || []).map((faq: any) => `${faq.question} | ${faq.answer}`).join("\n") };
-  if (active === "products") return { ...defaultForm(active), ...stringifyRow(row), benefits: (row.benefits || []).join("\n"), suitableSurfaces: (row.suitableSurfaces || []).join("\n"), safetyInstructions: (row.safetyInstructions || []).join("\n"), imageUrls: (row.images || []).map((image: any) => image.url).join("\n"), faqItems: (row.faqs || []).map((faq: any) => `${faq.question} | ${faq.answer}`).join("\n") };
+  if (active === "products") {
+    const suitableSurfaces = row.suitableSurfaces
+      ? (Array.isArray(row.suitableSurfaces) ? JSON.stringify(row.suitableSurfaces) : JSON.stringify(row.suitableSurfaces.split("\n").filter(Boolean)))
+      : "[]";
+    const safetyInstructions = row.safetyInstructions
+      ? (Array.isArray(row.safetyInstructions) ? JSON.stringify(row.safetyInstructions) : JSON.stringify(row.safetyInstructions.split("\n").filter(Boolean)))
+      : "[]";
+    return {
+      ...defaultForm(active),
+      ...stringifyRow(row),
+      benefits: (row.benefits || []).join("\n"),
+      highlights: (row.highlights || []).join("\n"),
+      suitableSurfaces,
+      safetyInstructions,
+      imageUrls: (row.images || []).map((image: any) => image.url).join("\n"),
+      faqItems: (row.faqs || []).map((faq: any) => `${faq.question} | ${faq.answer}`).join("\n"),
+      hasVariants: String(row.hasVariants || false),
+      variantAttributes: JSON.stringify(row.variantAttributes || { sizes: [], colors: [] }),
+      variants: JSON.stringify(row.variants || []),
+    };
+  }
   if (active === "blogs") return { ...defaultForm(active), ...row, tags: (row.tags || []).join("\n") };
   if (active === "careerJobs") return { ...defaultForm(active), ...stringifyRow(row), checklist: (row.checklist || []).join("\n"), responsibilities: (row.responsibilities || []).join("\n"), requirements: (row.requirements || []).join("\n") };
+  if (active === "collections") return { ...defaultForm(active), ...row, items: JSON.stringify(row.items || [], null, 2) };
+  if (active === "homepage-sections") return { ...defaultForm(active), ...row, features: Array.isArray(row.features) ? row.features.join("\n") : (row.features || ""), isEnabled: String(row.isEnabled !== false) };
   return Object.fromEntries(Object.entries({ ...defaultForm(active), ...row }).map(([key, value]) => [key, String(value ?? "")]));
 }
 
 function formToPayload(active: AdminModule, form: Record<string, string>) {
   if (active === "services") {
     const imageUrls = form.imageUrls || form.coverImage;
-    const images = mediaImagesFromUrls(imageUrls, form.title || "Gauranitai service");
+    const images = mediaImagesFromUrls(imageUrls, form.title || "Prepasole service");
     return { ...form, startingPrice: Number(form.startingPrice || 0), discountPrice: Number(form.discountPrice || 0), coverImage: form.coverImage || images[0]?.url || "", benefits: splitLines(form.benefits), processSteps: splitLines(form.processSteps), suitableFor: splitLines(form.suitableFor), toolsUsed: splitLines(form.toolsUsed), serviceAreas: splitLines(form.serviceAreas), videoType: form.youtubeUrl ? "youtube" : form.localVideoUrl ? "local" : "none", isFeatured: toBool(form.isFeatured), isActive: toBool(form.isActive), images, faqs: faqItemsFromLines(form.faqItems) };
   }
   if (active === "products") {
@@ -6620,8 +9435,66 @@ function formToPayload(active: AdminModule, form: Record<string, string>) {
     const deliveryCharge = Number(form.deliveryCharge || 0);
     const gstAmount = Math.round(discountPrice * (gstPercentage / 100));
     const imageUrls = form.imageUrls || form.coverImage;
-    const images = mediaImagesFromUrls(imageUrls, form.name || "Gauranitai product");
-    return { ...form, mainPrice: Number(form.mainPrice || 0), discountPrice, gstPercentage, gstAmount, deliveryCharge, finalPayablePrice: discountPrice + gstAmount + deliveryCharge, minimumOrderAmount: Number(form.minimumOrderAmount || 0), minimumOrderQuantity: Number(form.minimumOrderQuantity || 1), stock: Number(form.stock || 0), lowStockAlert: Number(form.lowStockAlert || 0), coverImage: form.coverImage || images[0]?.url || "", videoType: form.youtubeUrl ? "youtube" : form.localVideoUrl ? "local" : "none", benefits: splitLines(form.benefits), suitableSurfaces: splitLines(form.suitableSurfaces), safetyInstructions: splitLines(form.safetyInstructions), isFeatured: toBool(form.isFeatured), isBestSeller: toBool(form.isBestSeller), isNewLaunch: toBool(form.isNewLaunch), isActive: toBool(form.isActive), images, infoTable: [], faqs: faqItemsFromLines(form.faqItems) };
+    const images = mediaImagesFromUrls(imageUrls, form.name || "Prepasole product");
+    
+    let parsedVariants = [];
+    try {
+      parsedVariants = form.variants
+        ? (form.variants.startsWith("[") ? JSON.parse(form.variants) : productVariantsFromLines(form.variants))
+        : [];
+    } catch (e) {
+      parsedVariants = productVariantsFromLines(form.variants);
+    }
+    
+    let parsedAttributes = { sizes: [], colors: [] };
+    try {
+      parsedAttributes = form.variantAttributes ? JSON.parse(form.variantAttributes) : { sizes: [], colors: [] };
+    } catch (e) {}
+
+    let suitableSurfaces = [];
+    try {
+      suitableSurfaces = form.suitableSurfaces ? (form.suitableSurfaces.startsWith("[") ? JSON.parse(form.suitableSurfaces) : splitLines(form.suitableSurfaces)) : [];
+    } catch (e) {
+      suitableSurfaces = splitLines(form.suitableSurfaces);
+    }
+
+    let safetyInstructions = [];
+    try {
+      safetyInstructions = form.safetyInstructions ? (form.safetyInstructions.startsWith("[") ? JSON.parse(form.safetyInstructions) : splitLines(form.safetyInstructions)) : [];
+    } catch (e) {
+      safetyInstructions = splitLines(form.safetyInstructions);
+    }
+
+    return {
+      ...form,
+      mainPrice: Number(form.mainPrice || 0),
+      discountPrice,
+      gstPercentage,
+      gstAmount,
+      deliveryCharge,
+      finalPayablePrice: discountPrice + gstAmount + deliveryCharge,
+      minimumOrderAmount: Number(form.minimumOrderAmount || 0),
+      minimumOrderQuantity: Number(form.minimumOrderQuantity || 1),
+      stock: Number(form.stock || 0),
+      lowStockAlert: Number(form.lowStockAlert || 0),
+      coverImage: form.coverImage || images[0]?.url || "",
+      videoType: form.youtubeUrl ? "youtube" : form.localVideoUrl ? "local" : "none",
+      benefits: splitLines(form.benefits),
+      highlights: splitLines(form.highlights),
+      isPlaceholderImage: toBool(form.isPlaceholderImage),
+      suitableSurfaces,
+      safetyInstructions,
+      isFeatured: toBool(form.isFeatured),
+      isBestSeller: toBool(form.isBestSeller),
+      isNewLaunch: toBool(form.isNewLaunch),
+      isActive: toBool(form.isActive),
+      images,
+      infoTable: [],
+      faqs: faqItemsFromLines(form.faqItems),
+      hasVariants: toBool(form.hasVariants),
+      variantAttributes: parsedAttributes,
+      variants: parsedVariants,
+    };
   }
   if (active === "blogs") return { ...form, tags: splitLines(form.tags) };
   if (active === "careerJobs") return { ...form, checklist: splitLines(form.checklist), responsibilities: splitLines(form.responsibilities), requirements: splitLines(form.requirements), isActive: toBool(form.isActive), status: form.status || "Open" };
@@ -6633,6 +9506,18 @@ function formToPayload(active: AdminModule, form: Record<string, string>) {
   if (active === "categories" || active === "product-categories" || active === "service-categories") return { ...form, type: active === "product-categories" ? "product" : active === "service-categories" ? "service" : form.type, sortOrder: Number(form.sortOrder || 0), isActive: toBool(form.isActive) };
   if (active === "gallery") return { ...form, sortOrder: Number(form.sortOrder || 0), isActive: toBool(form.isActive) };
   if (active === "videos") return { ...form, isActive: toBool(form.isActive) };
+  if (active === "video-reels") return { ...form, position: Number(form.position || 0), isEnabled: toBool(form.isEnabled) };
+  if (active === "homepage-tiles") return { ...form, position: Number(form.position || 0), openInNewTab: toBool(form.openInNewTab), isEnabled: toBool(form.isEnabled) };
+  if (active === "homepage-sections") return { ...form, isEnabled: toBool(form.isEnabled), features: typeof form.features === "string" ? splitLines(form.features) : (form.features || []) };
+  if (active === "collections") {
+    let parsedItems = [];
+    try {
+      parsedItems = JSON.parse(form.items || "[]");
+    } catch (e) {
+      // Keep empty array on parse error
+    }
+    return { ...form, position: Number(form.position || 0), isEnabled: toBool(form.isEnabled), items: parsedItems };
+  }
   if (active === "coupons") return { ...form, discountValue: Number(form.discountValue || 0), minimumOrder: Number(form.minimumOrder || 0), maximumDiscount: Number(form.maximumDiscount || 0), usageLimit: Number(form.usageLimit || 0), isActive: toBool(form.isActive), usedCount: 0 };
   if (active === "adminUsers") return { ...form, isActive: toBool(form.isActive) };
   return form;

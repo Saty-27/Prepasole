@@ -9,7 +9,7 @@ import MainPageLayout from "@/components/layout/main-page-layout";
 import { ShoppingCart, ShoppingBag, Package, Calendar, Phone, Star, CreditCard, Loader2 } from "lucide-react";
 
 import { useSiteSettings } from "@/hooks/useSiteSettings";
-import logoImage from "@assets/gauranitai_logo.png";
+import logoImage from "@assets/prepasole_logo.png";
 
 interface User {
   id?: string;

@@ -21,7 +21,7 @@ export default function CMSAboutPage() {
       try {
         const response = await fetch("/api/cms/about-us");
         const data = await response.json();
-        setAbout(data || { title: "About Gauranitai", subtitle: "", content: "", imageUrl: "", mission: "", vision: "" });
+        setAbout(data || { title: "About Prepasole", subtitle: "", content: "", imageUrl: "", mission: "", vision: "" });
         if (data?.imageUrl) setImagePreview(data.imageUrl);
       } catch (error) {
         console.error("Error fetching about data:", error);
@@ -113,7 +113,7 @@ export default function CMSAboutPage() {
                   <Input
                     value={about.title || ""}
                     onChange={(e) => setAbout({ ...about, title: e.target.value })}
-                    placeholder="About Gauranitai"
+                    placeholder="About Prepasole"
                     className="text-base"
                   />
                 </div>
