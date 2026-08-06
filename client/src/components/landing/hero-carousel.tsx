@@ -80,7 +80,7 @@ export default function HeroCarousel() {
   }
 
   return (
-    <section className="relative w-full aspect-[9/16] sm:aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-black">
+    <section className="relative w-full aspect-[4/5] sm:aspect-[4/3] md:aspect-[16/9] overflow-hidden bg-black">
       {banners.map((banner, index) => (
         <div
           key={banner.id}

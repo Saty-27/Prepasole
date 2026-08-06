@@ -57,20 +57,20 @@ export default function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm transition-all duration-300">
+    <header className="sticky top-0 z-50 bg-white shadow-sm transition-all duration-300 w-full overflow-hidden">
       <div className="max-w-[1400px] mx-auto">
-        <div className="flex items-center justify-between h-20 lg:h-24 xl:h-28 px-4 lg:px-8">
-          <Link href="/" className="flex items-center gap-2 xl:gap-4" onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}>
-            <div className="w-14 h-14 lg:w-16 lg:h-16 xl:w-20 xl:h-20 bg-white rounded-full flex items-center justify-center shadow-lg overflow-hidden p-1 border-2 border-green-50 transition-transform hover:scale-105">
+        <div className="flex items-center justify-between h-16 sm:h-20 lg:h-24 xl:h-28 px-3 sm:px-4 lg:px-8">
+          <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-[65%] sm:max-w-none" onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}>
+            <div className="w-10 h-10 sm:w-14 sm:h-14 lg:w-16 lg:h-16 xl:w-20 xl:h-20 bg-white rounded-full flex-shrink-0 flex items-center justify-center shadow-md overflow-hidden p-1 border border-amber-100 transition-transform hover:scale-105">
               <img 
                 src={settings.logoUrl || logoImage} 
                 alt={settings.brandName} 
                 className="w-full h-full object-contain"
               />
             </div>
-            <div>
-              <h1 className="text-xs sm:text-sm lg:text-base xl:text-lg font-semibold text-gray-950 leading-tight tracking-widest" style={{ fontFamily: "'Cinzel', serif" }}>{settings.brandName}</h1>
-              <p className="text-[8px] sm:text-[9px] lg:text-[10px] xl:text-[11px] text-orange-500 font-medium tracking-wide -mt-0.5">PURE. FRESH. DAILY.</p>
+            <div className="min-w-0">
+              <h1 className="text-sm sm:text-base lg:text-base xl:text-lg font-bold text-gray-950 leading-tight tracking-wider truncate" style={{ fontFamily: "'Cinzel', serif" }}>{settings.brandName}</h1>
+              <p className="text-[8px] sm:text-[9px] lg:text-[10px] xl:text-[11px] text-amber-600 font-semibold tracking-wide -mt-0.5 truncate">PREPARED FOR EVERY STEP</p>
             </div>
           </Link>
 

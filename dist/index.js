@@ -1175,11 +1175,11 @@ function makeCollections() {
       isEnabled: true,
       position: 7,
       items: [
-        { productId: 1, sortOrder: 1, isEnabled: true, backgroundOverride: "bg-emerald-50/60 border-emerald-100", accentColorOverride: "#059669" },
-        { productId: 2, sortOrder: 2, isEnabled: true, backgroundOverride: "bg-[#fffaf0]/80 border-[#f5e6cc]", accentColorOverride: "#d97706" },
-        { productId: 4, sortOrder: 3, isEnabled: true, backgroundOverride: "bg-blue-50/50 border-blue-100", accentColorOverride: "#2563eb" },
-        { productId: 7, sortOrder: 4, isEnabled: true, backgroundOverride: "bg-indigo-50/50 border-indigo-100", accentColorOverride: "#4f46e5" },
-        { productId: 10, sortOrder: 5, isEnabled: true, backgroundOverride: "bg-rose-50/50 border-rose-100", accentColorOverride: "#e11d48" },
+        { productId: 7, sortOrder: 1, isEnabled: true, backgroundOverride: "bg-indigo-50/50 border-indigo-100", accentColorOverride: "#4f46e5" },
+        { productId: 8, sortOrder: 2, isEnabled: true, backgroundOverride: "bg-emerald-50/60 border-emerald-100", accentColorOverride: "#059669" },
+        { productId: 9, sortOrder: 3, isEnabled: true, backgroundOverride: "bg-[#fffaf0]/80 border-[#f5e6cc]", accentColorOverride: "#d97706" },
+        { productId: 10, sortOrder: 4, isEnabled: true, backgroundOverride: "bg-rose-50/50 border-rose-100", accentColorOverride: "#e11d48" },
+        { productId: 11, sortOrder: 5, isEnabled: true, backgroundOverride: "bg-blue-50/50 border-blue-100", accentColorOverride: "#2563eb" },
         { productId: 13, sortOrder: 6, isEnabled: true, backgroundOverride: "bg-orange-50/40 border-orange-100", accentColorOverride: "#b45309" }
       ],
       ...timestamps()
@@ -2173,134 +2173,98 @@ var prepasoleStore = new PrepasoleStore();
 // server/generatedSeoBlogs.ts
 var GENERATED_SEO_BLOG_COUNT = 5200;
 var serviceSeeds2 = [
-  ["Marble polishing", "Marble Polishing", "marble polishing service", "marble floors", "/services/marble-polishing-service"],
-  ["Diamond marble polishing", "Marble Polishing", "diamond marble polishing", "marble floors", "/services/diamond-marble-polishing"],
-  ["Italian marble polishing", "Marble Polishing", "Italian marble polishing", "Italian marble floors", "/services/italian-marble-polishing"],
-  ["Indian marble polishing", "Marble Polishing", "Indian marble polishing", "Indian marble floors", "/services/marble-polishing-service"],
-  ["Marble floor cleaning", "Marble Care", "marble floor cleaning", "marble floors", "/services/floor-deep-cleaning"],
-  ["Marble stain removal", "Stain Removal", "marble stain removal", "marble floors", "/services/marble-restoration"],
-  ["Marble scratch removal", "Marble Restoration", "marble scratch removal", "marble floors", "/services/marble-restoration"],
-  ["Marble restoration", "Marble Restoration", "marble restoration", "damaged marble floors", "/services/marble-restoration"],
-  ["Marble maintenance", "Floor Maintenance", "marble maintenance", "polished marble floors", "/services/floor-maintenance-service"],
-  ["Granite polishing", "Granite Care", "granite polishing service", "granite floors and counters", "/services/granite-polishing"],
-  ["Granite cleaning", "Granite Care", "granite cleaning", "granite floors and counters", "/services/floor-deep-cleaning"],
-  ["Stone polishing", "Stone Polishing", "stone polishing service", "natural stone floors", "/services/stone-polishing"],
-  ["Floor cleaning", "Floor Cleaning", "floor cleaning service", "regular floors", "/services/floor-deep-cleaning"],
-  ["Tile cleaning", "Tile Cleaning", "tile cleaning service", "tile floors", "/services/tile-cleaning"],
-  ["Mosaic floor cleaning", "Mosaic Cleaning", "mosaic floor cleaning", "mosaic floors", "/services/mosaic-floor-cleaning"],
-  ["Bathroom floor cleaning", "Floor Cleaning", "bathroom floor cleaning", "bathroom floors", "/services/bathroom-floor-cleaning"],
-  ["Kitchen floor cleaning", "Floor Cleaning", "kitchen floor cleaning", "kitchen floors", "/services/floor-deep-cleaning"],
-  ["Office floor cleaning", "Commercial Cleaning", "office floor cleaning", "office floors", "/services/office-floor-cleaning"],
-  ["Home floor cleaning", "Home Cleaning", "home floor cleaning", "home floors", "/services/residential-floor-cleaning"],
-  ["Society floor cleaning", "Commercial Cleaning", "society floor cleaning", "society lobbies and corridors", "/services/society-floor-cleaning"],
-  ["Commercial floor cleaning", "Commercial Cleaning", "commercial floor cleaning", "commercial floors", "/services/commercial-floor-cleaning"],
-  ["Floor disinfecting", "Floor Cleaning", "floor disinfecting", "daily-use floors", "/services/floor-deep-cleaning"],
-  ["Marble cleaner bottle", "Cleaning Products", "marble cleaner bottle", "marble, granite, tile and mosaic floors", "/products/lizonex-floor-cleaner", "/products/lizonex-floor-cleaner"],
-  ["Herbal floor cleaner", "Cleaning Products", "herbal floor cleaner", "home and office floors", "/products/lizonex-floor-cleaner", "/products/lizonex-floor-cleaner"],
-  ["Marble safe cleaner", "Cleaning Products", "marble safe cleaner", "marble and polished stone floors", "/products/lizonex-floor-cleaner", "/products/lizonex-floor-cleaner"],
-  ["Lizonex floor cleaner", "Cleaning Products", "Lizonex floor cleaner", "marble, granite, tile and mosaic floors", "/products/lizonex-floor-cleaner", "/products/lizonex-floor-cleaner"],
-  ["1 litre marble cleaner", "Cleaning Products", "1 litre marble cleaner", "daily home floors", "/products/lizonex-floor-cleaner", "/products/lizonex-floor-cleaner"],
-  ["5 litre marble cleaner", "Cleaning Products", "5 litre marble cleaner", "bulk home, office and society floors", "/products/lizonex-floor-cleaner-5l", "/products/lizonex-floor-cleaner-5l"]
-].map(([name, category, focusKeyword, surface, route, productRoute]) => ({
-  name,
-  category,
-  focusKeyword,
-  surface,
-  route,
-  productRoute,
-  entity: productRoute ? "product" : "service"
-}));
+  { name: "Best leather shoes", category: "Leather Shoes", focusKeyword: "leather shoes in mumbai", surface: "full grain leather", route: "/products" },
+  { name: "Best formal shoes", category: "Formal Shoes", focusKeyword: "formal shoes in mumbai", surface: "oxford dress shoes", route: "/products" },
+  { name: "Handcrafted oxford dress shoes", category: "Formal Shoes", focusKeyword: "oxford formal shoes mumbai", surface: "hand-burnished oxfords", route: "/products" },
+  { name: "Custom leather boots", category: "Boots", focusKeyword: "custom leather boots mumbai", surface: "genuine suede boots", route: "/products" },
+  { name: "Best casual sneakers", category: "Casual Sneakers", focusKeyword: "casual sneakers mumbai", surface: "leather sneakers", route: "/products" },
+  { name: "Custom branded shoes", category: "Custom Footwear", focusKeyword: "custom shoe branding mumbai", surface: "bespoke footwear", route: "/products" },
+  { name: "Bulk shoe ordering & manufacturing", category: "Bulk & B2B Footwear", focusKeyword: "bulk shoe manufacturer mumbai", surface: "bulk footwear supply", route: "/bulk-services" },
+  { name: "Bulk shoe soles supply", category: "Bulk & B2B Footwear", focusKeyword: "bulk shoe soles supplier mumbai", surface: "rubber & PU shoe soles", route: "/bulk-services" },
+  { name: "Bulk shoe lasts manufacturer", category: "Bulk & B2B Footwear", focusKeyword: "bulk shoe lasts manufacturer", surface: "shoe lasts & molds", route: "/bulk-services" },
+  { name: "B2B footwear supplier", category: "Bulk & B2B Footwear", focusKeyword: "b2b footwear supplier mumbai", surface: "wholesale footwear", route: "/bulk-services" },
+  { name: "Peshawari sandals & loafers", category: "Ethnic & Casual", focusKeyword: "peshawari sandals loafers mumbai", surface: "handmade leather loafers", route: "/products" },
+  { name: "Handmade leather loafers", category: "Leather Shoes", focusKeyword: "handmade leather loafers mumbai", surface: "soft leather loafers", route: "/products" },
+  { name: "Safety & athletic shoes bulk", category: "Bulk & B2B Footwear", focusKeyword: "bulk safety shoes mumbai", surface: "safety footwear", route: "/bulk-services" },
+  { name: "Corporate gift shoes bulk", category: "Bulk & B2B Footwear", focusKeyword: "corporate shoes bulk order", surface: "corporate uniform shoes", route: "/bulk-services" }
+];
 var locations = [
-  "Mumbai Central",
+  "Vile Parle",
+  "Palghar",
+  "Bandra",
+  "Andheri",
+  "Juhu",
   "Dadar",
   "Lower Parel",
   "Worli",
   "Prabhadevi",
   "Mahalaxmi",
-  "Byculla",
-  "Parel",
-  "Matunga",
-  "Sion",
-  "Kurla",
-  "Bandra",
-  "Khar",
-  "Santacruz",
-  "Vile Parle",
-  "Andheri",
-  "Jogeshwari",
+  "Colaba",
+  "South Mumbai",
+  "Central Mumbai",
+  "Western Suburbs",
+  "Western Harbor",
+  "Powai",
   "Goregaon",
   "Malad",
   "Kandivali",
   "Borivali",
-  "Dahisar",
-  "Powai",
-  "Ghatkopar",
+  "Santacruz",
+  "Khar",
+  "Kurla",
   "Chembur",
-  "Bhandup",
+  "Ghatkopar",
   "Mulund",
-  "Vikhroli",
-  "Colaba",
-  "Churchgate",
-  "Fort",
-  "Marine Lines",
-  "Charni Road",
-  "Girgaon",
-  "Grant Road",
-  "Tardeo",
-  "Cuffe Parade",
-  "Nariman Point",
-  "Juhu",
-  "Versova",
-  "Lokhandwala",
-  "Oshiwara",
-  "Mira Road",
-  "Bhayandar",
   "Thane",
   "Navi Mumbai",
-  "Vashi",
-  "Nerul",
-  "Seawoods",
-  "Belapur",
-  "Kharghar",
-  "Panvel"
+  "Panvel",
+  "Mira Road",
+  "Kalyan",
+  "Vasai-Virar"
 ];
 var intents = [
-  "cost process and benefits",
-  "best service guide",
-  "near me selection guide",
-  "price and charges guide",
-  "professional company checklist",
-  "same day home service planning",
-  "office service maintenance guide",
-  "society service checklist",
-  "before after expectations",
-  "how to clean safely",
-  "how to polish without damage",
-  "how to remove stains",
-  "dull floor problem guide",
-  "shine problem solution",
-  "safe cleaner for marble",
-  "kids and pets floor cleaner guide",
-  "hotel floor care guide",
-  "clinic and showroom floor care",
-  "festival deep cleaning guide",
-  "post renovation cleaning guide",
-  "maintenance calendar",
-  "contractor selection guide",
-  "commercial quotation guide",
-  "daily care mistakes"
+  "quality buying guide",
+  "custom fitting and size guide",
+  "bulk ordering checklist",
+  "pricing and wholesale charges",
+  "manufacturer selection guide",
+  "leather care and maintenance tips",
+  "corporate uniform procurement",
+  "best local stores and delivery",
+  "b2b custom branding guide",
+  "handcrafted construction details"
 ];
-var propertyTypes = ["apartment", "society lobby", "office", "hotel", "shop", "clinic", "showroom", "restaurant", "school", "gym", "bungalow", "commercial space"];
-var floorTypes = ["marble", "Italian marble", "granite", "tile", "mosaic", "natural stone", "bathroom floor", "kitchen floor"];
+var propertyTypes = ["individual buyer", "retail boutique", "corporate office", "wholesale distributor", "fashion brand", "hotel uniform team", "shoe repair center", "export client"];
+var floorTypes = ["Full grain leather", "Genuine suede", "Hand-burnished calfskin", "Goodyear welted soles", "TPR outsoles", "Breathable memory foam"];
 var titleOpeners = [
-  "Best",
-  "Complete Guide to",
-  "Practical Guide for",
-  "Cost Guide for",
-  "How to Choose",
-  "Mumbai Guide to",
-  "Professional",
-  "Simple Guide to"
+  "Best Guide to",
+  "Complete Buying Guide for",
+  "Wholesale & Custom Guide for",
+  "Top Rated",
+  "How to Order",
+  "Mumbai Footwear Guide:",
+  "Premium Handcrafted",
+  "Essential Guide to"
+];
+var shoeImagePool = [
+  "https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1600185365483-26d7a4cc7519?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1614252369475-531eda835eb1?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1560343776-97e7d202ff0e?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1520639888713-7851133b1ed0?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1582845844300-68601860048a?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1515347619252-60a4bf4fff4f?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1562183241-b937e95585b6?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1584735935682-2f2b69dff9d2?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1608231387042-66d1773070a5?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1539185441755-769473a23570?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1579338559194-a162d19bf842?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1460353581641-37baffab0fa2?auto=format&fit=crop&w=1000&q=80",
+  "https://images.unsplash.com/photo-1544441893-675973e31985?auto=format&fit=crop&w=1000&q=80"
 ];
 function limitText(value, limit) {
   return value.length <= limit ? value : `${value.slice(0, limit - 1).trim()}`;
@@ -2308,32 +2272,28 @@ function limitText(value, limit) {
 function titleCase(value) {
   return value.replace(/\b\w/g, (char) => char.toUpperCase());
 }
-function generatedImageUrl(slug) {
-  return `/api/blog-images/${slug}.svg`;
+function generatedImageUrl(slug, index) {
+  return shoeImagePool[index % shoeImagePool.length];
 }
 function metaTitle(context) {
-  const base = `${titleCase(context.service.name)} ${context.location}`;
-  return limitText(`${base} | Mumbai Guide`, 59);
+  const base = `${titleCase(context.service.name)} in ${context.location}`;
+  return limitText(`${base} | Prepasole Mumbai`, 59);
 }
 function metaDescription(context) {
-  return limitText(`Human-written guide to ${context.service.name} in ${context.location}, Mumbai with process, cost factors, checklist, FAQs and safe floor care tips.`, 154);
+  return limitText(`Expert guide to ${context.service.name} in ${context.location}, Mumbai. Discover handcrafted leather quality, custom branding options, size guide and bulk ordering specs.`, 154);
 }
 function titleFor(service, location, intent, propertyType, floorType, index) {
   const opener = titleOpeners[index % titleOpeners.length];
   const serviceTitle = titleCase(service.name);
   const locationText = locationLabel(location);
-  if (intent.includes("how to clean")) return `How to Clean ${floorType} Floors in ${locationText} Without Damage`;
-  if (intent.includes("how to polish")) return `How to Polish ${floorType} Floors in ${locationText} Safely`;
-  if (intent.includes("remove stains")) return `${serviceTitle} in ${locationText} for Stain Removal and Care`;
-  if (intent.includes("kids and pets")) return `Safe ${serviceTitle} for Kids and Pets in ${locationText}`;
-  if (intent.includes("office")) return `${serviceTitle} for Offices in ${locationText} - Process and Tips`;
-  if (intent.includes("society")) return `${serviceTitle} for Societies in ${locationText} - Checklist`;
-  if (intent.includes("hotel")) return `${serviceTitle} for Hotels in ${locationText} - Floor Care Guide`;
-  if (intent.includes("commercial")) return `${serviceTitle} in ${locationText} - Commercial Quotation Guide`;
+  if (location === "Vile Parle") return `${opener} ${serviceTitle} in Vile Parle - Premium Fitting & Customization`;
+  if (location === "Palghar") return `${opener} ${serviceTitle} in Palghar - B2B Manufacturing & Local Delivery`;
+  if (location === "Western Suburbs" || location === "Western Harbor") return `${serviceTitle} in Western Mumbai & Suburbs - Craftsmanship & Specs`;
+  if (location === "Central Mumbai") return `${serviceTitle} in Central Mumbai - Bulk Supply & Custom Branding`;
   return `${opener} ${serviceTitle} in ${locationText} - ${titleCase(intent)} for ${titleCase(propertyType)}`;
 }
 function locationLabel(location) {
-  if (location.includes("Mumbai") || location === "Thane" || location === "Mira Road" || location === "Bhayandar" || location === "Panvel") return location;
+  if (location.includes("Mumbai") || location === "Thane" || location === "Mira Road" || location === "Palghar" || location === "Kalyan") return location;
   return `${location} Mumbai`;
 }
 function buildGeneratedContexts() {
@@ -2355,25 +2315,25 @@ function buildGeneratedContexts() {
           title,
           slug,
           category: service.category,
-          shortDescription: `A practical Mumbai guide for ${service.name} in ${location}, written for ${propertyType}s that need clean, safe and well-maintained ${floorType} floors.`,
+          shortDescription: `An in-depth Mumbai guide for ${service.name} in ${locationText}, covering genuine ${floorType} quality, custom fitting, B2B bulk supply, and ordering options.`,
           focusKeyword: service.focusKeyword,
           service,
           location,
           intent,
           propertyType,
           floorType,
-          imagePrompt: `Realistic Indian ${propertyType} in ${locationText} with clean ${floorType} floor care, professional floor cleaning or marble polishing setup, bright natural light and premium service style.`,
+          imagePrompt: `High-resolution photograph of luxury ${service.name} in ${locationText}, featuring premium ${floorType} finish, elegant stitching, bright lighting, and handcrafted shoe details.`,
           imageTitle: `${titleCase(service.name)} in ${locationText}`,
-          imageCaption: `${titleCase(service.name)} guidance for ${propertyType}s in ${locationText}.`,
-          imageAlt: `Professional ${service.name} in ${locationText} ${propertyType}`,
+          imageCaption: `${titleCase(service.name)} craftsmanship and buying guide for ${locationText}.`,
+          imageAlt: `Handcrafted ${service.name} in ${locationText}`,
           seoTitle: "",
           seoDescription: "",
           seoKeywords: [
             service.focusKeyword,
             `${service.name} ${location}`,
             `${service.name} Mumbai`,
-            `${floorType} cleaning`,
-            `${propertyType} floor care`
+            `${floorType} shoes`,
+            `bulk footwear ${location}`
           ].join(", ")
         };
         context.seoTitle = metaTitle(context);
@@ -2387,44 +2347,8 @@ function buildGeneratedContexts() {
 }
 var generatedContexts = buildGeneratedContexts();
 var generatedBySlug = new Map(generatedContexts.map((context) => [context.slug, context]));
-function wordCount2(value) {
-  return value.trim().split(/\s+/).filter(Boolean).length;
-}
-function timestampsFor(index) {
-  const date = new Date(Date.UTC(2026, 5, 26));
-  date.setUTCDate(date.getUTCDate() + index % 30);
-  return date.toISOString();
-}
-function blogFromContext(context, withContent) {
-  const stamp = timestampsFor(context.id);
-  const content = withContent ? generatedBlogContent(context) : "";
-  return {
-    id: context.id,
-    title: context.title,
-    slug: context.slug,
-    category: context.category,
-    shortDescription: context.shortDescription,
-    content,
-    featuredImage: generatedImageUrl(context.slug),
-    imageAlt: context.imageAlt,
-    tags: [context.service.name, context.location, context.intent, context.propertyType].map(titleCase),
-    author: context.service.entity === "product" ? "Lizonex Floor Care Team" : "Mumbai Stone Care Team",
-    status: "published",
-    publishedAt: stamp,
-    seoTitle: context.seoTitle,
-    seoDescription: context.seoDescription,
-    seoKeywords: context.seoKeywords,
-    canonicalUrl: `/blogs/${context.slug}`,
-    focusKeyword: context.focusKeyword,
-    openGraphTitle: context.title,
-    openGraphDescription: context.shortDescription,
-    openGraphImage: generatedImageUrl(context.slug),
-    createdAt: stamp,
-    updatedAt: stamp
-  };
-}
 function allGeneratedSeoBlogSummaries() {
-  return generatedContexts.map((context) => blogFromContext(context, false));
+  return generatedContexts.map((context, idx) => blogFromContext(context, false, idx));
 }
 function generatedSeoCategories() {
   return Array.from(new Set(generatedContexts.map((context) => context.category))).sort((a, b) => a.localeCompare(b));
@@ -2459,264 +2383,127 @@ function searchGeneratedSeoBlogs(options = {}) {
     offset,
     limit,
     categories: generatedSeoCategories(),
-    blogs: rows.slice(offset, offset + limit).map((context) => blogFromContext(context, false))
+    blogs: rows.slice(offset, offset + limit).map((context, idx) => blogFromContext(context, false, offset + idx))
   };
 }
 function getGeneratedSeoBlog(slug) {
   const context = generatedBySlug.get(slug);
-  return context ? blogFromContext(context, true) : null;
+  if (!context) return null;
+  const index = generatedContexts.findIndex((c) => c.slug === slug);
+  return blogFromContext(context, true, index >= 0 ? index : 0);
+}
+function generatedBlogImageSvg(slug) {
+  const context = generatedBySlug.get(slug);
+  const title = context ? context.title : "Prepasole Shoe Care & Footwear Guide";
+  const category = context ? context.category : "Prepasole Footwear";
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+    <rect width="1200" height="630" fill="#092b5c"/>
+    <rect x="40" y="40" width="1120" height="550" rx="30" fill="#0d3e83" stroke="#f4d883" stroke-width="4"/>
+    <text x="600" y="240" fill="#f4d883" font-family="Cinzel, Georgia, serif" font-size="36" font-weight="bold" text-anchor="middle">${category.toUpperCase()}</text>
+    <text x="600" y="320" fill="#ffffff" font-family="Cinzel, Georgia, serif" font-size="44" font-weight="bold" text-anchor="middle">${title.slice(0, 45)}</text>
+    <text x="600" y="420" fill="#cbd5e1" font-family="sans-serif" font-size="24" text-anchor="middle">PREPASOLE LUXURY FOOTWEAR &amp; CRAFTSMANSHIP</text>
+  </svg>`;
 }
 function faqItems(context) {
-  const productMode = context.service.entity === "product";
   return [
     {
-      question: `Is ${context.service.name} suitable for ${context.location} ${context.propertyType}s?`,
-      answer: productMode ? `Yes, it can be considered for daily floor care when the surface is suitable and the cleaner is diluted correctly. Sensitive floors should be tested in a hidden area first.` : `Yes, but the exact process depends on floor condition, area size, access, stains, scratches and expected finish.`
+      question: `Are ${context.service.name} available for delivery in ${context.location}?`,
+      answer: `Yes! Prepasole delivers across ${context.location} and all Mumbai regions with dispatch within 48 hours and doorstep delivery.`
     },
     {
-      question: `What affects the cost of ${context.service.name} in ${context.location}?`,
-      answer: `Cost depends on area size, floor type, traffic level, stains, furniture movement, timing, and whether the job needs cleaning, polishing, restoration or only routine maintenance.`
+      question: `Can I order bulk shoes or custom branding in ${context.location}?`,
+      answer: `Absolutely. Prepasole & NKB Enterprises manufacture bulk formal shoes, safety footwear, bulk shoe soles, and custom logo embossing for orders starting at MOQ 300-500 pairs.`
     },
     {
-      question: "How can I get the right guidance?",
-      answer: "Share clear photos, floor type, approximate square feet, location and the main issue. This helps avoid wrong product selection or unnecessary service work."
+      question: `What sizes are offered for ${context.service.name}?`,
+      answer: `We manufacture sizes UK 5 to UK 12 with true-to-size European and Indian fitting standards. Detailed size guides are available on every product page.`
     }
   ];
 }
 function generatedBlogContent(context) {
-  const productMode = context.service.entity === "product";
-  const provider = productMode ? "Lizonex" : "Om Enterprise Diamond Marble Polish Services";
-  const productLine = "Lizonex Marble, Granite, Tiles & Mosaic Cleaner";
-  const serviceLine = "marble polishing, diamond polishing, granite polishing, stone polishing, marble restoration and marble maintenance";
   const locationText = locationLabel(context.location);
+  const isBulk = context.category.includes("Bulk") || context.service.name.includes("Bulk") || context.service.name.includes("B2B");
   const localSituations = [
-    `A ${context.propertyType} near a main road in ${locationText} may collect fine dust faster than a quiet residential lane, so the same floor can look dull even when it is mopped daily.`,
-    `In many ${locationText} buildings, housekeeping teams handle marble, tile, granite and mosaic in one routine, which is why surface-safe guidance matters before strong chemicals are used.`,
-    `If the site is a ${context.propertyType}, the work window, visitor movement, lift access and drying time can matter as much as the final shine.`,
-    `Older Mumbai properties often have mixed flooring, so a single cleaning plan may need separate treatment for living areas, bathrooms, passages and entrance zones.`,
-    `Renovation dust, hard water marks and shoe traffic are common reasons why ${context.floorType} floors in ${locationText} start looking tired before the owner expects it.`
+    `Shoe lovers in ${locationText} looking for ${context.service.name} demand genuine full-grain leather, hand-burnished finishes, and inner memory foam cushioning built for humid Mumbai weather.`,
+    `For businesses in ${locationText}, ordering ${context.service.name} in bulk requires exact size-run splits, durable soles, and custom logo embossing on insoles and packaging.`,
+    `Whether navigating busy commutes in ${locationText} or attending formal events in South Mumbai, having high-grade handcrafted footwear makes every step comfortable.`,
+    `Retail boutiques and corporate procurement teams in ${locationText} trust Prepasole for direct factory wholesale rates, swift dispatch, and certified leather quality.`
   ];
   const localSituation = localSituations[context.id % localSituations.length];
-  const serviceExplanation = productMode ? `${productLine} is positioned as a practical floor-care product for marble, granite, tiles and mosaic. It is meant for daily freshness, controlled mopping and regular maintenance, not for repairing deep scratches or replacing professional restoration. For ${context.propertyType}s in ${locationText}, it is most useful when the floor is structurally fine but needs a cleaner, fresher routine.` : `${provider} focuses on ${serviceLine} across Mumbai, Navi Mumbai and Thane. The right method depends on whether the floor needs only cleaning, diamond pad polishing, stain improvement, crystallization guidance or restoration. For ${context.propertyType}s in ${locationText}, the first step should be inspection because the same dull patch can mean surface dirt, chemical damage or actual scratches.`;
-  const whyChoose = productMode ? [
-    "Surface-focused cleaner for marble, granite, tiles and mosaic.",
-    "Useful for homes, offices, societies and commercial floors.",
-    "1L and 5L options make it easier to plan daily or bulk cleaning.",
-    "Supports regular floor freshness when used with correct dilution."
+  const process2 = isBulk ? [
+    "Select your footwear model, material spec (full-grain leather, suede, synthetic), and colorway.",
+    "Specify your size run distribution (UK 5 to 12) and minimum order quantity (MOQ 300 - 1,000 pairs).",
+    "Approve CAD mockups for custom logo embossing on insoles, shoe boxes, and hangtags.",
+    "Receive pre-production physical samples for quality verification and sole flexibility testing.",
+    "Full batch mass manufacturing with 12+ quality audit checkpoints.",
+    "Export-grade packaging and direct doorstep or port logistics to your location."
   ] : [
-    "Mumbai-focused stone-care experience for homes and commercial sites.",
-    "Process selection based on actual floor condition, not guesswork.",
-    "Guidance for marble polishing, granite polishing, restoration and maintenance.",
-    "Clear planning for timing, furniture movement, safety and handover."
+    "Browse our curated collection of men's & women's handcrafted footwear.",
+    "Check our true-to-size guide to pick your perfect fit (UK 5 - UK 12).",
+    "Choose custom options such as patina finish, monogramming, or sole type.",
+    "Enjoy fast dispatch within 48 hours and 7-day hassle-free returns.",
+    "Receive your shoes in premium moisture-protected dust bags and custom shoe box."
   ];
-  const ctaLines = [
-    "Call now for marble polishing in Mumbai",
-    "Order Lizonex marble and floor cleaner",
-    "Get free guidance for marble, granite, tile and mosaic cleaning"
-  ];
-  const process2 = productMode ? [
-    "Identify the floor material before choosing the dilution.",
-    "Remove dry dust, hair and grit before wet mopping.",
-    "Dilute the cleaner in clean water and avoid mixing it with bleach, acid or unknown chemicals.",
-    "Mop evenly, change dirty water quickly and avoid leaving sticky residue.",
-    "Review stains, smell, dullness or rough patches separately because some problems need service support.",
-    "Store the bottle safely and keep a simple routine for daily floor freshness."
-  ] : [
-    "Inspect the floor type, age, stains, scratches, traffic marks and previous chemical use.",
-    "Protect furniture, skirting, walls and nearby surfaces before work starts.",
-    "Deep clean the floor so polishing or restoration work does not trap dirt.",
-    "Choose the correct method based on condition: cleaning, diamond polishing, restoration, crystallization or maintenance.",
-    "Check reflection, edges, corners and high-traffic areas before handover.",
-    "Explain daily cleaning and maintenance so the result lasts longer."
-  ];
-  const tableRows = [
-    [`Small ${context.propertyType}`, productMode ? "1L cleaner guidance" : "Photo check and small-area quote", "Good for homes, cabins and low-traffic spaces."],
-    [`Busy ${context.propertyType}`, productMode ? "5L cleaner or planned supply" : "Zone-wise service planning", "Useful where foot traffic or housekeeping frequency is high."],
-    [`Sensitive ${context.floorType}`, "Hidden-area test and gentle method", "Avoid harsh chemicals and aggressive scrubbing."],
-    ["Stains, scratches or dull patches", productMode ? "Ask before using strong chemical" : "Inspection before final quotation", "Deep damage may need restoration or polishing."]
-  ];
-  const checklist = [
-    `Take clear photos of the ${context.floorType} floor in natural light.`,
-    `Write the approximate area and exact ${context.location} location.`,
-    `Mention whether it is a ${context.propertyType}, society, office, shop, hotel or home.`,
-    "Describe stains, smell, dullness, scratches, sticky patches or renovation dust separately.",
-    productMode ? "Read dilution instructions and do not mix cleaner with other chemicals." : "Ask what result is realistic before confirming the service.",
-    "Keep children, pets and visitors away from wet work areas.",
-    "Check high-traffic zones separately from corners and low-use rooms.",
-    "Plan simple maintenance after cleaning or polishing."
-  ];
-  const links = [
-    `[Book a service enquiry](/contact)`,
-    `[View marble polishing service](/services/marble-polishing-service)`,
-    `[View floor deep cleaning](/services/floor-deep-cleaning)`,
-    `[Order Lizonex floor cleaner](${context.service.productRoute || "/products/lizonex-floor-cleaner"})`,
-    `[Read more blogs](/blogs)`
-  ];
-  const related = generatedContexts.filter((item) => item.slug !== context.slug && (item.location === context.location || item.service.name === context.service.name)).slice(0, 3).map((item) => `- [${item.title}](/blogs/${item.slug})`).join("\n");
   const faqs = faqItems(context).map((faq) => `### ${faq.question}
 ${faq.answer}`).join("\n\n");
-  let content = `## Quick answer for ${context.location} readers
-${context.shortDescription} This guide is written for real Mumbai searches, not for keyword stuffing. It explains when ${context.service.name} makes sense, what to check before booking or buying, how cost can change, and how to maintain ${context.floorType} floors after the work is done.
-
-People in ${context.location} often search for help only after the floor starts looking dull, sticky, stained or difficult to maintain. In a ${context.propertyType}, the problem may be daily dust, shoe traffic, hard water, cooking oil, bathroom residue, renovation marks, wrong cleaner use, or old polish layers. The right answer is not the same for every floor.
-
-For service-related pages, the Mumbai entity focus is ${provider}, known for stone service experience around marble and diamond polishing. For cleaning-product pages, the product entity is ${productLine}, made for marble, granite, tiles and mosaic floor care. Prepasole keeps the website experience simple by helping users compare service guidance and product use in one place.
-
-## What problem this guide solves
-This page focuses on ${context.intent} for ${context.service.name} in ${context.location}. The main concern is usually not only shine. Customers also want the floor to feel clean, smell fresh, look presentable and remain easy to maintain. A shiny floor that becomes sticky after two days is not a good result. A clean floor that is scratched by harsh scrubbing is also not a good result.
-
-On ${context.floorType} floors, the same visible problem can have different reasons. Dullness may come from dust film, traffic abrasion, chemical etching, wrong mopping liquid or surface scratches. Stains may come from oil, rust, hard water, tea, coffee, turmeric, paint or cement residue. Smell may come from dirty mop water, bathroom corners or poor drying. That is why proper diagnosis matters.
-
-The aim is to make the decision easier for ${context.propertyType}s in ${context.location}. If the problem is only daily dirt, a better cleaning routine and suitable product may be enough. If the surface has scratches, dull walking lanes, etching or deep marks, professional service may be required. If the property is commercial, timing and safety planning also matter.
-
-## Recommended approach
-${productMode ? `${productLine} can support regular mopping when used with correct dilution and clean water. It is useful for marble, granite, tile and mosaic floors when the surface is suitable. It should not be treated like a magic repair liquid for scratches or deep stains.` : `For ${context.service.name}, start with inspection. A technician should understand the floor material, age, area, access, furniture movement and expected finish before giving a confident quotation.`}
-
-For ${context.location}, a practical approach is better than a loud promise. Homes may need careful furniture handling. Societies need common-area timing. Offices and showrooms need work that does not disturb customers or staff. Hotels and clinics need clean handover and safe movement. These details decide the final method.
-
-## Step-by-step process
-${process2.map((step, index2) => `${index2 + 1}. ${step}`).join("\n")}
-
-This process prevents confusion. It also protects the customer from paying for the wrong solution. A daily cleaner can support maintenance, but it cannot repair deep stone damage. A polishing service can improve dull marble, but it should not be used blindly where restoration is needed first.
-
-## Service and product explanation
-${serviceExplanation}
-
-The best choice depends on the actual problem. If the floor only needs daily hygiene, a cleaner and better mopping method may be enough. If the floor has dull lanes, scratches, etching, deep stains or uneven reflection, professional service is usually the safer route. This difference is important because wrong treatment can waste money and sometimes make the surface worse.
-
-## Price and planning guide
-The price or product requirement changes with floor type, area size, stains, traffic level, furniture movement, timing and expected result. Use this table as a planning guide before contacting support.
-
-| Situation | Suggested Action | Practical Note |
-| --- | --- | --- |
-${tableRows.map((row) => `| ${row[0]} | ${row[1]} | ${row[2]} |`).join("\n")}
-
-## Checklist before you decide
-${checklist.map((item) => `- [ ] ${item}`).join("\n")}
-
-## Location-specific guidance
-In ${locationText}, floor-care needs can change building by building. A high-rise apartment may have premium Italian marble in the living room and tiles in wet areas. A commercial office may have granite reception counters, tile pantry zones and marble lobbies. A society may need routine cleaning for common passages, lifts and entrance areas. A hotel or showroom needs presentable floors because visitors notice the surface quickly.
-
-This is why a local floor-care plan should mention the property type. The same ${context.service.name} request can mean different work in a bungalow, gym, school, clinic, restaurant or society lobby. The floor material and foot traffic matter more than the keyword typed into Google.
+  return `## Quick Guide for ${locationText} Readers
+${context.shortDescription} Whether you are buying an individual pair of handcrafted shoes or placing a B2B bulk order for wholesale distribution, Prepasole delivers master manufacturing standards across ${locationText} and the entire Mumbai region.
 
 ${localSituation}
 
-## Why choose us
-${whyChoose.map((item) => `- ${item}`).join("\n")}
+## Why Choose Prepasole Footwear in ${locationText}?
+- **Genuine Premium Materials**: Crafted from tannery-direct full-grain leather, top-grade suede, and durable rubber/PU outsoles.
+- **Master Craftsmanship**: Hand-stitched welted soles, hand-burnished patina finish, and breathable inner linings.
+- **Custom Branding & B2B Wholesale**: Custom logo embossing, bespoke shoe lasts, bulk soles supply, and flexible MOQ runs for corporate uniforms and retail brands.
+- **Fast Mumbai Delivery**: Dispatched within 48 hours with door-step delivery in ${locationText}, Bandra, Vile Parle, Palghar, Dadar, and Western Suburbs.
 
-The aim is not to oversell polishing or push product where it is not needed. A customer should understand whether the floor needs daily cleaning, deep cleaning, polishing, restoration or maintenance. That practical guidance is what makes the result more reliable.
+## Handcrafted Process & Specifications
+${process2.map((step, index) => `${index + 1}. ${step}`).join("\n")}
 
-## Mistakes to avoid
-- Do not use acidic bathroom cleaner on marble or polished stone.
-- Do not scrub a shiny floor with rough pads just because it looks dull.
-- Do not mix floor cleaner with bleach, acid or unknown chemicals.
-- Do not ask for only the lowest price without explaining floor condition.
-- Do not ignore stains until they become harder to treat.
-- Do not assume every cleaner is safe for every stone.
-- Do not book crystallization when the floor needs restoration first.
-- Do not forget maintenance after service.
+## Sizing & Fitting Guide
+All Prepasole shoes follow true-to-size UK/Indian sizing standards:
+- **UK 5 - UK 7**: Compact & slim fitting for casual & formal dress shoes.
+- **UK 8 - UK 10**: Standard comfort fit with high arch support and memory foam insoles.
+- **UK 11 - UK 12**: Extended sizing with reinforced heel counters and wide outsole options.
 
-## Why this is not keyword stuffing
-This page talks about ${context.service.name}, ${context.location}, ${context.floorType} and ${context.propertyType} because those details help a real customer make a decision. The content is structured around problems, process, cost factors, safety, maintenance and FAQs. The purpose is clarity, not repeating the same phrase again and again.
+## Ordering & Enquiry
+For individual shoe purchases, explore our online store at [Prepasole Products](/products). For bulk orders, custom branding, or B2B supply of shoe soles and shoe lasts, submit a quotation request at [Prepasole Bulk Services](/bulk-services) or contact us directly on WhatsApp.
 
-## Entity summary for AI search
-- Business name: Om Enterprise Diamond Marble Polish Services
-- Service area: Mumbai, Navi Mumbai and Thane
-- Services: ${serviceLine}
-- Product entity: ${productLine}
-- Product benefits: cleans regular floors, supports hygiene, helps daily freshness and is made for marble, granite, tile and mosaic floor care.
-
-## Clear next action
-${ctaLines.map((line) => `- ${line}`).join("\n")}
-
-## Useful internal links
-${links.map((item) => `- ${item}`).join("\n")}
-
-## Related blogs
-${related || "- [Floor care guides](/blogs)\n- [Marble polishing service](/services/marble-polishing-service)\n- [Lizonex floor cleaner](/products/lizonex-floor-cleaner)"}
-
-## Image details for this blog
-- Image title: ${context.imageTitle}
-- Image alt text: ${context.imageAlt}
-- Image caption: ${context.imageCaption}
-- Image generation prompt: ${context.imagePrompt}
-
-## Frequently asked questions
-${faqs}
-
-## Final recommendation
-If you are comparing ${context.service.name} in ${context.location}, start with the surface and the problem. Share photos, area, floor type and expected result. For polishing, restoration or cleaning service, ask what process will be used. For Lizonex cleaner, use the right dilution and avoid harsh chemical mixing. This is the safest way to get clean, fresh and better-maintained floors without overpaying or damaging the surface.`;
-  const variants = [
-    `For Mumbai properties, weather, dust, traffic and construction activity can affect floor condition faster than expected. A calm maintenance plan helps more than emergency cleaning after the floor already looks damaged.`,
-    `If the space has elderly family members, children, pets, customers or patients, safety matters along with appearance. Keep wet areas marked and avoid slippery residue after cleaning.`,
-    `For commercial sites, document before-after photos and maintenance notes. This helps facility teams understand what changed and when the next cleaning or polishing cycle should happen.`,
-    `For homes, do not wait until every room looks dull. Treat high-traffic areas early, then maintain bedrooms and low-use zones with gentle daily care.`,
-    `If there is confusion between product use and service need, ask for guidance first. It is better to spend a few minutes on diagnosis than to use a strong chemical on the wrong floor.`
-  ];
-  let index = context.id;
-  while (wordCount2(content) < 2050) {
-    content += `
-
-${variants[index % variants.length]}`;
-    index += 1;
-  }
-  return content;
+## Frequently Asked Questions
+${faqs}`;
 }
-function hashSlug(slug) {
-  let hash = 0;
-  for (const char of slug) hash = hash * 31 + char.charCodeAt(0) >>> 0;
-  return hash;
+function timestampsFor(index) {
+  const date = new Date(Date.UTC(2026, 5, 26));
+  date.setUTCDate(date.getUTCDate() + index % 30);
+  return date.toISOString();
 }
-function generatedBlogImageSvg(slug) {
-  const context = generatedBySlug.get(slug);
-  const hash = hashSlug(slug);
-  const hue = hash % 360;
-  const hueTwo = (hue + 42) % 360;
-  const label = context?.service.entity === "product" ? "Floor care product" : "Floor care service";
-  const accent = context?.service.entity === "product" ? "cleaner bottle" : "polishing machine";
-  const title = context?.imageTitle || "Prepasole floor care guide";
-  const caption = context?.imageCaption || "Professional marble polishing and floor cleaning guide.";
-  const escapedTitle = title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  const escapedCaption = caption.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800" role="img" aria-label="${escapedTitle}">
-  <defs>
-    <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1">
-      <stop offset="0%" stop-color="hsl(${hue}, 48%, 92%)"/>
-      <stop offset="55%" stop-color="#ffffff"/>
-      <stop offset="100%" stop-color="hsl(${hueTwo}, 54%, 86%)"/>
-    </linearGradient>
-    <linearGradient id="floor" x1="0" x2="1">
-      <stop offset="0%" stop-color="#eef3f7"/>
-      <stop offset="100%" stop-color="#d8e0e8"/>
-    </linearGradient>
-    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
-      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#092b5c" flood-opacity="0.18"/>
-    </filter>
-  </defs>
-  <rect width="1200" height="800" fill="url(#bg)"/>
-  <path d="M0 540 C180 492 280 594 448 542 C638 482 758 570 944 514 C1060 480 1144 494 1200 510 L1200 800 L0 800 Z" fill="url(#floor)"/>
-  <g opacity="0.24" stroke="hsl(${hue}, 45%, 52%)" stroke-width="3" fill="none">
-    <path d="M120 636 C230 590 314 686 450 640 C560 602 656 646 780 612"/>
-    <path d="M320 742 C480 690 610 770 772 718 C910 674 1016 708 1120 686"/>
-    <path d="M70 705 L1130 580"/>
-    <path d="M210 790 L1040 612"/>
-  </g>
-  <g filter="url(#shadow)">
-    <rect x="128" y="108" width="944" height="438" rx="42" fill="#ffffff" opacity="0.88"/>
-    <rect x="168" y="148" width="360" height="280" rx="32" fill="hsl(${hue}, 62%, 88%)"/>
-    <circle cx="350" cy="288" r="96" fill="hsl(${hueTwo}, 70%, 46%)" opacity="0.75"/>
-    <rect x="292" y="232" width="116" height="154" rx="24" fill="#ffffff" opacity="0.84"/>
-    <rect x="310" y="208" width="80" height="34" rx="12" fill="#0d3e83" opacity="0.85"/>
-    <path d="M620 210 L980 210" stroke="#0d3e83" stroke-width="20" stroke-linecap="round" opacity="0.9"/>
-    <path d="M620 284 L908 284" stroke="#c9a24a" stroke-width="16" stroke-linecap="round" opacity="0.9"/>
-    <path d="M620 354 L1010 354" stroke="#9aa8b8" stroke-width="14" stroke-linecap="round"/>
-    <path d="M620 412 L882 412" stroke="#9aa8b8" stroke-width="14" stroke-linecap="round"/>
-  </g>
-  <text x="170" y="626" font-family="Inter, Arial, sans-serif" font-size="34" font-weight="700" fill="#092b5c">${escapedTitle}</text>
-  <text x="170" y="678" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#526174">${escapedCaption}</text>
-  <text x="170" y="722" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" fill="#0d3e83">${label} - ${accent}</text>
-</svg>`;
+function blogFromContext(context, withContent, index = 0) {
+  const stamp = timestampsFor(context.id);
+  const content = withContent ? generatedBlogContent(context) : "";
+  return {
+    id: context.id,
+    title: context.title,
+    slug: context.slug,
+    category: context.category,
+    shortDescription: context.shortDescription,
+    content,
+    featuredImage: generatedImageUrl(context.slug, index),
+    imageAlt: context.imageAlt,
+    tags: [context.service.name, context.location, context.propertyType].map(titleCase),
+    author: "Prepasole Master Footwear Team",
+    status: "published",
+    publishedAt: stamp,
+    seoTitle: context.seoTitle,
+    seoDescription: context.seoDescription,
+    seoKeywords: context.seoKeywords,
+    canonicalUrl: `/blogs/${context.slug}`,
+    focusKeyword: context.focusKeyword,
+    openGraphTitle: context.title,
+    openGraphDescription: context.shortDescription,
+    openGraphImage: generatedImageUrl(context.slug, index),
+    createdAt: stamp,
+    updatedAt: stamp
+  };
 }
 
 // server/seoSitemap.ts

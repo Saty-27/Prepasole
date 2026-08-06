@@ -645,13 +645,13 @@ function SiteHeader({ data }: { data: BootstrapData }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between gap-4 py-3">
-          <a href="/" className="flex min-w-0 items-center gap-2 sm:gap-3">
-            <img src={logoImage} alt="Prepasole logo" className="h-10 w-10 sm:h-12 sm:w-12 flex-none rounded-full object-contain" />
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl w-full overflow-hidden">
+      <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between gap-2 sm:gap-4 py-2 sm:py-3">
+          <a href="/" className="flex min-w-0 max-w-[65%] sm:max-w-none items-center gap-2 sm:gap-3">
+            <img src={logoImage} alt="Prepasole logo" className="h-9 w-9 sm:h-12 sm:w-12 flex-shrink-0 rounded-full object-contain" />
             <div className="min-w-0">
-              <p className="font-['Cinzel'] text-base sm:text-xl font-bold tracking-tight sm:tracking-normal truncate" style={{ color: data.settings.primaryColor }}>{data.settings.brandName}</p>
+              <p className="font-['Cinzel'] text-sm sm:text-xl font-bold tracking-tight sm:tracking-normal truncate" style={{ color: data.settings.primaryColor }}>{data.settings.brandName}</p>
             </div>
           </a>
 
