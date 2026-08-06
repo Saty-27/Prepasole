@@ -16,16 +16,19 @@ export default function HomepageTilesSection() {
   if (activeTiles.length === 0) return null;
 
   return (
-    <section className="py-12 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <section className="py-8 sm:py-16 bg-[#f7f9fb] border-b border-slate-100">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+        <h2 className="mb-6 sm:mb-10 text-center font-['Cinzel'] text-xl sm:text-4xl font-bold tracking-tight text-[#092b5c]">
+          SHOP FOR FOOTWEAR
+        </h2>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {activeTiles.map((tile) => (
             <a
               key={tile.id}
               href={tile.linkUrl}
               target={tile.openInNewTab ? "_blank" : "_self"}
               rel={tile.openInNewTab ? "noopener noreferrer" : undefined}
-              className="group relative overflow-hidden rounded-xl aspect-[4/5] sm:aspect-square flex items-end justify-center pb-8 shadow-sm hover:shadow-xl transition-shadow"
+              className="group relative overflow-hidden rounded-2xl sm:rounded-3xl aspect-[4/5] sm:aspect-[3/4] flex items-center justify-center shadow-sm hover:shadow-xl transition-shadow"
             >
               <div className="absolute inset-0 z-0">
                 <img
@@ -33,23 +36,18 @@ export default function HomepageTilesSection() {
                   alt={tile.altText}
                   className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80 group-hover:opacity-60 transition-opacity duration-300" />
+                <div className="absolute inset-0 bg-black/25 group-hover:bg-black/15 transition-opacity duration-300" />
               </div>
               
-              <h3 
-                className="relative z-10 text-2xl font-bold transition-colors duration-300 transform translate-y-4 group-hover:translate-y-0"
-                style={{ 
+              <div
+                className="relative z-10 transform px-4 py-2 sm:px-10 sm:py-4 text-center text-xs sm:text-lg font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] shadow-md transition-all duration-300 rounded-sm sm:rounded-none"
+                style={{
+                  backgroundColor: tile.textColorHover || '#dc2626',
                   color: tile.textColorDefault || '#FFFFFF',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.color = tile.textColorHover || '#0D3E83';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.color = tile.textColorDefault || '#FFFFFF';
                 }}
               >
                 {tile.labelText}
-              </h3>
+              </div>
             </a>
           ))}
         </div>

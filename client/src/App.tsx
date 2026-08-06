@@ -2765,22 +2765,22 @@ function CategoryCardsSection({ categories, data }: { categories: Category[]; da
 function HomepageTilesSection({ tiles, data }: { tiles: HomepageTile[]; data: BootstrapData }) {
   if (!tiles?.length) return null;
   const sectionSetting = data.homepageSectionSettings.find(s => s.sectionKey === "homepage_tiles");
-  const sectionTitle = sectionSetting?.title || "Explore Our Shoe Collections";
+  const sectionTitle = sectionSetting?.title || "SHOP FOR FOOTWEAR";
 
   return (
-    <section className="bg-[#f7f9fb] px-4 py-16 sm:px-6 lg:px-8 border-b border-slate-100">
+    <section className="bg-[#f7f9fb] px-3 py-8 sm:px-6 sm:py-16 border-b border-slate-100">
       <div className="mx-auto max-w-7xl">
-        <h2 className="mb-10 text-center font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
+        <h2 className="mb-6 sm:mb-10 text-center font-['Cinzel'] text-xl sm:text-4xl font-bold tracking-tight text-[#092b5c]">
           {sectionTitle}
         </h2>
-        <div className="grid gap-6 sm:grid-cols-2 md:grid-cols-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
           {tiles.filter(t => t.isEnabled !== false).map((tile) => (
             <a
               key={tile.id}
               href={tile.linkUrl}
               target={tile.openInNewTab ? "_blank" : undefined}
               rel={tile.openInNewTab ? "noopener noreferrer" : undefined}
-              className="group relative block aspect-[3/4] w-full overflow-hidden rounded-3xl bg-slate-100 shadow-sm transition-all duration-500 hover:shadow-xl hover:scale-[1.01]"
+              className="group relative block aspect-[4/5] sm:aspect-[3/4] w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-100 shadow-sm transition-all duration-500 hover:shadow-xl hover:scale-[1.01]"
             >
               <img
                 src={tile.imageUrl}
@@ -2790,13 +2790,13 @@ function HomepageTilesSection({ tiles, data }: { tiles: HomepageTile[]; data: Bo
               {/* Subtle dark overlay for contrast */}
               <div className="absolute inset-0 bg-black/25 transition-all duration-500 group-hover:bg-black/15" />
               
-              {/* Centered Bold rectangular label box (similar to second image but cleaner) */}
-              <div className="absolute inset-0 flex items-center justify-center p-4">
+              {/* Centered Bold rectangular label box */}
+              <div className="absolute inset-0 flex items-center justify-center p-2 sm:p-4">
                 <div
-                  className="transform px-10 py-4 text-center text-lg font-black uppercase tracking-[0.2em] shadow-md transition-all duration-300 group-hover:scale-105"
+                  className="transform px-4 py-2 sm:px-10 sm:py-4 text-center text-xs sm:text-lg font-black uppercase tracking-[0.15em] sm:tracking-[0.2em] shadow-md transition-all duration-300 group-hover:scale-105 rounded-sm sm:rounded-none"
                   style={{
-                    backgroundColor: tile.textColorHover || "#dc2626", // Dynamic badge bg color (default to crimson red)
-                    color: tile.textColorDefault || "#FFFFFF",         // Dynamic text color
+                    backgroundColor: tile.textColorHover || "#dc2626", // Crimson red badge
+                    color: tile.textColorDefault || "#FFFFFF",
                   }}
                 >
                   {tile.labelText}
