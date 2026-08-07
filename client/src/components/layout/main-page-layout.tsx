@@ -8,7 +8,7 @@ interface MainPageLayoutProps {
 
 export default function MainPageLayout({ children }: MainPageLayoutProps) {
   return (
-    <div className="flex flex-col min-h-screen bg-white">
+    <div className="flex flex-col min-h-screen bg-[#092b5c]">
       <SiteHeader />
       <main className="flex-grow w-full">
         {children}

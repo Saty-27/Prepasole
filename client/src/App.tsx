@@ -3276,12 +3276,12 @@ function FloatingActions({ settings }: { settings: SiteSettings }) {
           </a>
         </>
       )}
-      <div className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-2 border-t border-slate-200 bg-white p-2 lg:hidden">
-        <a href={phoneLink(settings)} className="flex items-center justify-center gap-2 rounded-full bg-[#0d3e83] px-4 py-3 text-sm font-bold text-white">
-          <Phone className="h-4 w-4" /> Call Now
+      <div className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-2 border-t border-slate-700/60 bg-[#061e40]/95 backdrop-blur-md p-2 sm:p-2.5 lg:hidden shadow-2xl">
+        <a href={phoneLink(settings)} className="flex items-center justify-center gap-2 rounded-full bg-[#0d3e83] hover:bg-[#092b5c] px-4 py-3 text-sm font-bold text-white shadow-sm border border-blue-400/20">
+          <Phone className="h-4 w-4 text-[#f4d883]" /> <span>Call Now</span>
         </a>
-        <a href={whatsappLink(settings)} className="ml-2 flex items-center justify-center gap-2 rounded-full bg-emerald-600 px-4 py-3 text-sm font-bold text-white">
-          <MessageCircle className="h-4 w-4" /> WhatsApp
+        <a href={whatsappLink(settings)} className="ml-2 flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 px-4 py-3 text-sm font-bold text-white shadow-sm border border-emerald-400/20">
+          <MessageCircle className="h-4 w-4" /> <span>WhatsApp</span>
         </a>
       </div>
     </>
@@ -3290,7 +3290,7 @@ function FloatingActions({ settings }: { settings: SiteSettings }) {
 
 function PageShell({ data, children }: { data: BootstrapData; children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#f7f9fb] pb-24 text-slate-900 lg:pb-0">
+    <div className="min-h-screen bg-[#092b5c] text-slate-900">
       <SiteHeader data={data} />
       {children}
       <SiteFooter data={data} />
