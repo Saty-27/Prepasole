@@ -1175,16 +1175,16 @@ function AboutSection({ data }: { data: BootstrapData }) {
               {subtitle}
             </span>
 
-            <h2 className="mt-4 font-['Cinzel'] text-3xl font-bold tracking-tight text-[#092b5c] sm:text-4xl sm:leading-tight">
+            <h2 className="mt-4 font-['Cinzel'] text-2xl sm:text-4xl font-bold tracking-tight text-[#092b5c] sm:leading-tight break-words max-w-full">
               {title}
             </h2>
 
-            <p className="mt-4 text-base leading-7 text-slate-600">
+            <p className="mt-4 text-sm sm:text-base leading-7 text-slate-600 break-words max-w-full">
               {content}
             </p>
 
             {/* Feature Cards Grid (No Emojis) */}
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="mt-6 sm:mt-8 grid gap-3 sm:gap-4 sm:grid-cols-2">
               {features.map((item, idx) => {
                 const cleanText = item.replace(/^([^\s\w\d]+)\s*/, "").trim();
                 const IconComponent = featureIcons[idx % featureIcons.length];
@@ -1192,12 +1192,12 @@ function AboutSection({ data }: { data: BootstrapData }) {
                 return (
                   <div
                     key={`${item}-${idx}`}
-                    className="flex items-center gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#0d3e83]/30"
+                    className="flex items-center gap-3 sm:gap-3.5 rounded-2xl border border-slate-200/80 bg-white p-3.5 sm:p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md hover:border-[#0d3e83]/30 min-w-0 max-w-full"
                   >
-                    <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#fffaf0] border border-[#f5e6cc] shadow-xs">
-                      <IconComponent className="h-5 w-5 text-[#0d3e83]" />
+                    <span className="grid h-9 w-9 sm:h-10 sm:w-10 flex-none place-items-center rounded-xl bg-[#fffaf0] border border-[#f5e6cc] shadow-xs">
+                      <IconComponent className="h-4 w-4 sm:h-5 sm:w-5 text-[#0d3e83]" />
                     </span>
-                    <span className="text-xs font-bold leading-snug text-slate-800">
+                    <span className="text-xs font-bold leading-snug text-slate-800 break-words">
                       {cleanText}
                     </span>
                   </div>
@@ -1207,8 +1207,8 @@ function AboutSection({ data }: { data: BootstrapData }) {
           </div>
 
           {/* Right Column: Video Poster Cover with Interactive Play Button */}
-          <div className="relative lg:col-span-7">
-            <div className="relative aspect-video w-full min-h-[320px] sm:min-h-[400px] lg:min-h-[440px] overflow-hidden rounded-[2rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15 group">
+          <div className="relative lg:col-span-7 mt-6 lg:mt-0">
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl sm:rounded-[2rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15 group">
               {isPlaying ? (
                 <iframe
                   src={`${embedUrl}&autoplay=1`}
@@ -1233,25 +1233,25 @@ function AboutSection({ data }: { data: BootstrapData }) {
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
 
                   {/* Top Badge Overlay */}
-                  <div className="absolute left-6 top-6 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 backdrop-blur-md px-3.5 py-1.5 text-xs font-bold text-white border border-white/10 shadow-lg">
-                      <Play className="h-3.5 w-3.5 text-[#f4d883] fill-current" />
+                  <div className="absolute left-3 top-3 sm:left-6 sm:top-6 flex items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-xs font-bold text-white border border-white/10 shadow-lg">
+                      <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#f4d883] fill-current" />
                       <span>Prepasole Brand Video</span>
                     </span>
                   </div>
 
                   {/* Center Glowing Play Button */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-6 text-center">
+                  <div className="absolute inset-0 flex flex-col items-center justify-center p-3 sm:p-6 text-center">
                     <div className="group/play flex items-center justify-center">
-                      <span className="absolute h-20 w-20 rounded-full bg-[#f4d883]/40 animate-ping" />
+                      <span className="absolute h-14 w-14 sm:h-20 sm:w-20 rounded-full bg-[#f4d883]/40 animate-ping" />
                       <button
                         type="button"
-                        className="relative z-10 grid h-20 w-20 place-items-center rounded-full bg-[#0d3e83] text-white shadow-2xl transition-all duration-300 group-hover/play:scale-110 group-hover/play:bg-[#092c5d] border-2 border-white/20"
+                        className="relative z-10 grid h-12 w-12 sm:h-20 sm:w-20 place-items-center rounded-full bg-[#0d3e83] text-white shadow-2xl transition-all duration-300 group-hover/play:scale-110 group-hover/play:bg-[#092c5d] border-2 border-white/20"
                       >
-                        <Play className="h-8 w-8 fill-current ml-1" />
+                        <Play className="h-5 w-5 sm:h-8 sm:w-8 fill-current ml-0.5 sm:ml-1" />
                       </button>
                     </div>
-                    <span className="mt-4 font-bold text-sm text-white tracking-wide shadow-xs bg-slate-900/60 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/10">
+                    <span className="mt-2 sm:mt-4 font-bold text-[11px] sm:text-sm text-white tracking-wide shadow-xs bg-slate-900/60 backdrop-blur-md px-3 py-1 sm:px-4 sm:py-1.5 rounded-full border border-white/10">
                       Click to Watch Video
                     </span>
                   </div>
@@ -3483,24 +3483,24 @@ function AboutPage({ data }: { data: BootstrapData }) {
       <main className="bg-[#FFFDF8] text-slate-800">
         
         {/* SECTION 1: HERO VIDEO SECTION */}
-        <section className="relative overflow-hidden px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-200/50">
+        <section className="relative overflow-hidden px-3 py-10 sm:px-6 sm:py-20 border-b border-slate-200/50">
           <FloatingAboutParticles />
           <div className="relative z-10 mx-auto max-w-7xl">
-            <div className="grid gap-12 lg:grid-cols-12 lg:items-center">
+            <div className="grid gap-8 lg:grid-cols-12 lg:items-center">
               
               {/* Left Text */}
-              <div className="lg:col-span-5">
-                <span className="inline-flex rounded-full bg-[#f5f0e8] border border-[#c89b3c]/30 px-4 py-1.5 text-xs font-black uppercase tracking-[0.18em] text-[#c89b3c] shadow-xs">
+              <div className="lg:col-span-5 min-w-0 max-w-full">
+                <span className="inline-flex rounded-full bg-[#f5f0e8] border border-[#c89b3c]/30 px-3.5 py-1 text-[11px] sm:text-xs font-black uppercase tracking-[0.16em] text-[#c89b3c] shadow-xs">
                   ABOUT PREPASOLE
                 </span>
 
-                <h1 className="mt-4 font-['Cinzel'] text-4xl font-bold tracking-tight text-[#0e2a5a] sm:text-5xl sm:leading-tight">
+                <h1 className="mt-3 font-['Cinzel'] text-2xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0e2a5a] leading-tight break-words max-w-full">
                   More Than Shoes.<br />
                   <span className="text-[#c89b3c]">Feel Comfort.</span><br />
                   Walk With Confidence.
                 </h1>
 
-                <div className="mt-6 space-y-4 text-base leading-relaxed text-slate-600">
+                <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4 text-sm sm:text-base leading-relaxed text-slate-600 break-words max-w-full">
                   <p className="font-semibold text-[#0e2a5a]">
                     At Prepasole, we don't simply clean footwear.
                   </p>
@@ -3509,7 +3509,7 @@ function AboutPage({ data }: { data: BootstrapData }) {
                     We refresh confidence.<br />
                     We protect every step.
                   </p>
-                  <p className="italic text-slate-500 border-l-2 border-[#c89b3c] pl-4 py-1">
+                  <p className="italic text-slate-500 border-l-2 border-[#c89b3c] pl-3 py-1 text-xs sm:text-sm">
                     Every shoe carries memories—your first interview, your weekend trips, your daily hustle, your celebrations.
                   </p>
                   <p className="font-medium text-[#0e2a5a]">
@@ -3519,8 +3519,8 @@ function AboutPage({ data }: { data: BootstrapData }) {
               </div>
 
               {/* Right Embedded YouTube Video */}
-              <div className="relative lg:col-span-7">
-                <div className="relative aspect-video w-full min-h-[320px] sm:min-h-[400px] lg:min-h-[440px] overflow-hidden rounded-[2.5rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15">
+              <div className="relative lg:col-span-7 mt-6 lg:mt-0">
+                <div className="relative aspect-video w-full overflow-hidden rounded-2xl sm:rounded-[2.5rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15">
                   {isPlayingVideo ? (
                     <iframe
                       src="https://www.youtube.com/embed/HKwN-ck7NCo?autoplay=1&rel=0&modestbranding=1"
@@ -3537,20 +3537,20 @@ function AboutPage({ data }: { data: BootstrapData }) {
                       onClick={() => setIsPlayingVideo(true)}
                     >
                       <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-slate-950/40" />
-                      <div className="absolute inset-0 grid place-items-center">
+                      <div className="absolute inset-0 grid place-items-center p-3">
                         <button
                           type="button"
-                          className="flex items-center gap-3 rounded-full bg-[#c89b3c] px-6 py-3.5 text-xs font-black uppercase tracking-widest text-slate-950 shadow-2xl transition-all group-hover:scale-110 group-hover:bg-[#d8ab4c]"
+                          className="flex items-center gap-2 sm:gap-3 rounded-full bg-[#c89b3c] px-4 py-2.5 sm:px-6 sm:py-3.5 text-[10px] sm:text-xs font-black uppercase tracking-widest text-slate-950 shadow-2xl transition-all group-hover:scale-105 group-hover:bg-[#d8ab4c]"
                         >
-                          <Play className="h-5 w-5 fill-slate-950" />
+                          <Play className="h-4 w-4 sm:h-5 sm:w-5 fill-slate-950" />
                           <span>Watch Restoration Video</span>
                         </button>
                       </div>
-                      <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between text-white">
-                        <span className="rounded-full bg-slate-900/90 backdrop-blur-md px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[#c89b3c]">
+                      <div className="absolute bottom-3 left-3 right-3 sm:bottom-6 sm:left-6 sm:right-6 flex items-center justify-between text-white">
+                        <span className="rounded-full bg-slate-900/90 backdrop-blur-md px-2.5 py-1 sm:px-4 sm:py-1.5 text-[9px] sm:text-xs font-bold uppercase tracking-wider text-[#c89b3c]">
                           PREPASOLE BRAND VIDEO
                         </span>
-                        <span className="text-xs text-slate-300 font-medium">Click to Play HD Video</span>
+                        <span className="text-[10px] sm:text-xs text-slate-300 font-medium hidden sm:inline">Click to Play HD Video</span>
                       </div>
                     </div>
                   )}
