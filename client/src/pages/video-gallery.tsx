@@ -66,11 +66,12 @@ export default function VideoGalleryPage() {
       );
     }
 
-    const videoSrc = item.videoUrl;
-    if (videoSrc && (videoSrc.includes("youtube.com/embed") || videoSrc.includes("player.vimeo.com"))) {
+    const videoSrc = item.videoUrl || "";
+    const youtubeMatch = videoSrc.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=|shorts\/))([\w-]{11})/);
+    if (youtubeMatch) {
       return (
         <iframe
-          src={`${videoSrc}?autoplay=1`}
+          src={`https://www.youtube.com/embed/${youtubeMatch[1]}?autoplay=1&rel=0`}
           className="w-full h-full border-0"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen

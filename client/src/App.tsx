@@ -1147,7 +1147,7 @@ function AboutSection({ data }: { data: BootstrapData }) {
   const title = setting?.title || "Professional shoe care and footwear that lasts.";
   const subtitle = (setting?.subtitle || "ABOUT PREPASOLE").replace(/& NKB ENTERPRISES/gi, "").replace(/✨/gi, "").trim();
   const content = setting?.content || "Prepasole provides professional shoe cleaning, polishing, restoration, and footwear care products. Our mission is to engineer high-grade shoe care solutions built for comfort, shine, and longevity while delivering expert care techniques across every material.";
-  const rawVideoUrl = setting?.videoUrl || "https://youtu.be/ke4P3xLM16o?si=KY_Yub3bZaX6MwiZ";
+  const rawVideoUrl = setting?.videoUrl || "https://www.youtube.com/shorts/Wqmjr1fg-k8";
   const embedUrl = youtubeEmbedUrl(rawVideoUrl);
   const posterUrl = youtubeThumbnail(rawVideoUrl, "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&w=1200&q=85");
 
@@ -1312,8 +1312,8 @@ function VideoReelSection({
         </div>
         
         {/* Campus Shoes Style Vertical Reels Row */}
-        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory lg:grid lg:grid-cols-6 lg:overflow-visible">
-          {visibleVideos.slice(0, 6).map((video, index) => (
+        <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory lg:grid lg:grid-cols-7 lg:overflow-visible">
+          {visibleVideos.slice(0, 7).map((video, index) => (
             <VideoReelCard
               key={`${video.id}-${index}`}
               video={video}
@@ -3525,7 +3525,7 @@ function AboutPage({ data }: { data: BootstrapData }) {
                 <div className="relative aspect-video w-full overflow-hidden rounded-2xl sm:rounded-[2.5rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15">
                   {isPlayingVideo ? (
                     <iframe
-                      src="https://www.youtube.com/embed/HKwN-ck7NCo?autoplay=1&rel=0&modestbranding=1"
+                      src="https://www.youtube.com/embed/Wqmjr1fg-k8?autoplay=1&rel=0&modestbranding=1"
                       title="Prepasole Sneaker Restoration Video"
                       frameBorder="0"
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"

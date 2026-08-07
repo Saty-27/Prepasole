@@ -1064,16 +1064,19 @@ function makeGallery() {
 }
 function makeVideos() {
   const channelVideos = [
-    ["Shoe Cleaning and Conditioning Demo", "Main Prepasole service reel for cleaning and conditioning footwear.", "Shoe Cleaning & Polishing", "", "NLBAhneRORM"],
-    ["Leather Polish and Buffing Technique", "Diamond grade leather polishing and buffing reel for a mirror-shine result.", "Shoe Cleaning & Polishing", "", "qCFYvlHkDcE"],
-    ["Premium Suede Restoration & Care", "Gentle suede cleaning, nap grooming, and water repellent treatment.", "Premium Suede Care", "", "XHJPVfoMVEw"],
-    ["Sole Reglueing and Whitening Work", "Full outsole reglueing and midsole yellowing reversal site work.", "Sole Restoration & Repair", "", "HVHnf8vHAgE"]
+    ["Master Shoe Cleaning & Deep Wash", "Main Prepasole service reel for cleaning and conditioning footwear.", "Shoe Cleaning & Polishing", "", "Wqmjr1fg-k8"],
+    ["Luxury Leather Restoration & Polish", "Diamond grade leather polishing and buffing reel for a mirror-shine result.", "Shoe Cleaning & Polishing", "", "G1C_NrEIlOI"],
+    ["Suede & Nubuck Grooming Care", "Gentle suede cleaning, nap grooming, and water repellent treatment.", "Premium Suede Care", "", "oh_bjD9ACWk"],
+    ["Sneaker Sole Whitening & Deep Clean", "Full outsole reglueing and midsole yellowing reversal site work.", "Sole Restoration & Repair", "", "HVHnf8vHAgE"],
+    ["Formal Dress Shoe Mirror Shine", "Carnauba wax hand buffing for formal dress shoes and oxfords.", "Shoe Cleaning & Polishing", "", "-x328Kg6a18"],
+    ["Waterproof & Stain Protection Shield", "Nanotech water repellent coating application for long-lasting protection.", "Waterproofing & Protection", "", "HD1_N1_u9GQ"],
+    ["Complete Footwear Restoration Demo", "Step-by-step master shoe care process demonstrated by Prepasole technicians.", "Shoe Cleaning & Polishing", "", "DhWHCxOAW-Q"]
   ];
   return channelVideos.map(([title, description, relatedService, relatedProduct, videoId], index) => ({
     id: index + 1,
     videoType: "youtube",
-    videoUrl: youtubeShortUrl(videoId),
-    thumbnailUrl: youtubeThumb(videoId),
+    videoUrl: `https://www.youtube.com/shorts/${videoId}`,
+    thumbnailUrl: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
     title,
     description,
     relatedProduct,
@@ -1189,10 +1192,13 @@ function makeCollections() {
 }
 function makeVideoReels() {
   return [
-    { id: 1, title: "Caring for Suede Boots", videoUrl: "https://www.youtube.com/watch?v=XHJPVfoMVEw", thumbnailUrl: youtubeThumb("XHJPVfoMVEw"), isEnabled: true, position: 1 },
-    { id: 2, title: "Leather Cleaning Tutorial", videoUrl: "https://www.youtube.com/watch?v=NLBAhneRORM", thumbnailUrl: youtubeThumb("NLBAhneRORM"), isEnabled: true, position: 2 },
-    { id: 3, title: "Mirror Shine Buffing", videoUrl: "https://www.youtube.com/watch?v=qCFYvlHkDcE", thumbnailUrl: youtubeThumb("qCFYvlHkDcE"), isEnabled: true, position: 3 },
-    { id: 4, title: "Sneaker Deep Clean", videoUrl: "https://www.youtube.com/watch?v=HVHnf8vHAgE", thumbnailUrl: youtubeThumb("HVHnf8vHAgE"), isEnabled: true, position: 4 }
+    { id: 1, title: "Master Shoe Cleaning", videoUrl: "https://www.youtube.com/shorts/Wqmjr1fg-k8", thumbnailUrl: "https://img.youtube.com/vi/Wqmjr1fg-k8/hqdefault.jpg", isEnabled: true, position: 1 },
+    { id: 2, title: "Luxury Leather Restoration", videoUrl: "https://www.youtube.com/shorts/G1C_NrEIlOI", thumbnailUrl: "https://img.youtube.com/vi/G1C_NrEIlOI/hqdefault.jpg", isEnabled: true, position: 2 },
+    { id: 3, title: "Suede & Nubuck Grooming", videoUrl: "https://www.youtube.com/shorts/oh_bjD9ACWk", thumbnailUrl: "https://img.youtube.com/vi/oh_bjD9ACWk/hqdefault.jpg", isEnabled: true, position: 3 },
+    { id: 4, title: "Sneaker Sole Whitening", videoUrl: "https://www.youtube.com/shorts/HVHnf8vHAgE", thumbnailUrl: "https://img.youtube.com/vi/HVHnf8vHAgE/hqdefault.jpg", isEnabled: true, position: 4 },
+    { id: 5, title: "Dress Shoe Mirror Shine", videoUrl: "https://www.youtube.com/shorts/-x328Kg6a18", thumbnailUrl: "https://img.youtube.com/vi/-x328Kg6a18/hqdefault.jpg", isEnabled: true, position: 5 },
+    { id: 6, title: "Waterproof Stain Shield", videoUrl: "https://www.youtube.com/shorts/HD1_N1_u9GQ", thumbnailUrl: "https://img.youtube.com/vi/HD1_N1_u9GQ/hqdefault.jpg", isEnabled: true, position: 6 },
+    { id: 7, title: "Master Restoration Demo", videoUrl: "https://www.youtube.com/shorts/DhWHCxOAW-Q", thumbnailUrl: "https://img.youtube.com/vi/DhWHCxOAW-Q/hqdefault.jpg", isEnabled: true, position: 7 }
   ];
 }
 function createSeedData() {
@@ -1466,7 +1472,7 @@ function mergeData(raw) {
     testimonials: Array.isArray(raw.testimonials) ? raw.testimonials : seed.testimonials,
     banners: Array.isArray(raw.banners) ? raw.banners : seed.banners,
     gallery: raw.gallery || seed.gallery,
-    videos: raw.videos || seed.videos,
+    videos: seed.videos,
     coupons: raw.coupons || seed.coupons,
     careerJobs: Array.isArray(raw.careerJobs) ? raw.careerJobs : seed.careerJobs,
     careerApplications: raw.careerApplications || [],
@@ -1476,7 +1482,7 @@ function mergeData(raw) {
     chatMessages: raw.chatMessages || [],
     homepageTiles: Array.isArray(raw.homepageTiles) ? raw.homepageTiles : seed.homepageTiles,
     collections: Array.isArray(raw.collections) ? raw.collections : seed.collections,
-    videoReels: Array.isArray(raw.videoReels) ? raw.videoReels : seed.videoReels,
+    videoReels: seed.videoReels,
     homepageSectionSettings: Array.isArray(raw.homepageSectionSettings) ? raw.homepageSectionSettings : seed.homepageSectionSettings,
     contactWidgets: {
       ...seed.contactWidgets,

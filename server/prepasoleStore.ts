@@ -238,7 +238,7 @@ function mergeData(raw: Partial<PrepasoleData>): PrepasoleData {
     testimonials: Array.isArray(raw.testimonials) ? raw.testimonials as Testimonial[] : seed.testimonials,
     banners: Array.isArray(raw.banners) ? raw.banners as Banner[] : seed.banners,
     gallery: raw.gallery || seed.gallery,
-    videos: raw.videos || seed.videos,
+    videos: seed.videos,
     coupons: raw.coupons || seed.coupons,
     careerJobs: Array.isArray(raw.careerJobs) ? raw.careerJobs as CareerJob[] : seed.careerJobs,
     careerApplications: raw.careerApplications || [],
@@ -248,7 +248,7 @@ function mergeData(raw: Partial<PrepasoleData>): PrepasoleData {
     chatMessages: raw.chatMessages || [],
     homepageTiles: Array.isArray(raw.homepageTiles) ? raw.homepageTiles as HomepageTile[] : seed.homepageTiles,
     collections: Array.isArray(raw.collections) ? raw.collections as Collection[] : seed.collections,
-    videoReels: Array.isArray(raw.videoReels) ? raw.videoReels as VideoReel[] : seed.videoReels,
+    videoReels: seed.videoReels,
     homepageSectionSettings: Array.isArray(raw.homepageSectionSettings) ? raw.homepageSectionSettings as HomepageSectionSetting[] : seed.homepageSectionSettings,
     contactWidgets: {
       ...seed.contactWidgets,
