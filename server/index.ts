@@ -18,7 +18,7 @@ app.set("trust proxy", 1);
 
 app.use((req, res, next) => {
   res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   res.setHeader(
@@ -27,10 +27,12 @@ app.use((req, res, next) => {
       "default-src 'self'",
       "script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob:",
       "style-src 'self' 'unsafe-inline' https:",
-      "img-src 'self' data: blob: https:",
+      "img-src 'self' data: blob: https: https://*.youtube.com https://i.ytimg.com",
       "font-src 'self' data: https:",
       "connect-src 'self' ws: wss: https:",
-      "frame-ancestors 'none'",
+      "frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com https://*.youtube.com https://*.youtube-nocookie.com",
+      "media-src 'self' blob: data: https:",
+      "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
     ].join("; "),
