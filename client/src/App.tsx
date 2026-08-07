@@ -1208,57 +1208,17 @@ function AboutSection({ data }: { data: BootstrapData }) {
             </div>
           </div>
 
-          {/* Right Column: Video Poster Cover with Interactive Play Button */}
+          {/* Right Column: Embedded Video Player playing directly on loop */}
           <div className="relative lg:col-span-7 mt-6 lg:mt-0">
-            <div className="relative aspect-video w-full overflow-hidden rounded-2xl sm:rounded-[2rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15 group">
-              {isPlaying ? (
-                <iframe
-                  src={`${embedUrl}&autoplay=1`}
-                  title="Prepasole Footwear & Shoe Care Video"
-                  frameBorder="0"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                  allowFullScreen
-                  className="h-full w-full"
-                />
-              ) : (
-                <div 
-                  onClick={() => setIsPlaying(true)}
-                  className="relative h-full w-full cursor-pointer overflow-hidden"
-                >
-                  {/* High-Resolution Video Poster Image */}
-                  <img
-                    src={posterUrl}
-                    alt="Prepasole Shoe Care Video Cover"
-                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-                  />
-                  {/* Dark Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
-
-                  {/* Top Badge Overlay */}
-                  <div className="absolute left-3 top-3 sm:left-6 sm:top-6 flex items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-900/80 backdrop-blur-md px-2.5 py-1 sm:px-3.5 sm:py-1.5 text-[10px] sm:text-xs font-bold text-white border border-white/10 shadow-lg">
-                      <Play className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-[#f4d883] fill-current" />
-                      <span>Prepasole Brand Video</span>
-                    </span>
-                  </div>
-
-                  {/* Center Glowing Play Button */}
-                  <div className="absolute inset-0 flex flex-col items-center justify-center p-3 sm:p-6 text-center">
-                    <div className="group/play flex items-center justify-center">
-                      <span className="absolute h-14 w-14 sm:h-20 sm:w-20 rounded-full bg-[#f4d883]/40 animate-ping" />
-                      <button
-                        type="button"
-                        className="relative z-10 grid h-12 w-12 sm:h-20 sm:w-20 place-items-center rounded-full bg-[#0d3e83] text-white shadow-2xl transition-all duration-300 group-hover/play:scale-110 group-hover/play:bg-[#092c5d] border-2 border-white/20"
-                      >
-                        <Play className="h-5 w-5 sm:h-8 sm:w-8 fill-current ml-0.5 sm:ml-1" />
-                      </button>
-                    </div>
-                    <span className="mt-2 sm:mt-4 font-bold text-[11px] sm:text-sm text-white tracking-wide shadow-xs bg-slate-900/60 backdrop-blur-md px-3 py-1 sm:px-4 sm:py-1.5 rounded-full border border-white/10">
-                      Click to Watch Video
-                    </span>
-                  </div>
-                </div>
-              )}
+            <div className="relative aspect-video w-full overflow-hidden rounded-2xl sm:rounded-[2rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15">
+              <iframe
+                src="https://www.youtube.com/embed/Wqmjr1fg-k8?autoplay=1&mute=1&loop=1&playlist=Wqmjr1fg-k8&controls=1&modestbranding=1&rel=0"
+                title="Prepasole Footwear & Shoe Care Video"
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                className="h-full w-full"
+              />
             </div>
 
             {/* Decorative Gold Ambient Glow behind video */}
@@ -1287,8 +1247,7 @@ function VideoReelSection({
   actionHref?: string;
   actionText?: string;
 }) {
-  const visibleVideos = videos.filter((video) => video.isActive).slice(0, 10);
-  const [activeVideoId, setActiveVideoId] = useState<string | null>(null);
+  const visibleVideos = videos.filter((video) => video.isActive).slice(0, 7);
 
   if (!visibleVideos.length) return null;
 
@@ -1311,7 +1270,7 @@ function VideoReelSection({
           )}
         </div>
         
-        {/* Campus Shoes Style Vertical Reels Row */}
+        {/* Campus Shoes Style Vertical Reels Row - Embedded Directly */}
         <div className="flex gap-4 overflow-x-auto pb-4 scrollbar-none snap-x snap-mandatory lg:grid lg:grid-cols-7 lg:overflow-visible">
           {visibleVideos.slice(0, 7).map((video, index) => (
             <VideoReelCard
@@ -1319,39 +1278,10 @@ function VideoReelSection({
               video={video}
               product={footwearProducts[index % footwearProducts.length]}
               index={index}
-              onClick={setActiveVideoId}
             />
           ))}
         </div>
       </div>
-
-      {activeVideoId && (
-        <div 
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/85 p-4 backdrop-blur-md"
-          onClick={() => setActiveVideoId(null)}
-        >
-          <div 
-            className="relative w-full max-w-4xl aspect-video rounded-3xl overflow-hidden bg-black shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button 
-              onClick={() => setActiveVideoId(null)} 
-              className="absolute right-4 top-4 z-50 rounded-full bg-white/92 p-2 text-slate-800 hover:bg-white shadow-lg transition-transform hover:scale-105"
-              aria-label="Close video"
-            >
-              <X className="h-5 w-5" />
-            </button>
-            <iframe
-              src={`https://www.youtube.com/embed/${activeVideoId}?autoplay=1`}
-              title="YouTube video player"
-              frameBorder="0"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-              allowFullScreen
-              className="h-full w-full"
-            />
-          </div>
-        </div>
-      )}
     </section>
   );
 }
@@ -1360,83 +1290,66 @@ function VideoReelCard({
   video,
   product,
   index,
-  onClick,
 }: {
   video: VideoItem;
   product?: Product;
   index: number;
-  onClick: (videoId: string) => void;
 }) {
-  const href = videoWatchUrl(video);
   const thumbnail = videoThumbnail(video) || product?.coverImage || "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&q=85";
   const videoId = youtubeVideoId(video.videoUrl);
-
-  const handleClick = (e: React.MouseEvent) => {
-    if (videoId) {
-      e.preventDefault();
-      onClick(videoId);
-    }
-  };
 
   const discountPrice = product?.discountPrice || (999 + index * 250);
   const mainPrice = product?.mainPrice || (1999 + index * 400);
   const productName = product?.name || video.title;
   const productImage = product?.coverImage || thumbnail;
 
+  const embedUrl = videoId
+    ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&modestbranding=1&rel=0`
+    : "";
+
   return (
-    <a
-      href={href}
-      onClick={handleClick}
-      className="group relative aspect-[9/16] w-[210px] flex-none snap-start overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl lg:w-auto cursor-pointer block"
-    >
-      {/* Full-bleed Portrait Background */}
-      <img
-        src={thumbnail}
-        alt={video.title}
-        loading="lazy"
-        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-108"
-      />
+    <div className="group relative aspect-[9/16] w-[210px] flex-none snap-start overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-md lg:w-auto block">
+      {videoId ? (
+        <iframe
+          src={embedUrl}
+          title={video.title}
+          frameBorder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="h-full w-full object-cover pointer-events-auto"
+        />
+      ) : (
+        <img
+          src={thumbnail}
+          alt={video.title}
+          loading="lazy"
+          className="h-full w-full object-cover"
+        />
+      )}
 
-      {/* Dark Overlays */}
-      <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-black/30 opacity-90 transition-opacity group-hover:opacity-80" />
-
-      {/* Play Icon */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <div className="grid h-12 w-12 place-items-center rounded-full bg-white/90 text-[#0d3e83] shadow-lg backdrop-blur-sm transition-all duration-300 group-hover:scale-110 group-hover:bg-white">
-          <Play className="ml-1 h-5 w-5 fill-current" />
-        </div>
-      </div>
-
-      {/* Bottom Bar Product Info (Campus Shoes Style) */}
-      <div className="absolute inset-x-0 bottom-0 p-2.5">
-        <div className="flex items-center gap-2.5 rounded-xl bg-slate-950/80 p-2 border border-white/10 backdrop-blur-md shadow-lg">
-          {/* Small Product Thumbnail */}
-          <div className="h-10 w-10 flex-none overflow-hidden rounded-lg bg-white p-0.5 border border-slate-200">
+      {/* Bottom Bar Product Info Tag */}
+      <div className="absolute inset-x-0 bottom-0 p-2 pointer-events-none z-10">
+        <div className="flex items-center gap-2 rounded-xl bg-slate-950/85 p-1.5 border border-white/10 backdrop-blur-md shadow-lg">
+          <div className="h-8 w-8 flex-none overflow-hidden rounded-lg bg-white p-0.5 border border-slate-200">
             <img
               src={productImage}
               alt={productName}
               className="h-full w-full object-contain"
             />
           </div>
-          {/* Product Title & Pricing */}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-white leading-tight">
+            <p className="truncate text-[11px] font-bold text-white leading-tight">
               {productName}
             </p>
-            <div className="mt-0.5 flex items-center gap-1.5 text-[11px]">
+            <div className="mt-0.5 flex items-center gap-1.5 text-[10px]">
               <span className="font-extrabold text-[#f4d883]">
                 {money(discountPrice)}
               </span>
-              {mainPrice && (
-                <span className="text-[10px] text-slate-400 line-through">
-                  {money(mainPrice)}
-                </span>
-              )}
             </div>
           </div>
         </div>
       </div>
-    </a>
+    </div>
   );
 }
 
