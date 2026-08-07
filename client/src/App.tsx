@@ -1051,41 +1051,41 @@ function PublicSite() {
           </div>
         </section>
 
-          <section id="contact" className="bg-white px-4 py-20 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-7xl gap-10 lg:grid-cols-[0.85fr_1.15fr]">
-            <div>
-              <p className="text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">{data.homepageSectionSettings.find(s => s.sectionKey === "contact")?.title || "Contact"}</p>
-              <h2 className="mt-3 font-['Cinzel'] text-3xl font-semibold tracking-normal text-[#092b5c] sm:text-4xl">
+          <section id="contact" className="bg-white px-3 py-10 sm:px-6 sm:py-20 overflow-hidden">
+          <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[0.85fr_1.15fr] min-w-0 max-w-full">
+            <div className="min-w-0 max-w-full">
+              <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.18em] text-[#c9a24a]">{data.homepageSectionSettings.find(s => s.sectionKey === "contact")?.title || "Contact"}</p>
+              <h2 className="mt-2 font-['Cinzel'] text-2xl font-bold tracking-tight text-[#092b5c] sm:text-4xl leading-tight break-words max-w-full">
                 Book a service or enquire about products
               </h2>
-              <p className="mt-5 leading-8 text-slate-600">
+              <p className="mt-3 leading-relaxed text-sm sm:text-base text-slate-600 break-words max-w-full">
                 Share your shoe type, material, location, and requirement. The Prepasole team can guide you on the right polishing, cleaning, or product solution.
               </p>
-              <div className="mt-8 grid gap-3">
-                <a href={phoneLink(data.settings)} className="flex items-center gap-3 rounded-2xl border border-slate-200 p-4 font-bold text-slate-800">
-                  <Phone className="h-5 w-5 text-[#0d3e83]" /> {data.settings.contact.phone}
+              <div className="mt-6 grid gap-3 min-w-0 max-w-full">
+                <a href={phoneLink(data.settings)} className="flex items-center gap-3 rounded-2xl border border-slate-200 p-3.5 text-sm font-bold text-slate-800 min-w-0 max-w-full overflow-hidden">
+                  <Phone className="h-4 w-4 flex-none text-[#0d3e83]" /> <span className="truncate">{data.settings.contact.phone}</span>
                 </a>
-                <a href={whatsappLink(data.settings)} className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 font-bold text-emerald-700">
-                  <MessageCircle className="h-5 w-5" /> WhatsApp Now
+                <a href={whatsappLink(data.settings)} className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-bold text-emerald-700 min-w-0 max-w-full overflow-hidden">
+                  <MessageCircle className="h-4 w-4 flex-none" /> <span>WhatsApp Now</span>
                 </a>
               </div>
             </div>
 
-            <form className="rounded-3xl border border-slate-200 bg-[#fbfcfe] p-6 shadow-sm" onSubmit={(event) => event.preventDefault()}>
-              <div className="grid gap-4 sm:grid-cols-2">
+            <form className="rounded-2xl sm:rounded-3xl border border-slate-200 bg-[#fbfcfe] p-4 sm:p-6 shadow-sm min-w-0 max-w-full overflow-hidden" onSubmit={(event) => event.preventDefault()}>
+              <div className="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 min-w-0 max-w-full">
                 <TextInput label="Name" value={form.name} onChange={(value) => setForm({ ...form, name: value })} placeholder="Your name" />
                 <TextInput label="Phone" value={form.phone} onChange={(value) => setForm({ ...form, phone: value })} placeholder="Phone number" />
-                <label className="grid gap-2 text-sm font-bold text-slate-700">
+                <label className="grid gap-2 text-sm font-bold text-slate-700 min-w-0 max-w-full">
                   Service
-                  <select className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]" value={form.serviceRequired} onChange={(event) => setForm({ ...form, serviceRequired: event.target.value })}>
+                  <select className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm font-medium outline-none focus:border-[#0d3e83]" value={form.serviceRequired} onChange={(event) => setForm({ ...form, serviceRequired: event.target.value })}>
                     {data.services.map((service) => (
                       <option key={service.id}>{service.title}</option>
                     ))}
                   </select>
                 </label>
-                <label className="grid gap-2 text-sm font-bold text-slate-700">
+                <label className="grid gap-2 text-sm font-bold text-slate-700 min-w-0 max-w-full">
                   Product
-                  <select className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]" value={form.productRequired} onChange={(event) => setForm({ ...form, productRequired: event.target.value })}>
+                  <select className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm font-medium outline-none focus:border-[#0d3e83]" value={form.productRequired} onChange={(event) => setForm({ ...form, productRequired: event.target.value })}>
                     <option value="">No product selected</option>
                     {data.products.map((product) => (
                       <option key={product.id}>{product.name}</option>
@@ -1094,15 +1094,17 @@ function PublicSite() {
                 </label>
                 <TextInput label="Email" value={form.email} onChange={(value) => setForm({ ...form, email: value })} placeholder="Email address" />
                 <TextInput label="Location" value={form.address} onChange={(value) => setForm({ ...form, address: value })} placeholder="Area or city" />
-                 <TextInput label="Shoe Type / Material" value={form.floorType} onChange={(value) => setForm({ ...form, floorType: value })} placeholder="Leather, Suede, Canvas, Sneaker..." />
+                <TextInput label="Shoe Type / Material" value={form.floorType} onChange={(value) => setForm({ ...form, floorType: value })} placeholder="Leather, Suede, Canvas, Sneaker..." />
                 <TextInput label="Number of Pairs" value={form.approxAreaSqFt} onChange={(value) => setForm({ ...form, approxAreaSqFt: value })} placeholder="Example: 2" />
                 <TextInput label="Preferred Date" value={form.preferredDate} onChange={(value) => setForm({ ...form, preferredDate: value })} placeholder="DD/MM/YYYY" />
                 <TextInput label="Preferred Time" value={form.preferredTime} onChange={(value) => setForm({ ...form, preferredTime: value })} placeholder="Morning / evening" />
-                <TextInput label="Photo / Video Link (Optional)" value={form.attachmentUrl} onChange={(value) => setForm({ ...form, attachmentUrl: value })} placeholder="Paste Google Drive or image link" />
+                <div className="sm:col-span-2">
+                  <TextInput label="Photo / Video Link (Optional)" value={form.attachmentUrl} onChange={(value) => setForm({ ...form, attachmentUrl: value })} placeholder="Paste Google Drive or image link" />
+                </div>
               </div>
-              <label className="mt-4 grid gap-2 text-sm font-bold text-slate-700">
+              <label className="mt-4 grid gap-2 text-sm font-bold text-slate-700 min-w-0 max-w-full">
                 Message
-                <textarea className="min-h-32 rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Tell us about your shoe type, material, or product need" />
+                <textarea className="w-full min-w-0 min-h-28 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm font-medium outline-none focus:border-[#0d3e83]" value={form.message} onChange={(event) => setForm({ ...form, message: event.target.value })} placeholder="Tell us about your shoe type, material, or product need" />
               </label>
               <button type="button" onClick={submitEnquiry} className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0d3e83] px-5 py-3 text-sm font-bold text-white">
                 Send Enquiry <ArrowRight className="h-4 w-4" />
@@ -5835,9 +5837,9 @@ function TextInput({ label, value, onChange, placeholder }: { label: string; val
   const inputMode = lowerLabel.includes("phone") || lowerLabel.includes("number") || lowerLabel.includes("pincode") ? "tel" : undefined;
   const autoComplete = lowerLabel.includes("email") ? "email" : lowerLabel.includes("phone") ? "tel" : lowerLabel.includes("name") ? "name" : undefined;
   return (
-    <label className="grid gap-2 text-sm font-bold text-slate-700">
+    <label className="grid gap-2 text-sm font-bold text-slate-700 min-w-0 max-w-full">
       {label}
-      <input type="text" inputMode={inputMode} autoComplete={autoComplete} className="rounded-xl border border-slate-200 bg-white px-4 py-3 font-medium outline-none focus:border-[#0d3e83]" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
+      <input type="text" inputMode={inputMode} autoComplete={autoComplete} className="w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 sm:px-4 sm:py-3 text-sm font-medium outline-none focus:border-[#0d3e83]" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} />
     </label>
   );
 }
