@@ -336,10 +336,10 @@ function youtubeThumbnail(videoUrl = "", fallback = "") {
 function youtubeEmbedUrl(videoUrl = "") {
   const id = youtubeVideoId(videoUrl);
   if (id) {
-    return `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1&enablejsapi=1`;
+    return `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&mute=1&loop=1&playlist=${id}&controls=1&modestbranding=1&rel=0&playsinline=1`;
   }
   if (videoUrl.includes("embed/")) return videoUrl;
-  return "https://www.youtube.com/embed/HKwN-ck7NCo?rel=0&modestbranding=1&enablejsapi=1";
+  return "https://www.youtube-nocookie.com/embed/Wqmjr1fg-k8?autoplay=1&mute=1&loop=1&playlist=Wqmjr1fg-k8&controls=1&modestbranding=1&rel=0&playsinline=1";
 }
 
 function youtubeExternalUrl(videoUrl = "") {
@@ -1212,9 +1212,10 @@ function AboutSection({ data }: { data: BootstrapData }) {
           <div className="relative lg:col-span-7 mt-6 lg:mt-0">
             <div className="relative aspect-video w-full overflow-hidden rounded-2xl sm:rounded-[2rem] border-2 border-slate-200 bg-slate-950 shadow-2xl shadow-blue-950/15">
               <iframe
-                src="https://www.youtube.com/embed/Wqmjr1fg-k8?autoplay=1&mute=1&loop=1&playlist=Wqmjr1fg-k8&controls=1&modestbranding=1&rel=0"
+                src="https://www.youtube-nocookie.com/embed/Wqmjr1fg-k8?autoplay=1&mute=1&loop=1&playlist=Wqmjr1fg-k8&controls=1&modestbranding=1&rel=0&playsinline=1"
                 title="Prepasole Footwear & Shoe Care Video"
                 frameBorder="0"
+                referrerPolicy="no-referrer-when-downgrade"
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
                 allowFullScreen
                 className="h-full w-full"
@@ -1304,19 +1305,20 @@ function VideoReelCard({
   const productImage = product?.coverImage || thumbnail;
 
   const embedUrl = videoId
-    ? `https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&modestbranding=1&rel=0`
+    ? `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&loop=1&playlist=${videoId}&controls=1&modestbranding=1&rel=0&playsinline=1`
     : "";
 
   return (
-    <div className="group relative aspect-[9/16] w-[210px] flex-none snap-start overflow-hidden rounded-2xl border border-slate-200 bg-slate-950 shadow-md lg:w-auto block">
+    <div className="group relative aspect-[9/16] w-[210px] sm:w-[230px] flex-none snap-start overflow-hidden rounded-2xl border-2 border-slate-200/80 bg-slate-950 shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl lg:w-auto block">
       {videoId ? (
         <iframe
           src={embedUrl}
           title={video.title}
           frameBorder="0"
+          referrerPolicy="no-referrer-when-downgrade"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
-          className="h-full w-full object-cover pointer-events-auto"
+          className="h-full w-full object-cover pointer-events-auto border-0"
         />
       ) : (
         <img
