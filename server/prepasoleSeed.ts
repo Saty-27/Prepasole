@@ -1182,6 +1182,7 @@ function makeHomepageTiles(): HomepageTile[] {
     { id: 1, labelText: "Men", imageUrl: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=900&q=85", linkUrl: "/products?category=Formal%20Shoes", textColorDefault: "#FFFFFF", textColorHover: "#dc2626", altText: "Men's Footwear", openInNewTab: false, isEnabled: true, position: 1, ...t },
     { id: 2, labelText: "Women", imageUrl: "https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=900&q=85", linkUrl: "/products?category=Casual%20Shoes", textColorDefault: "#FFFFFF", textColorHover: "#dc2626", altText: "Women's Footwear", openInNewTab: false, isEnabled: true, position: 2, ...t },
     { id: 3, labelText: "Kids", imageUrl: "https://images.unsplash.com/photo-1519457431-44ccd64a579b?auto=format&fit=crop&w=900&q=85", linkUrl: "/products?category=Kids%27%20Shoes", textColorDefault: "#FFFFFF", textColorHover: "#dc2626", altText: "Kids' Footwear", openInNewTab: false, isEnabled: true, position: 3, ...t },
+    { id: 4, labelText: "Care Products", imageUrl: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85", linkUrl: "/products", textColorDefault: "#FFFFFF", textColorHover: "#dc2626", altText: "Shoe Care Products", openInNewTab: false, isEnabled: true, position: 4, ...t },
   ];
 }
 

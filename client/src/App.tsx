@@ -645,7 +645,7 @@ function SiteHeader({ data }: { data: BootstrapData }) {
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl w-full overflow-hidden">
+    <header className="sticky top-0 z-[100] border-b border-slate-200/80 bg-white/95 backdrop-blur-xl w-full">
       <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-2 sm:gap-4 py-2 sm:py-3">
           <a href="/" className="flex min-w-0 max-w-[65%] sm:max-w-none items-center gap-2 sm:gap-3">
@@ -2763,7 +2763,25 @@ function CategoryCardsSection({ categories, data }: { categories: Category[]; da
 }
 
 function HomepageTilesSection({ tiles, data }: { tiles: HomepageTile[]; data: BootstrapData }) {
-  if (!tiles?.length) return null;
+  const activeTiles = (tiles || []).filter(t => t.isEnabled !== false);
+  const fallbackTile: HomepageTile = {
+    id: 99,
+    labelText: "Care Products",
+    imageUrl: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=85",
+    linkUrl: "/products",
+    textColorDefault: "#FFFFFF",
+    textColorHover: "#dc2626",
+    altText: "Shoe Care Products",
+    openInNewTab: false,
+    isEnabled: true,
+    position: 4,
+    createdAt: "",
+    updatedAt: ""
+  };
+
+  const displayTiles = activeTiles.length === 3 ? [...activeTiles, fallbackTile] : activeTiles;
+  if (!displayTiles.length) return null;
+
   const sectionSetting = data.homepageSectionSettings.find(s => s.sectionKey === "homepage_tiles");
   const sectionTitle = sectionSetting?.title || "SHOP FOR FOOTWEAR";
 
@@ -2774,7 +2792,7 @@ function HomepageTilesSection({ tiles, data }: { tiles: HomepageTile[]; data: Bo
           {sectionTitle}
         </h2>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-6 md:grid-cols-3 lg:grid-cols-4">
-          {tiles.filter(t => t.isEnabled !== false).map((tile) => (
+          {displayTiles.map((tile) => (
             <a
               key={tile.id}
               href={tile.linkUrl}

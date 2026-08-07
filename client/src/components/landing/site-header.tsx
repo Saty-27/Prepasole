@@ -57,7 +57,7 @@ export default function SiteHeader() {
   ];
 
   return (
-    <header className="sticky top-0 z-50 bg-white shadow-sm transition-all duration-300 w-full overflow-hidden">
+    <header className="sticky top-0 z-[100] bg-white/95 backdrop-blur-md shadow-sm transition-all duration-300 w-full">
       <div className="max-w-[1400px] mx-auto">
         <div className="flex items-center justify-between h-16 sm:h-20 lg:h-24 xl:h-28 px-3 sm:px-4 lg:px-8">
           <Link href="/" className="flex items-center gap-2 sm:gap-3 min-w-0 max-w-[65%] sm:max-w-none" onClick={() => window.scrollTo({ top: 0, left: 0, behavior: "instant" })}>

@@ -79,16 +79,16 @@ export default function AboutPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8 }}
             >
-              <h1 className="text-4xl md:text-6xl lg:text-7xl font-black text-white mb-6 drop-shadow-lg">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-white mb-4 sm:mb-6 drop-shadow-lg leading-tight break-words max-w-full">
                 {about.heroTitle || "Our Story"}
               </h1>
-              <p className="text-xl md:text-2xl text-green-50 max-w-2xl font-medium mb-10 drop-shadow-md">
-                {about.heroSubtitle || "Bringing the purest gifts of nature straight to your doorstep, daily."}
+              <p className="text-base sm:text-xl md:text-2xl text-green-50 max-w-2xl font-medium mb-8 sm:mb-10 drop-shadow-md leading-relaxed break-words max-w-full">
+                {about.heroSubtitle || "Crafting luxury footwear and delivering master shoe care to your doorstep."}
               </p>
               {about.heroCtaText && (
                 <Button 
                   asChild
-                  className="bg-green-600 hover:bg-green-700 text-white px-10 py-7 rounded-full text-lg font-bold shadow-xl transition-all hover:scale-105"
+                  className="bg-green-600 hover:bg-green-700 text-white px-8 sm:px-10 py-5 sm:py-7 rounded-full text-base sm:text-lg font-bold shadow-xl transition-all hover:scale-105"
                 >
                   <a href={about.heroCtaLink || "/shop"}>
                     {about.heroCtaText} <ArrowRight className="ml-2" />
@@ -100,23 +100,24 @@ export default function AboutPage() {
         </section>
 
         {/* Section 2: Company Story */}
-        <section className="py-24 bg-white">
+        <section className="py-12 sm:py-24 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-16 items-center">
               <motion.div
                 initial={{ opacity: 0, x: -50 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true }}
                 transition={{ duration: 0.8 }}
+                className="min-w-0 max-w-full"
               >
-                <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-full text-sm font-bold tracking-wider uppercase mb-6">
-                  <Sparkles className="w-4 h-4" /> Since 2025
+                <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 text-green-700 rounded-full text-xs sm:text-sm font-bold tracking-wider uppercase mb-4 sm:mb-6">
+                  <Sparkles className="w-4 h-4" /> Established Excellence
                 </div>
-                <h2 className="text-4xl md:text-5xl font-black text-gray-900 mb-8 leading-tight">
+                <h2 className="text-2xl sm:text-4xl md:text-5xl font-black text-gray-900 mb-6 leading-tight break-words max-w-full">
                   {about.storyHeading || `The Legacy of ${settings.brandName}`}
                 </h2>
-                <div className="prose prose-lg text-gray-600 leading-relaxed whitespace-pre-wrap">
-                  {about.storyDescription || "Our journey began with a simple belief: that everyone deserves access to fresh, unprocessed, and pure dairy. We've spent years building a network of trusted farms that share our commitment to animal welfare and quality excellence."}
+                <div className="text-base sm:text-lg text-gray-600 leading-relaxed break-words max-w-full space-y-4">
+                  {about.storyDescription || "Prepasole unites master footwear craftsmanship with premium shoe restoration. Our mission is to engineer high-grade shoe care solutions built for comfort, shine, and longevity while delivering expert care techniques across every material."}
                 </div>
               </motion.div>
               
