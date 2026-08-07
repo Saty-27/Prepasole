@@ -1333,8 +1333,8 @@ export function createSeedData(): PrepasoleData {
       accentColor: "#F49D1A",
       contact: {
         companyName: "Prepasole",
-        phone: "+91 9142069507",
-        whatsappNumber: "919142069507",
+        phone: "+91 9156371230",
+        whatsappNumber: "919156371230",
         email: "hello@prepasole.com",
         address: "Mumbai, Maharashtra",
         googleMapLink: "",
@@ -1397,7 +1397,7 @@ export function createSeedData(): PrepasoleData {
     ],
     contactWidgets: {
       id: 1,
-      whatsappNumber: "919142069507",
+      whatsappNumber: "919156371230",
       whatsappDefaultMessage: "Hello! I need support with my shoes.",
       whatsappEnabled: true,
       supportEmail: "hello@prepasole.com",

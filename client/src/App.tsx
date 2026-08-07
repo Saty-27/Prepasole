@@ -143,8 +143,8 @@ const emptySettings: SiteSettings = {
   accentColor: "#C9A24A",
   contact: {
     companyName: "Prepasole",
-    phone: "+91 9142069507",
-    whatsappNumber: "919142069507",
+    phone: "+91 9156371230",
+    whatsappNumber: "919156371230",
     email: "hello@prepasole.com",
     address: "Mumbai, Maharashtra",
     googleMapLink: "",
@@ -293,12 +293,12 @@ async function uploadAdminImage(file: File) {
 }
 
 function whatsappLink(settings: SiteSettings) {
-  const number = settings.contact.whatsappNumber.replace(/\D/g, "") || "919142069507";
+  const number = settings.contact.whatsappNumber.replace(/\D/g, "") || "919156371230";
   return `https://api.whatsapp.com/send/?phone=${number}&text&type=phone_number&app_absent=0`;
 }
 
 function phoneLink(settings: SiteSettings) {
-  const number = settings.contact.phone.replace(/\D/g, "") || "919142069507";
+  const number = settings.contact.phone.replace(/\D/g, "") || "919156371230";
   return `tel:+${number}`;
 }
 

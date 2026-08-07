@@ -250,11 +250,20 @@ function mergeData(raw: Partial<PrepasoleData>): PrepasoleData {
     collections: Array.isArray(raw.collections) ? raw.collections as Collection[] : seed.collections,
     videoReels: Array.isArray(raw.videoReels) ? raw.videoReels as VideoReel[] : seed.videoReels,
     homepageSectionSettings: Array.isArray(raw.homepageSectionSettings) ? raw.homepageSectionSettings as HomepageSectionSetting[] : seed.homepageSectionSettings,
-    contactWidgets: raw.contactWidgets || seed.contactWidgets,
+    contactWidgets: {
+      ...seed.contactWidgets,
+      ...(raw.contactWidgets || {}),
+      whatsappNumber: (!raw.contactWidgets?.whatsappNumber || raw.contactWidgets.whatsappNumber.includes("9142069507")) ? "919156371230" : raw.contactWidgets.whatsappNumber,
+    },
     settings: {
       ...seed.settings,
       ...(raw.settings || {}),
-      contact: { ...seed.settings.contact, ...(raw.settings?.contact || {}) },
+      contact: {
+        ...seed.settings.contact,
+        ...(raw.settings?.contact || {}),
+        phone: (!raw.settings?.contact?.phone || raw.settings.contact.phone.includes("9142069507")) ? "+91 9156371230" : raw.settings.contact.phone,
+        whatsappNumber: (!raw.settings?.contact?.whatsappNumber || raw.settings.contact.whatsappNumber.includes("9142069507")) ? "919156371230" : raw.settings.contact.whatsappNumber,
+      },
       payment: { ...seed.settings.payment, ...(raw.settings?.payment || {}) },
       taxDelivery: { ...seed.settings.taxDelivery, ...(raw.settings?.taxDelivery || {}) },
       seo: { ...seed.settings.seo, ...(raw.settings?.seo || {}) },

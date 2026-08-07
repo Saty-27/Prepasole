@@ -1237,8 +1237,8 @@ function createSeedData() {
       accentColor: "#F49D1A",
       contact: {
         companyName: "Prepasole",
-        phone: "+91 9142069507",
-        whatsappNumber: "919142069507",
+        phone: "+91 9156371230",
+        whatsappNumber: "919156371230",
         email: "hello@prepasole.com",
         address: "Mumbai, Maharashtra",
         googleMapLink: "",
@@ -1301,7 +1301,7 @@ function createSeedData() {
     ],
     contactWidgets: {
       id: 1,
-      whatsappNumber: "919142069507",
+      whatsappNumber: "919156371230",
       whatsappDefaultMessage: "Hello! I need support with my shoes.",
       whatsappEnabled: true,
       supportEmail: "hello@prepasole.com",
@@ -1478,11 +1478,20 @@ function mergeData(raw) {
     collections: Array.isArray(raw.collections) ? raw.collections : seed.collections,
     videoReels: Array.isArray(raw.videoReels) ? raw.videoReels : seed.videoReels,
     homepageSectionSettings: Array.isArray(raw.homepageSectionSettings) ? raw.homepageSectionSettings : seed.homepageSectionSettings,
-    contactWidgets: raw.contactWidgets || seed.contactWidgets,
+    contactWidgets: {
+      ...seed.contactWidgets,
+      ...raw.contactWidgets || {},
+      whatsappNumber: !raw.contactWidgets?.whatsappNumber || raw.contactWidgets.whatsappNumber.includes("9142069507") ? "919156371230" : raw.contactWidgets.whatsappNumber
+    },
     settings: {
       ...seed.settings,
       ...raw.settings || {},
-      contact: { ...seed.settings.contact, ...raw.settings?.contact || {} },
+      contact: {
+        ...seed.settings.contact,
+        ...raw.settings?.contact || {},
+        phone: !raw.settings?.contact?.phone || raw.settings.contact.phone.includes("9142069507") ? "+91 9156371230" : raw.settings.contact.phone,
+        whatsappNumber: !raw.settings?.contact?.whatsappNumber || raw.settings.contact.whatsappNumber.includes("9142069507") ? "919156371230" : raw.settings.contact.whatsappNumber
+      },
       payment: { ...seed.settings.payment, ...raw.settings?.payment || {} },
       taxDelivery: { ...seed.settings.taxDelivery, ...raw.settings?.taxDelivery || {} },
       seo: { ...seed.settings.seo, ...raw.settings?.seo || {} }
