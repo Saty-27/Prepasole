@@ -1445,7 +1445,7 @@ function applyCuratedServiceMedia(services = []) {
 function enrichOrdersWithProductImages(orders = [], products = []) {
   return orders.map((order) => ({
     ...order,
-    items: order.items.map((item) => {
+    items: (Array.isArray(order.items) ? order.items : []).map((item) => {
       const product = products.find((row) => String(row.id) === String(item.productId));
       return {
         ...item,
@@ -1927,7 +1927,8 @@ var PrepasoleStore = class {
     if (!order) throw new Error("Order not found for this customer.");
     if (order.orderStatus !== "Delivered") throw new Error("Reviews can be submitted after the order is delivered.");
     const productId = Number(payload.productId || 0);
-    const item = order.items.find((row) => row.productId === productId);
+    const items = Array.isArray(order.items) ? order.items : [];
+    const item = items.find((row) => row.productId === productId);
     if (!item) throw new Error("This product is not part of the selected order.");
     const alreadyReviewed = data.reviews.some((review2) => review2.orderId === order.id && review2.productId === productId);
     if (alreadyReviewed) throw new Error("Review already submitted for this product and order.");
@@ -3492,8 +3493,8 @@ router.get("/admin/orders/export.csv", requireAdmin, async (_req, res, next) => 
         order.customerName,
         order.phone,
         order.email,
-        order.items.reduce((sum, item) => sum + item.quantity, 0),
-        order.items.map((item) => item.productName).join(" | "),
+        (Array.isArray(order.items) ? order.items : []).reduce((sum, item) => sum + item.quantity, 0),
+        (Array.isArray(order.items) ? order.items : []).map((item) => item.productName).join(" | "),
         order.totalAmount,
         order.paymentStatus,
         order.orderStatus,

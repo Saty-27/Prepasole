@@ -210,7 +210,7 @@ function applyCuratedServiceMedia(services: Service[] = []) {
 function enrichOrdersWithProductImages(orders: Order[] = [], products: Product[] = []) {
   return orders.map((order) => ({
     ...order,
-    items: order.items.map((item) => {
+    items: (Array.isArray(order.items) ? order.items : []).map((item) => {
       const product = products.find((row) => String(row.id) === String(item.productId));
       return {
         ...item,
@@ -740,7 +740,8 @@ export class PrepasoleStore {
     if (order.orderStatus !== "Delivered") throw new Error("Reviews can be submitted after the order is delivered.");
 
     const productId = Number(payload.productId || 0);
-    const item = order.items.find((row) => row.productId === productId);
+    const items = Array.isArray(order.items) ? order.items : [];
+    const item = items.find((row) => row.productId === productId);
     if (!item) throw new Error("This product is not part of the selected order.");
 
     const alreadyReviewed = data.reviews.some((review) => review.orderId === order.id && review.productId === productId);
